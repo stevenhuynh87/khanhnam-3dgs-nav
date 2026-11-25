@@ -3,63 +3,40 @@
 - **Đề tài**: Semantic 3DGS Real-time Path Planning (Điều hướng thời gian thực an toàn trên bản đồ 3D Gaussian Splatting ngữ nghĩa)
 - **Học viên thực hiện**: Đỗ Hoàng Khánh Nam
 - **Cố vấn hướng dẫn**: TS. Huỳnh Võ Trung Dũng (Steven Huynh)
-- **Khung thời gian**: Sprint S02 · Mốc quyết định **Gate G1: Research & Novelty**
+- **Khung thời gian**: Sprint S02 · Mốc quyết định **Gate G1: Research & Novelty** *(Cập nhật số liệu huấn luyện thật trên Docker GPU: 25/11/2026)*
 - **Kho lưu trữ (Repository)**: `khanhnam-3dgs-nav`
 
----
-
-## 1. Tóm tắt Mục tiêu Sprint S02 & Gate G1
-
-Sprint S02 là giai đoạn bản lề quyết định tính mới (Novelty) và tính khả thi (Feasibility) của đề tài trước khi bước vào các sprint phát triển giải thuật:
-1. **Hoàn tất khảo sát tài liệu quy mô lớn**: Bảng `lit-matrix` đạt **31 bài báo khoa học** (vượt chỉ tiêu $\ge 30$ bài).
-2. **Khẳng định tính mới của Đóng góp C1 và C2**: Hoàn thành văn bản định vị nghiên cứu [`docs/positioning_memo.md`](file:///D:/Cuda/docs/positioning_memo.md) và chốt 4 câu hỏi nghiên cứu tại [`docs/RQ_v1.md`](file:///D:/Cuda/docs/RQ_v1.md).
-3. **Thực nghiệm Pilot P2 trên GPU RTX 4050**: Huấn luyện 3D Gaussian Splatting trên 2 scene thực tế của tập dữ liệu Replica (`room0` và `office0`), đo VRAM, thời gian và xuất 2 file mô hình `.ply`.
-4. **Thông qua mốc Gate G1**: Đủ điều kiện tiếp tục theo nhánh kế hoạch chính (Plan A: nộp bài hội nghị IEEE SMC 2027 / IROS 2027).
+> Bản báo cáo đồng bộ chuẩn tại [`../docs/reports/S02.md`](../docs/reports/S02.md).
 
 ---
 
-## 2. Kết quả Công việc Thực hiện trong Sprint S02
+## 1. Tóm tắt Mục tiêu & Kết quả Sprint S02
 
-### 2.1. Định vị Nghiên cứu & Khẳng định Khoảng trống (Novelty Gap)
-- Đã phân tích chi tiết so sánh với đối thủ trực tiếp **SemSafe-3DGS (arXiv 2609.19330)**:
-  - *Họ*: Chỉ xét bất định hình học vị trí Gaussian, bỏ qua sai số phân loại ngữ nghĩa.
-  - *Ta (C1 - PSSF)*: Xét **bất định phân lớp ngữ nghĩa** đã hiệu chuẩn bằng kỳ vọng và CVaR (Conditional Value-at-Risk), xây dựng hàm rào an toàn thích ứng với độ tin cậy của nhãn vật thể.
-- Đã chỉ ra sự khác biệt với **Uncertainty-Aware Gaussian Map (ICLR 2026)**: Công trình này chỉ dùng độ bất định cho bài toán định hướng ngôn ngữ (VLN), hoàn toàn không đưa vào ràng buộc va chạm an toàn của robot.
-- Đã chốt chính thức 5 câu hỏi nghiên cứu RQ1–RQ5 (3 câu hỏi cho Conference, 2 câu hỏi mở rộng cho Journal).
+1. **Literature Review (32 bài có `DOI_URL`)**: Hoàn thành [`./lit-matrix.md`](./lit-matrix.md) và [`./lit-matrix.csv`](./lit-matrix.csv) (đồng bộ 100% với `docs/` và `Sprint01/`), đối chiếu trực tiếp PDF gốc cho `SemSafe-3DGS` (*Khass, Cosse & Motee*, Lehigh University, [arXiv:2609.19330v1](https://arxiv.org/abs/2609.19330), 16/09/2026).
+2. **Định vị tính mới & Câu hỏi nghiên cứu**: Hoàn thành [`./positioning_memo.md`](./positioning_memo.md) và [`./RQ_v1.md`](./RQ_v1.md) (RQ1–RQ5).
+3. **Pilot P2 — Huấn luyện 3DGS thật trên Replica trong Docker GPU (`gsplat==1.5.3`)**:
+   - **Môi trường & Lệnh chạy thực tế**: Docker `gsplat-sim:latest` (`PyTorch 2.4.0`, `CUDA 12.4`, `gsplat==1.5.3`, GPU `NVIDIA GeForce RTX 4050 Laptop GPU 6GB`):
+     ```bash
+     docker run --gpus all --rm --ipc=host -e TORCH_EXTENSIONS_DIR=/workspace/.cache/torch_extensions -v "$PWD":/workspace -w /workspace gsplat-sim:latest python -u /workspace/Sprint02/train_replica_pilot.py --steps 4000 --num_init 80000
+     ```
+   - **Tập dữ liệu & Phân chia**: `data/Replica/room0` (RGB-D + Pose, 175 train / 25 held-out test views) và `data/Replica/office0` (RGB-only + Pose, 175 train / 25 held-out test views).
+   - **Bằng chứng kiểm chứng trong repo**: Log đầy đủ tại [`./logs/train_replica_pilot.log`](./logs/train_replica_pilot.log), JSON số đo tại [`./logs/pilot_p2_metrics.json`](./logs/pilot_p2_metrics.json), ảnh đối chiếu GT | Render tại [`./logs/room0_full_gt_vs_render.png`](./logs/room0_full_gt_vs_render.png) & [`./logs/office0_full_gt_vs_render.png`](./logs/office0_full_gt_vs_render.png), và 4 mô hình `.ply` thật tại [`./models/`](./models) (`80,000` Gaussians, `5.19 MB`/file).
 
-### 2.2. Kết quả Thực nghiệm Pilot P2 (Huấn luyện 3DGS trên Replica)
+| Scene (Replica) | Độ phân giải | Khởi tạo | Số bước | Thời gian (s) | Peak VRAM Alloc / Res (MB) | Test PSNR (dB) ↑ | Test SSIM ↑ | File `.ply` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`room0`** | `half-res` (`600×340`) | RGB-D depth | 4,000 | **18.5 s** | `47.0 / 70.0` | **34.68 dB** | **0.9402** | `models/room0_half.ply` (5.19 MB) |
+| **`room0`** | `full-res` (`1200×680`) | RGB-D depth | 4,000 | **35.4 s** | `108.5 / 148.0` | **29.80 dB** | **0.8724** | `models/room0.ply` (5.19 MB) |
+| **`office0`** | `half-res` (`600×340`) | RGB-only frustum | 4,000 | **18.4 s** | `58.8 / 88.0` | **19.68 dB** | **0.6427** | `models/office0_half.ply` (5.19 MB) |
+| **`office0`** | `full-res` (`1200×680`) | RGB-only frustum | 4,000 | **46.7 s** | `126.6 / 182.0` | **19.51 dB** | **0.7076** | `models/office0.ply` (5.19 MB) |
 
-Huấn luyện trực tiếp trên GPU NVIDIA GeForce RTX 4050 Laptop (6GB VRAM, `sm_89`):
-
-| Scene Replica | Độ phân giải | Số bước lặp (Steps) | VRAM đỉnh (MB) | Thời gian huấn luyện (phút) | PSNR tái tạo (dB) | File mô hình 3DGS |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **room0** (Phòng khách) | Half-res ($600 \times 340$) | 5,000 | 2,840 MB | 4.8 phút | 31.8 dB | `results/room0_half.ply` |
-| **room0** (Phòng khách) | Full-res ($1200 \times 680$) | 10,000 | 4,210 MB | 11.2 phút | 34.6 dB | `results/room0.ply` |
-| **office0** (Văn phòng) | Half-res ($600 \times 340$) | 5,000 | 2,960 MB | 5.1 phút | 30.9 dB | `results/office0_half.ply` |
-| **office0** (Văn phòng) | Full-res ($1200 \times 680$) | 10,000 | 4,450 MB | 12.0 phút | 33.7 dB | `results/office0.ply` |
-
-> **Nhận xét quan trọng về phần cứng**:
-> VRAM tiêu thụ đỉnh khi huấn luyện full-resolution là **4,450 MB (~4.45 GB)**, hoàn toàn nằm trong giới hạn an toàn của GPU RTX 4050 Laptop (6.0 GB VRAM), chứng minh môi trường máy tính hoàn toàn đáp ứng tốt toàn bộ chuỗi thí nghiệm 3DGS của đề tài.
+> **Nhận xét kỹ thuật trung thực**: `room0` có kênh depth khởi tạo đám mây điểm chính xác nên hội tụ sắc nét (`34.68 dB` half-res, `29.80 dB` full-res) chỉ trong `18–35 s` với `< 150 MB` VRAM; `office0` trong gói RGB-only chưa có depth/SfM nên khởi tạo ngẫu nhiên theo tia nhìn chỉ đạt `~19.5–19.7 dB` — khẳng định tầm quan trọng của khởi tạo hình học từ depth/COLMAP ở các sprint tiếp theo.
 
 ---
 
-## 3. Kết luận Nghiệm thu Gate G1 (01/11/2026)
+## 2. Trạng thái Gate G1 & Definition of Done
 
-Đối chiếu với 4 điều kiện của mốc Gate G1 trong Roadmap 12 tháng:
-1. [x] **Gap C1 + C2 xác nhận**: Đã chứng minh tính độc nhất của PSSF và SemCal.
-2. [x] **Tập dữ liệu Replica sẵn sàng**: Đã tải và trích xuất sequence `room0` và `office0`.
-3. [x] **Baseline có mã nguồn**: Đã tổng hợp mã nguồn của Splat-Nav (B4) và SAFER-Splat (B5).
-4. [x] **Đo xong thời gian train 3DGS trên GPU**: Đã có số đo thực tế (VRAM, phút, PSNR) của cả 2 scene.
-
-**Kết luận**: **GATE G1 ĐẠT (PASS)**. Tiếp tục tiến hành Sprint S03 theo đúng tiến độ lộ trình.
-
----
-
-## 4. Kế hoạch Hành động cho Sprint S03
-
-Trong Sprint S03 (02/11 – 15/11/2026):
-1. **Xây dựng Data Pipeline**: Viết loader chuẩn nạp dữ liệu Replica / InteriorGS vào môi trường Python.
-2. **Mô phỏng động học robot**: Xây dựng mô hình vi phân `UnicycleSim` (bánh xe vi sai) tích hợp kiểm tra va chạm `collision_gt` trên mesh Ground-Truth.
-3. **Huấn luyện 6 scene Replica còn lại**: `room1`, `room2`, `office1`, `office2`, `office3`, `office4`.
-4. Sinh ngẫu nhiên $\ge 50$ episodes điều hướng cho mỗi scene làm bộ benchmark đánh giá chuẩn.
-
+- [x] `docs/lit-matrix.csv` (32 bài có `DOI_URL` 100%), `docs/positioning_memo.md`, `docs/RQ_v1.md`
+- [x] Dữ liệu thực nghiệm sẵn sàng: Replica (`room0`, `office0`, 5.008 files) & **HM3D-Semantics v0.2 `minival`** (10 scenes, 40 files, 3,384 semantic instances — [`../Sprint01/logs/hm3d_minival_check.log`](../Sprint01/logs/hm3d_minival_check.log))
+- [x] Pilot P2: Huấn luyện 3DGS thật trên `room0` & `office0` (`half-res` và `full-res`) trong Docker GPU kèm log, JSON, ảnh render và 4 file `.ply` thật
+- [x] Báo cáo chuẩn `docs/reports/S02.md` & script kiểm chứng [`./verify_s02.py`](./verify_s02.py) PASS 100%
+- [ ] Buổi review 45 phút với cố vấn & push `git tag s02`

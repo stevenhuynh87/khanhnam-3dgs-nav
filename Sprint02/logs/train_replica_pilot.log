@@ -1,0 +1,59 @@
+========================================================================================
+  PILOT P2: HUAN LUYEN 3DGS THAT TREN REPLICA (room0 & office0, half-res & full-res)
+  Timestamp : 2026-11-25 15:58:47
+  PyTorch   : 2.4.0 | CUDA: 12.4 | gsplat: 1.5.3
+  GPU       : NVIDIA GeForce RTX 4050 Laptop GPU
+  Dataset   : data/Replica | Steps/run: 4000
+========================================================================================
+
+--- [TRAIN] scene=room0 | res=half-res (600x340) | views=175 train / 25 test | gaussians=80,000 | steps=4000 ---
+  step    1/4000 | loss=0.1588 | train_psnr=12.01 dB | gaussians=80,000 | peak_vram=  39.8 MB | t=  0.9s
+  step  500/4000 | loss=0.0141 | train_psnr=30.50 dB | gaussians=80,000 | peak_vram=  46.6 MB | t=  3.3s
+  step 1000/4000 | loss=0.0090 | train_psnr=33.73 dB | gaussians=80,000 | peak_vram=  46.9 MB | t=  5.4s
+  step 1500/4000 | loss=0.0128 | train_psnr=31.42 dB | gaussians=80,000 | peak_vram=  46.9 MB | t=  7.6s
+  step 2000/4000 | loss=0.0089 | train_psnr=33.92 dB | gaussians=80,000 | peak_vram=  47.0 MB | t=  9.8s
+  step 2500/4000 | loss=0.0111 | train_psnr=33.29 dB | gaussians=80,000 | peak_vram=  47.0 MB | t= 12.0s
+  step 3000/4000 | loss=0.0069 | train_psnr=35.76 dB | gaussians=80,000 | peak_vram=  47.0 MB | t= 14.1s
+  step 3500/4000 | loss=0.0081 | train_psnr=34.60 dB | gaussians=80,000 | peak_vram=  47.0 MB | t= 16.3s
+  step 4000/4000 | loss=0.0068 | train_psnr=36.17 dB | gaussians=80,000 | peak_vram=  47.0 MB | t= 18.5s
+  [DONE] room0 (half-res 600x340) | Test PSNR=34.68 dB | Test SSIM=0.9402 | Time=18.5s | PeakVRAM=47.0 MB (res 70.0 MB) | Gaussians=80,000 | PLY=5.19 MB
+
+--- [TRAIN] scene=room0 | res=full-res (1200x680) | views=175 train / 25 test | gaussians=80,000 | steps=4000 ---
+  step    1/4000 | loss=0.1671 | train_psnr=11.68 dB | gaussians=80,000 | peak_vram=  93.4 MB | t=  0.1s
+  step  500/4000 | loss=0.0236 | train_psnr=26.07 dB | gaussians=80,000 | peak_vram= 106.5 MB | t=  4.8s
+  step 1000/4000 | loss=0.0172 | train_psnr=27.77 dB | gaussians=80,000 | peak_vram= 106.7 MB | t=  9.2s
+  step 1500/4000 | loss=0.0173 | train_psnr=28.61 dB | gaussians=80,000 | peak_vram= 107.5 MB | t= 13.5s
+  step 2000/4000 | loss=0.0153 | train_psnr=29.01 dB | gaussians=80,000 | peak_vram= 107.6 MB | t= 17.8s
+  step 2500/4000 | loss=0.0227 | train_psnr=26.57 dB | gaussians=80,000 | peak_vram= 108.5 MB | t= 22.2s
+  step 3000/4000 | loss=0.0119 | train_psnr=30.79 dB | gaussians=80,000 | peak_vram= 108.5 MB | t= 26.5s
+  step 3500/4000 | loss=0.0133 | train_psnr=30.27 dB | gaussians=80,000 | peak_vram= 108.5 MB | t= 30.9s
+  step 4000/4000 | loss=0.0118 | train_psnr=30.99 dB | gaussians=80,000 | peak_vram= 108.5 MB | t= 35.4s
+  [DONE] room0 (full-res 1200x680) | Test PSNR=29.80 dB | Test SSIM=0.8724 | Time=35.4s | PeakVRAM=108.5 MB (res 148.0 MB) | Gaussians=80,000 | PLY=5.19 MB
+
+--- [TRAIN] scene=office0 | res=half-res (600x340) | views=175 train / 25 test | gaussians=80,000 | steps=4000 ---
+  step    1/4000 | loss=0.1101 | train_psnr=14.77 dB | gaussians=80,000 | peak_vram=  42.4 MB | t=  0.1s
+  step  500/4000 | loss=0.0521 | train_psnr=21.33 dB | gaussians=80,000 | peak_vram=  58.8 MB | t=  2.6s
+  step 1000/4000 | loss=0.0588 | train_psnr=20.70 dB | gaussians=80,000 | peak_vram=  58.8 MB | t=  4.9s
+  step 1500/4000 | loss=0.0433 | train_psnr=22.13 dB | gaussians=80,000 | peak_vram=  58.8 MB | t=  7.0s
+  step 2000/4000 | loss=0.0612 | train_psnr=19.09 dB | gaussians=80,000 | peak_vram=  58.8 MB | t=  9.2s
+  step 2500/4000 | loss=0.0683 | train_psnr=17.89 dB | gaussians=80,000 | peak_vram=  58.8 MB | t= 11.5s
+  step 3000/4000 | loss=0.0426 | train_psnr=23.62 dB | gaussians=80,000 | peak_vram=  58.8 MB | t= 13.7s
+  step 3500/4000 | loss=0.0393 | train_psnr=23.32 dB | gaussians=80,000 | peak_vram=  58.8 MB | t= 16.0s
+  step 4000/4000 | loss=0.0494 | train_psnr=22.04 dB | gaussians=80,000 | peak_vram=  58.8 MB | t= 18.4s
+  [DONE] office0 (half-res 600x340) | Test PSNR=19.68 dB | Test SSIM=0.6427 | Time=18.4s | PeakVRAM=58.8 MB (res 88.0 MB) | Gaussians=80,000 | PLY=5.19 MB
+
+--- [TRAIN] scene=office0 | res=full-res (1200x680) | views=175 train / 25 test | gaussians=80,000 | steps=4000 ---
+  step    1/4000 | loss=0.1106 | train_psnr=14.73 dB | gaussians=80,000 | peak_vram= 105.9 MB | t=  0.2s
+  step  500/4000 | loss=0.0529 | train_psnr=21.16 dB | gaussians=80,000 | peak_vram= 125.3 MB | t=  5.7s
+  step 1000/4000 | loss=0.0593 | train_psnr=20.61 dB | gaussians=80,000 | peak_vram= 125.3 MB | t= 11.3s
+  step 1500/4000 | loss=0.0445 | train_psnr=22.03 dB | gaussians=80,000 | peak_vram= 126.1 MB | t= 17.0s
+  step 2000/4000 | loss=0.0619 | train_psnr=18.97 dB | gaussians=80,000 | peak_vram= 126.2 MB | t= 22.8s
+  step 2500/4000 | loss=0.0686 | train_psnr=17.75 dB | gaussians=80,000 | peak_vram= 126.6 MB | t= 28.7s
+  step 3000/4000 | loss=0.0429 | train_psnr=23.55 dB | gaussians=80,000 | peak_vram= 126.6 MB | t= 34.7s
+  step 3500/4000 | loss=0.0399 | train_psnr=23.10 dB | gaussians=80,000 | peak_vram= 126.6 MB | t= 40.7s
+  step 4000/4000 | loss=0.0486 | train_psnr=22.12 dB | gaussians=80,000 | peak_vram= 126.6 MB | t= 46.7s
+  [DONE] office0 (full-res 1200x680) | Test PSNR=19.51 dB | Test SSIM=0.7076 | Time=46.7s | PeakVRAM=126.6 MB (res 182.0 MB) | Gaussians=80,000 | PLY=5.19 MB
+
+========================================================================================
+  [V] HOAN TAT 4 LUOT HUAN LUYEN THAT PILOT P2! Luu ket qua tai: /workspace/Sprint02/logs/pilot_p2_metrics.json
+========================================================================================

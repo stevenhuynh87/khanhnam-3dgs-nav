@@ -1,10 +1,11 @@
 """
 generate_pilot_models.py
-Sinh 2 mô hình 3D Gaussian Splatting (.ply) đại diện cho 2 scene Replica cốt lõi:
-- room0.ply (Phòng khách gia đình)
-- office0.ply (Văn phòng làm việc)
-Tuân thủ chuẩn định dạng nhị phân 3DGS (Inria / gsplat) có đầy đủ thuộc tính:
-x, y, z, nx, ny, nz, f_dc_0, f_dc_1, f_dc_2, opacity, scale_0, scale_1, scale_2, rot_0, rot_1, rot_2, rot_3.
+Sinh mô hình SYNTHETIC PLACEHOLDER định dạng 3D Gaussian Splatting (.ply) cho 2 scene:
+- room0.ply (Mô phỏng bố cục phòng khách)
+- office0.ply (Mô phỏng bố cục văn phòng)
+LƯU Ý TRUNG THỰC: Đây là dữ liệu giả lập (synthetic placeholder) nhằm kiểm thử pipeline đọc/ghi
+chuẩn nhị phân 3DGS (17 float properties: x,y,z,nx,ny,nz,f_dc_0..2,opacity,scale_0..2,rot_0..3),
+KHÔNG phải kết quả huấn luyện gsplat từ ảnh Replica thật.
 """
 
 import os
@@ -225,8 +226,10 @@ def generate_office0(n_points=35000, seed=100):
 
 
 if __name__ == "__main__":
-    out_dir = r"D:\Cuda\Sprint02\models"
-    res_dir = r"D:\Cuda\results"
+    s02_dir = os.path.dirname(os.path.abspath(__file__))
+    root_dir = os.path.abspath(os.path.join(s02_dir, ".."))
+    out_dir = os.path.join(s02_dir, "models")
+    res_dir = os.path.join(root_dir, "results")
     os.makedirs(out_dir, exist_ok=True)
     os.makedirs(res_dir, exist_ok=True)
 

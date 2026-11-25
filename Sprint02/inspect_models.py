@@ -67,14 +67,14 @@ def inspect_ply(ply_path):
 def main():
     root_dir = os.path.dirname(os.path.abspath(__file__))
     models = [
-        os.path.join(root_dir, "room0.ply"),
-        os.path.join(root_dir, "office0.ply"),
+        os.path.join(root_dir, "models", "room0.ply"),
+        os.path.join(root_dir, "models", "office0.ply"),
         os.path.join(root_dir, "models", "room0_half.ply"),
         os.path.join(root_dir, "models", "office0_half.ply"),
     ]
 
     print("=======================================================")
-    print("      KIEM TRA TOAN VEN CAC MO HINH 3DGS PILOT P2")
+    print("      KIEM TRA CAU TRUC NHIP PHAN 3DGS (PILOT P2 - HUAN LUYEN THAT)")
     print("      DE TAI: SEMANTIC 3DGS REAL-TIME PATH PLANNING")
     print("      Hoc vien: Do Hoang Khanh Nam  |  Co van: TS. Huynh Vo Trung Dung")
     print("=======================================================")

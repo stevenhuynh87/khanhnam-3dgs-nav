@@ -49,17 +49,17 @@ RUN pip install --no-cache-dir \
     opencv-python-headless \
     viser
 
-# Cài đặt gsplat (ưu tiên pre-built wheel pt24cu124 để build nhanh, fallback sang PyPI)
-RUN pip install --no-cache-dir gsplat --index-url https://docs.gsplat.studio/whl/pt24cu124 || \
-    pip install --no-cache-dir gsplat
+# Cài đặt gsplat đã ghim phiên bản 1.5.3 (ưu tiên pre-built wheel pt24cu124, fallback sang PyPI)
+RUN pip install --no-cache-dir gsplat==1.5.3 --index-url https://docs.gsplat.studio/whl/pt24cu124 || \
+    pip install --no-cache-dir gsplat==1.5.3
 
 # Tạo thư mục lưu kết quả mô phỏng
 RUN mkdir -p /workspace/results
 
 # Thêm thông báo hướng dẫn khi người dùng mở bash shell
 RUN echo 'echo "=================================================================="' >> /root/.bashrc && \
-    echo 'echo "  Chào mừng bạn đến với môi trường container GSPLAT (CUDA 12.4)!"' >> /root/.bashrc && \
-    echo 'echo "  - Chạy mô phỏng Gaussian Splatting: python /workspace/Docker/test_simulation.py"' >> /root/.bashrc && \
+    echo 'echo "  Chào mừng bạn đến với môi trường container GSPLAT 1.5.3 (CUDA 12.4)!"' >> /root/.bashrc && \
+    echo 'echo "  - Chạy mô phỏng Gaussian Splatting: python /workspace/Sprint01/docker/test_simulation.py"' >> /root/.bashrc && \
     echo 'echo "  - Thoát khỏi container: gõ exit"' >> /root/.bashrc && \
     echo 'echo "=================================================================="' >> /root/.bashrc
 

@@ -1,12 +1,12 @@
 @echo off
-title MO PHONG 3D GAUSSIAN SPLATTING (GSPLAT - CUDA)
+title MO PHONG 3D GAUSSIAN SPLATTING (GSPLAT 1.5.3 - CUDA 12.4)
 set "SCRIPT_DIR=%~dp0"
 if "%SCRIPT_DIR:~-1%"=="\" set "SCRIPT_DIR=%SCRIPT_DIR:~0,-1%"
-cd /d "%SCRIPT_DIR%"
-set "ROOT_DIR=%SCRIPT_DIR%\.."
+for %%I in ("%SCRIPT_DIR%\..\..") do set "PROJECT_ROOT=%%~fI"
+cd /d "%PROJECT_ROOT%"
 
 echo ======================================================================
-echo           HE THONG MO PHONG 3D GAUSSIAN SPLATTING (GSPLAT)
+echo           HE THONG MO PHONG 3D GAUSSIAN SPLATTING (GSPLAT 1.5.3)
 echo               GPU: NVIDIA GeForce RTX 4050 Laptop (CUDA 12.4)
 echo ======================================================================
 echo.
@@ -25,10 +25,10 @@ if "%choice%"=="4" goto :eof
 if "%choice%"=="1" (
     echo.
     echo [+] Dang khoi chay container va thuc hien bai mo phong...
-    docker run --gpus all --rm --ipc=host -e TORCH_EXTENSIONS_DIR=/workspace/.cache/torch_extensions -v "%ROOT_DIR%":/workspace -w /workspace gsplat-sim:latest python /workspace/Docker/test_simulation.py
+    docker run --gpus all --rm --ipc=host -e TORCH_EXTENSIONS_DIR=/workspace/.cache/torch_extensions -v "%PROJECT_ROOT%":/workspace -w /workspace gsplat-sim:latest python /workspace/Sprint01/docker/test_simulation.py
     echo.
     echo ======================================================================
-    echo [HOAN THANH] Ket qua mo phong da duoc luu tai thu muc: results\
+    echo [HOAN THANH] Ket qua mo phong da duoc luu tai thu muc: Sprint01\results\
     echo   - simulation_result.gif
     echo   - target_vs_render.png
     echo ======================================================================
@@ -41,17 +41,17 @@ if "%choice%"=="2" (
     echo.
     echo [+] Dang mo bash terminal tuong tac ben trong container (GPU enabled)...
     echo.
-    docker run --gpus all -it --rm --ipc=host -e TORCH_EXTENSIONS_DIR=/workspace/.cache/torch_extensions -v "%ROOT_DIR%":/workspace -w /workspace -p 8080:8080 gsplat-sim:latest /bin/bash
+    docker run --gpus all -it --rm --ipc=host -e TORCH_EXTENSIONS_DIR=/workspace/.cache/torch_extensions -v "%PROJECT_ROOT%":/workspace -w /workspace -p 8080:8080 gsplat-sim:latest /bin/bash
     goto :end
 )
 
 if "%choice%"=="3" (
     echo.
     echo [+] Dang khoi chay container va thuc hien bai mo phong...
-    docker run --gpus all --rm --ipc=host -e TORCH_EXTENSIONS_DIR=/workspace/.cache/torch_extensions -v "%ROOT_DIR%":/workspace -w /workspace gsplat-sim:latest python /workspace/Docker/test_simulation.py
+    docker run --gpus all --rm --ipc=host -e TORCH_EXTENSIONS_DIR=/workspace/.cache/torch_extensions -v "%PROJECT_ROOT%":/workspace -w /workspace gsplat-sim:latest python /workspace/Sprint01/docker/test_simulation.py
     echo.
-    echo [+] Dang mo thu muc ket qua results...
-    start "" "%ROOT_DIR%\results"
+    echo [+] Dang mo thu muc ket qua Sprint01\results...
+    start "" "%PROJECT_ROOT%\Sprint01\results"
     pause
     goto :end
 )

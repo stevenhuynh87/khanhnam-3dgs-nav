@@ -25,7 +25,7 @@ if errorlevel 1 (
 echo.
 echo [2/3] BUOC 2: DEMO RASTERIZATION & SIMULATION TREN GPU RTX 4050...
 echo ----------------------------------------------------------------------
-docker run --gpus all --rm --ipc=host -v "%BASE_DIR%":/workspace -w /workspace gsplat-sim:latest python /workspace/scripts/smoke_test_gsplat.py
+docker run --gpus all --rm --ipc=host -e TORCH_EXTENSIONS_DIR=/workspace/.cache/torch_extensions -v "%BASE_DIR%":/workspace -w /workspace gsplat-sim:latest python /workspace/Sprint01/scripts/smoke_test_gsplat.py
 if errorlevel 1 (
     echo [-] Docker GPU rasterization chua chay duoc, kiem tra lai Docker Desktop.
 ) else (

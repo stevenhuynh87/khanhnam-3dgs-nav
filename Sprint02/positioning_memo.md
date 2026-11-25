@@ -34,7 +34,8 @@ Dưới đây là bảng đối chiếu chi tiết giữa giải pháp đề xu�
 
 ## 3. Phân tích Chi tiết Khác biệt đối với Từng Đối thủ
 
-### 3.1. So với SemSafe-3DGS (arXiv 2609.19330 - Đối thủ gần nhất)
+### 3.1. So với SemSafe-3DGS (arXiv:2609.19330v1 - Đối thủ gần nhất)
+- **Thông tin xuất bản đã đối chiếu trực tiếp từ PDF gốc**: Amirhossein Mollaei Khass, Athanasios Cosse, Nader Motee (*Department of Mechanical Engineering and Mechanics, Lehigh University*, `{ammb23,asc425,motee}@lehigh.edu`, ONR Grants `N00014-23-1-2779` & `N00014-26-1-2246`), [arXiv:2609.19330v1 \[cs.RO\]](https://arxiv.org/abs/2609.19330), ngày công bố `16 Sep 2026`.
 - **Điểm tương đồng**: Cả hai đều hướng tới việc điều hướng an toàn trong bản đồ 3D Gaussian Splatting có ngữ nghĩa và sử dụng cơ chế Control Barrier Function kết hợp kiểm soát rủi ro.
 - **Sự khác biệt cốt lõi (Core Novelty Gap)**:
   1. *SemSafe-3DGS chỉ mô hình hóa bất định hình học*: Họ giả định vị trí tâm Gaussian có thể dao động (geometric uncertainty), nhưng nhãn ngữ nghĩa của Gaussian lại được coi là tuyệt đối chính xác (deterministic ground-truth hoặc hard-voting).

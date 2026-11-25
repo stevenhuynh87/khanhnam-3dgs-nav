@@ -170,8 +170,8 @@ def run_simulation(num_points=50000, iterations=150, H=256, W=256):
     avg_fps = iterations / total_time
     print(f"\n[+] Mô phỏng hoàn thành trong {total_time:.2f}s (~{avg_fps:.1f} FPS)")
 
-    # Lưu kết quả
-    results_dir = "/workspace/results"
+    # Lưu kết quả trực tiếp vào gói đóng gói Sprint01/results (fallback /workspace/results)
+    results_dir = "/workspace/Sprint01/results" if os.path.isdir("/workspace/Sprint01") else "/workspace/results"
     os.makedirs(results_dir, exist_ok=True)
 
     gif_path = os.path.join(results_dir, "simulation_result.gif")

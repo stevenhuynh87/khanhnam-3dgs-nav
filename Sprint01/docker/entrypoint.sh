@@ -26,10 +26,14 @@ else
 fi
 
 # Tự động thực thi kịch bản mô phỏng 3D Gaussian Splatting nếu có
-if [ -f "/workspace/Docker/test_simulation.py" ]; then
+if [ -f "/workspace/Sprint01/docker/test_simulation.py" ]; then
     echo ""
     echo "[+] Đang tự động chạy bài kiểm tra mô phỏng test_simulation.py..."
-    python /workspace/Docker/test_simulation.py || true
+    python /workspace/Sprint01/docker/test_simulation.py || true
+elif [ -f "/workspace/docker/test_simulation.py" ]; then
+    echo ""
+    echo "[+] Đang tự động chạy bài kiểm tra mô phỏng test_simulation.py..."
+    python /workspace/docker/test_simulation.py || true
 fi
 
 echo ""
