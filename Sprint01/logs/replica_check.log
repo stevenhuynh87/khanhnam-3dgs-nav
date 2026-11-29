@@ -1,19 +1,5 @@
-=== REPLICA DATASET INVENTORY LOG ===
-Root: D:\Cuda\data\Replica
-cam_params.json: 171 bytes | {"camera": {"w": 1200, "h": 680, "fx": 600.0, "fy": 600.0, "cx": 599.5, "cy": 339.5, "scale": 6553.5}}
-
-[Scene: room0] (D:\Cuda\data\Replica\room0)
-  - color: 1000 files | 532,172,451 bytes (507.52 MB) | sample=0.jpg
-  - depth: 1000 files | 424,655,029 bytes (404.98 MB) | sample=0.png
-  - pose: 1000 files | 405,682 bytes (0.39 MB) | sample=0.txt
-  - intrinsic: 4 files | 592 bytes (0.00 MB) | sample=extrinsic_color.txt
-
-[Scene: office0] (D:\Cuda\data\Replica\office0)
-  - color: 1000 files | 351,097,666 bytes (334.83 MB) | sample=0.jpg
-  - depth: not downloaded
-  - pose: 1000 files | 405,796 bytes (0.39 MB) | sample=0.txt
-  - intrinsic: 4 files | 592 bytes (0.00 MB) | sample=extrinsic_color.txt
-
-Total files: 5008 | Total size: 1,308,737,808 bytes (1248.11 MB)
-Source: https://huggingface.co/datasets/the-masses/ReplicaOcc (Replica_OCC/sequences, Apache-2.0)
-Downloader: Sprint01/scripts/download_replica_rgbd.py (run python Sprint01/scripts/download_replica_rgbd.py --all to fetch remaining 6 scenes: room1, room2, office1..4)
+=== REPLICA RGB-D INVENTORY (data/Replica/) ===
+room0: 3004 files (912.9 MB) | color=1000, depth=1000, intrinsic=4, pose=1000
+office0: 3004 files (679.1 MB) | color=1000, depth=1000, intrinsic=4, pose=1000
+Total files: 6008 (+ cam_params.json) | Total size: 1592.0 MB
+Note: Nguon ReplicaOcc (the-masses/ReplicaOcc, Apache-2.0) chi gom color, depth, pose, intrinsic; chua co 3D mesh GT hoac nhan ngu nghia.
