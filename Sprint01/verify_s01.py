@@ -46,8 +46,11 @@ def check_structure(root: str, s01_dir: str, docs_dir: str) -> bool:
     missing = [os.path.relpath(p, root) for p in required_files if not os.path.isfile(p)]
     duplicates = [
         rel for rel in [
-            "Sprint01/compute_profile.md", "Sprint01/lit-matrix.csv",
-            "Sprint01/S01_Report.md", "docs/S01/S01.md",
+            "Sprint01/compute_profile.md",
+            "Sprint01/lit-matrix.csv",
+            "Sprint01/lit-matrix.md",
+            "Sprint01/S01_Report.md",
+            "docs/S01/S01.md",
         ]
         if os.path.exists(os.path.join(root, rel))
     ]
