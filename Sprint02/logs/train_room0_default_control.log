@@ -1,0 +1,400 @@
+================================================================================================
+  PILOT P2 3DGS (mode=control_default) TREN REPLICA RGB-D (SH=3 + 62-prop PLY + DefaultStrategy)
+  Timestamp : 2026-12-01 15:45:25
+  PyTorch   : 2.4.0 | CUDA: 12.4 | gsplat: 1.5.3
+  GPU       : NVIDIA GeForce RTX 4050 Laptop GPU (Laptop ca nhan, 6GB VRAM)
+  Protocol  : half-res 7,000 steps | full-res 30,000 steps | init=35,000
+================================================================================================
+
+--- [TRAIN 3DGS: gsplat_1.5.3_default_strategy_control] scene=room0 | res=half-res (600x340) | steps=7,000 | sh_degree=3 | init_pts=35,000 | scene_scale=1.79 ---
+    DefaultStrategy params: prune_opa=0.005, grow_grad2d=0.0002, grow_scale3d=0.01, refine_every=100, refine_stop_iter=4550
+  step     1/7000 | sh=0 | loss=0.2746 | train_psnr= 8.89 dB | gaussians= 35,000 | peak_vram=  57.6 MB | t=   1.1s
+    [densify step   600] clone=   16 | split=10255 | now_gaussians= 45,271
+    [prune   step   600] prune=    1 | now_gaussians= 45,270
+    [densify step   700] clone=  257 | split=11911 | now_gaussians= 57,438
+    [prune   step   700] prune=    0 | now_gaussians= 57,438
+    [densify step   800] clone= 1124 | split=12042 | now_gaussians= 70,604
+    [prune   step   800] prune=    1 | now_gaussians= 70,603
+    [densify step   900] clone= 2536 | split= 7681 | now_gaussians= 80,820
+    [prune   step   900] prune=    1 | now_gaussians= 80,819
+  step  1000/7000 | sh=0 | loss=0.0080 | train_psnr=34.94 dB | gaussians= 80,819 | peak_vram= 145.4 MB | t=   6.0s
+    [densify step  1000] clone= 4102 | split= 5542 | now_gaussians= 90,463
+    [prune   step  1000] prune=    5 | now_gaussians= 90,458
+    [densify step  1100] clone= 4635 | split= 3595 | now_gaussians= 98,688
+    [prune   step  1100] prune=    2 | now_gaussians= 98,686
+    [densify step  1200] clone= 4153 | split= 2819 | now_gaussians=105,658
+    [prune   step  1200] prune=    4 | now_gaussians=105,654
+    [densify step  1300] clone= 2885 | split= 1691 | now_gaussians=110,230
+    [prune   step  1300] prune=    3 | now_gaussians=110,227
+    [densify step  1400] clone= 3263 | split= 1700 | now_gaussians=115,190
+    [prune   step  1400] prune=    5 | now_gaussians=115,185
+    [densify step  1500] clone= 2451 | split= 1138 | now_gaussians=118,774
+    [prune   step  1500] prune=    7 | now_gaussians=118,767
+    [densify step  1600] clone= 2607 | split= 1138 | now_gaussians=122,512
+    [prune   step  1600] prune=    8 | now_gaussians=122,504
+    [densify step  1700] clone= 2518 | split= 1176 | now_gaussians=126,198
+    [prune   step  1700] prune=    9 | now_gaussians=126,189
+    [densify step  1800] clone= 2243 | split=  943 | now_gaussians=129,375
+    [prune   step  1800] prune=   12 | now_gaussians=129,363
+    [densify step  1900] clone= 2384 | split=  868 | now_gaussians=132,615
+    [prune   step  1900] prune=   11 | now_gaussians=132,604
+  step  2000/7000 | sh=1 | loss=0.0078 | train_psnr=35.37 dB | gaussians=132,604 | peak_vram= 241.1 MB | t=  14.2s
+    [densify step  2000] clone= 2095 | split=  771 | now_gaussians=135,470
+    [prune   step  2000] prune=   13 | now_gaussians=135,457
+    [densify step  2100] clone= 2145 | split=  822 | now_gaussians=138,424
+    [prune   step  2100] prune=   10 | now_gaussians=138,414
+    [densify step  2200] clone= 2121 | split=  998 | now_gaussians=141,533
+    [prune   step  2200] prune=   20 | now_gaussians=141,513
+    [densify step  2300] clone= 1845 | split=  740 | now_gaussians=144,098
+    [prune   step  2300] prune=   20 | now_gaussians=144,078
+    [densify step  2400] clone= 1685 | split=  615 | now_gaussians=146,378
+    [prune   step  2400] prune=   24 | now_gaussians=146,354
+    [densify step  2500] clone= 1744 | split=  695 | now_gaussians=148,793
+    [prune   step  2500] prune=   33 | now_gaussians=148,760
+    [densify step  2600] clone= 1497 | split=  656 | now_gaussians=150,913
+    [prune   step  2600] prune=   29 | now_gaussians=150,884
+    [densify step  2700] clone= 1560 | split=  673 | now_gaussians=153,117
+    [prune   step  2700] prune=   24 | now_gaussians=153,093
+    [densify step  2800] clone= 1504 | split=  540 | now_gaussians=155,137
+    [prune   step  2800] prune=   28 | now_gaussians=155,109
+    [densify step  2900] clone= 1457 | split=  604 | now_gaussians=157,170
+    [prune   step  2900] prune=   32 | now_gaussians=157,138
+  step  3000/7000 | sh=2 | loss=0.0057 | train_psnr=37.70 dB | gaussians=157,138 | peak_vram= 281.8 MB | t=  24.3s
+    [densify step  3000] clone= 1347 | split=  633 | now_gaussians=159,118
+    [prune   step  3000] prune=   32 | now_gaussians=159,086
+    [densify step  3100] clone= 1699 | split=  894 | now_gaussians=161,679
+    [prune   step  3100] prune=   98 | now_gaussians=161,581
+    [densify step  3200] clone= 1278 | split=  641 | now_gaussians=163,500
+    [prune   step  3200] prune=   49 | now_gaussians=163,451
+    [densify step  3300] clone= 1360 | split=  612 | now_gaussians=165,423
+    [prune   step  3300] prune=   34 | now_gaussians=165,389
+    [densify step  3400] clone= 1159 | split=  614 | now_gaussians=167,162
+    [prune   step  3400] prune=   46 | now_gaussians=167,116
+    [densify step  3500] clone= 1159 | split=  574 | now_gaussians=168,849
+    [prune   step  3500] prune=   50 | now_gaussians=168,799
+    [densify step  3600] clone= 1135 | split=  592 | now_gaussians=170,526
+    [prune   step  3600] prune=   39 | now_gaussians=170,487
+    [densify step  3700] clone= 1202 | split=  651 | now_gaussians=172,340
+    [prune   step  3700] prune=   43 | now_gaussians=172,297
+    [densify step  3800] clone= 1235 | split=  630 | now_gaussians=174,162
+    [prune   step  3800] prune=   46 | now_gaussians=174,116
+    [densify step  3900] clone= 1086 | split=  596 | now_gaussians=175,798
+    [prune   step  3900] prune=   75 | now_gaussians=175,723
+  step  4000/7000 | sh=3 | loss=0.0058 | train_psnr=37.51 dB | gaussians=175,723 | peak_vram= 313.2 MB | t=  35.6s
+    [densify step  4000] clone= 1076 | split=  625 | now_gaussians=177,424
+    [prune   step  4000] prune=   51 | now_gaussians=177,373
+    [densify step  4100] clone= 1101 | split=  630 | now_gaussians=179,104
+    [prune   step  4100] prune=   75 | now_gaussians=179,029
+    [densify step  4200] clone= 1193 | split=  614 | now_gaussians=180,836
+    [prune   step  4200] prune=   82 | now_gaussians=180,754
+    [densify step  4300] clone=  840 | split=  579 | now_gaussians=182,173
+    [prune   step  4300] prune=   73 | now_gaussians=182,100
+    [densify step  4400] clone=  859 | split=  521 | now_gaussians=183,480
+    [prune   step  4400] prune=   80 | now_gaussians=183,400
+    [densify step  4500] clone= 1186 | split=  701 | now_gaussians=185,287
+    [prune   step  4500] prune=   64 | now_gaussians=185,223
+  step  5000/7000 | sh=3 | loss=0.0051 | train_psnr=39.06 dB | gaussians=185,223 | peak_vram= 332.4 MB | t=  47.2s
+  step  6000/7000 | sh=3 | loss=0.0058 | train_psnr=37.44 dB | gaussians=185,223 | peak_vram= 332.4 MB | t=  58.6s
+  step  7000/7000 | sh=3 | loss=0.0054 | train_psnr=39.63 dB | gaussians=185,223 | peak_vram= 332.4 MB | t=  70.0s
+  [DONE] room0 (half-res 600x340, 7,000 steps) | Test PSNR (interp)=38.30 dB | Test SSIM=0.9655 | Time=70.0s | PeakVRAM=332.4 MB (res 428.0 MB) | Gaussians=35,000->185,223 | Densify(clone=71,742, split=79,720, prune=1,239, events=40) | PLY=0.00 MB
+
+--- [TRAIN 3DGS: gsplat_1.5.3_default_strategy_control] scene=room0 | res=full-res (1200x680) | steps=30,000 | sh_degree=3 | init_pts=35,000 | scene_scale=1.79 ---
+    DefaultStrategy params: prune_opa=0.005, grow_grad2d=0.0002, grow_scale3d=0.01, refine_every=100, refine_stop_iter=15000
+  step     1/30000 | sh=0 | loss=0.2790 | train_psnr= 8.77 dB | gaussians= 35,000 | peak_vram=  97.7 MB | t=   0.1s
+    [densify step   600] clone=   13 | split= 9204 | now_gaussians= 44,217
+    [prune   step   600] prune=    1 | now_gaussians= 44,216
+    [densify step   700] clone=  193 | split=10929 | now_gaussians= 55,338
+    [prune   step   700] prune=    1 | now_gaussians= 55,337
+    [densify step   800] clone=  933 | split=11363 | now_gaussians= 67,633
+    [prune   step   800] prune=    0 | now_gaussians= 67,633
+    [densify step   900] clone= 2140 | split= 7368 | now_gaussians= 77,141
+    [prune   step   900] prune=    1 | now_gaussians= 77,140
+    [densify step  1000] clone= 3560 | split= 5697 | now_gaussians= 86,397
+    [prune   step  1000] prune=    3 | now_gaussians= 86,394
+    [densify step  1100] clone= 4103 | split= 4258 | now_gaussians= 94,755
+    [prune   step  1100] prune=    2 | now_gaussians= 94,753
+    [densify step  1200] clone= 3983 | split= 3608 | now_gaussians=102,344
+    [prune   step  1200] prune=    1 | now_gaussians=102,343
+    [densify step  1300] clone= 2681 | split= 2646 | now_gaussians=107,670
+    [prune   step  1300] prune=    1 | now_gaussians=107,669
+    [densify step  1400] clone= 3266 | split= 2736 | now_gaussians=113,671
+    [prune   step  1400] prune=    4 | now_gaussians=113,667
+    [densify step  1500] clone= 2554 | split= 2315 | now_gaussians=118,536
+    [prune   step  1500] prune=    5 | now_gaussians=118,531
+    [densify step  1600] clone= 2958 | split= 2316 | now_gaussians=123,805
+    [prune   step  1600] prune=    7 | now_gaussians=123,798
+    [densify step  1700] clone= 2892 | split= 2359 | now_gaussians=129,049
+    [prune   step  1700] prune=   10 | now_gaussians=129,039
+    [densify step  1800] clone= 2783 | split= 2371 | now_gaussians=134,193
+    [prune   step  1800] prune=    7 | now_gaussians=134,186
+    [densify step  1900] clone= 3016 | split= 2313 | now_gaussians=139,515
+    [prune   step  1900] prune=   10 | now_gaussians=139,505
+    [densify step  2000] clone= 2735 | split= 2254 | now_gaussians=144,494
+    [prune   step  2000] prune=   19 | now_gaussians=144,475
+    [densify step  2100] clone= 2884 | split= 2435 | now_gaussians=149,794
+    [prune   step  2100] prune=   17 | now_gaussians=149,777
+    [densify step  2200] clone= 3239 | split= 2644 | now_gaussians=155,660
+    [prune   step  2200] prune=   11 | now_gaussians=155,649
+    [densify step  2300] clone= 3161 | split= 2607 | now_gaussians=161,417
+    [prune   step  2300] prune=   15 | now_gaussians=161,402
+    [densify step  2400] clone= 2876 | split= 2332 | now_gaussians=166,610
+    [prune   step  2400] prune=   17 | now_gaussians=166,593
+    [densify step  2500] clone= 3243 | split= 2365 | now_gaussians=172,201
+    [prune   step  2500] prune=   23 | now_gaussians=172,178
+    [densify step  2600] clone= 3086 | split= 2506 | now_gaussians=177,770
+    [prune   step  2600] prune=   22 | now_gaussians=177,748
+    [densify step  2700] clone= 3066 | split= 2460 | now_gaussians=183,274
+    [prune   step  2700] prune=   24 | now_gaussians=183,250
+    [densify step  2800] clone= 3038 | split= 2420 | now_gaussians=188,708
+    [prune   step  2800] prune=   32 | now_gaussians=188,676
+    [densify step  2900] clone= 3209 | split= 2637 | now_gaussians=194,522
+    [prune   step  2900] prune=   32 | now_gaussians=194,490
+    [densify step  3000] clone= 3020 | split= 2511 | now_gaussians=200,021
+    [prune   step  3000] prune=   28 | now_gaussians=199,993
+    [densify step  3100] clone= 3817 | split= 2771 | now_gaussians=206,581
+    [prune   step  3100] prune=  327 | now_gaussians=206,254
+    [densify step  3200] clone= 3015 | split= 2456 | now_gaussians=211,725
+    [prune   step  3200] prune=  110 | now_gaussians=211,615
+    [densify step  3300] clone= 3435 | split= 2325 | now_gaussians=217,375
+    [prune   step  3300] prune=  104 | now_gaussians=217,271
+    [densify step  3400] clone= 2853 | split= 2040 | now_gaussians=222,164
+    [prune   step  3400] prune=  114 | now_gaussians=222,050
+    [densify step  3500] clone= 3086 | split= 2083 | now_gaussians=227,219
+    [prune   step  3500] prune=  108 | now_gaussians=227,111
+    [densify step  3600] clone= 2922 | split= 1780 | now_gaussians=231,813
+    [prune   step  3600] prune=  109 | now_gaussians=231,704
+    [densify step  3700] clone= 3143 | split= 1964 | now_gaussians=236,811
+    [prune   step  3700] prune=  116 | now_gaussians=236,695
+    [densify step  3800] clone= 3082 | split= 1761 | now_gaussians=241,538
+    [prune   step  3800] prune=  106 | now_gaussians=241,432
+    [densify step  3900] clone= 2746 | split= 1509 | now_gaussians=245,687
+    [prune   step  3900] prune=  124 | now_gaussians=245,563
+    [densify step  4000] clone= 2909 | split= 1450 | now_gaussians=249,922
+    [prune   step  4000] prune=  131 | now_gaussians=249,791
+    [densify step  4100] clone= 2891 | split= 1632 | now_gaussians=254,314
+    [prune   step  4100] prune=  135 | now_gaussians=254,179
+    [densify step  4200] clone= 3255 | split= 1461 | now_gaussians=258,895
+    [prune   step  4200] prune=  121 | now_gaussians=258,774
+    [densify step  4300] clone= 2571 | split= 1195 | now_gaussians=262,540
+    [prune   step  4300] prune=  107 | now_gaussians=262,433
+    [densify step  4400] clone= 2713 | split= 1250 | now_gaussians=266,396
+    [prune   step  4400] prune=  116 | now_gaussians=266,280
+    [densify step  4500] clone= 3212 | split= 1274 | now_gaussians=270,766
+    [prune   step  4500] prune=  124 | now_gaussians=270,642
+    [densify step  4600] clone= 2450 | split= 1061 | now_gaussians=274,153
+    [prune   step  4600] prune=  138 | now_gaussians=274,015
+    [densify step  4700] clone= 2734 | split= 1204 | now_gaussians=277,953
+    [prune   step  4700] prune=  131 | now_gaussians=277,822
+    [densify step  4800] clone= 2444 | split=  843 | now_gaussians=281,109
+    [prune   step  4800] prune=  112 | now_gaussians=280,997
+    [densify step  4900] clone= 2314 | split=  784 | now_gaussians=284,095
+    [prune   step  4900] prune=  134 | now_gaussians=283,961
+  step  5000/30000 | sh=3 | loss=0.0079 | train_psnr=34.77 dB | gaussians=283,961 | peak_vram= 517.0 MB | t=  75.4s
+    [densify step  5000] clone= 2328 | split=  901 | now_gaussians=287,190
+    [prune   step  5000] prune=  126 | now_gaussians=287,064
+    [densify step  5100] clone= 2353 | split=  875 | now_gaussians=290,292
+    [prune   step  5100] prune=  134 | now_gaussians=290,158
+    [densify step  5200] clone= 2291 | split=  713 | now_gaussians=293,162
+    [prune   step  5200] prune=  135 | now_gaussians=293,027
+    [densify step  5300] clone= 2434 | split=  825 | now_gaussians=296,286
+    [prune   step  5300] prune=  137 | now_gaussians=296,149
+    [densify step  5400] clone= 2186 | split=  653 | now_gaussians=298,988
+    [prune   step  5400] prune=  153 | now_gaussians=298,835
+    [densify step  5500] clone= 1950 | split=  613 | now_gaussians=301,398
+    [prune   step  5500] prune=  145 | now_gaussians=301,253
+    [densify step  5600] clone= 2227 | split=  705 | now_gaussians=304,185
+    [prune   step  5600] prune=  128 | now_gaussians=304,057
+    [densify step  5700] clone= 2036 | split=  613 | now_gaussians=306,706
+    [prune   step  5700] prune=  136 | now_gaussians=306,570
+    [densify step  5800] clone= 2394 | split=  762 | now_gaussians=309,726
+    [prune   step  5800] prune=  179 | now_gaussians=309,547
+    [densify step  5900] clone= 1984 | split=  601 | now_gaussians=312,132
+    [prune   step  5900] prune=  158 | now_gaussians=311,974
+    [densify step  6000] clone= 1802 | split=  551 | now_gaussians=314,327
+    [prune   step  6000] prune=  153 | now_gaussians=314,174
+    [densify step  6100] clone= 2127 | split=  733 | now_gaussians=317,034
+    [prune   step  6100] prune=  147 | now_gaussians=316,887
+    [densify step  6200] clone= 1726 | split=  524 | now_gaussians=319,137
+    [prune   step  6200] prune=  162 | now_gaussians=318,975
+    [densify step  6300] clone= 1945 | split=  640 | now_gaussians=321,560
+    [prune   step  6300] prune=  160 | now_gaussians=321,400
+    [densify step  6400] clone= 1664 | split=  476 | now_gaussians=323,540
+    [prune   step  6400] prune=  163 | now_gaussians=323,377
+    [densify step  6500] clone= 1785 | split=  508 | now_gaussians=325,670
+    [prune   step  6500] prune=  169 | now_gaussians=325,501
+    [densify step  6600] clone= 1932 | split=  605 | now_gaussians=328,038
+    [prune   step  6600] prune=  193 | now_gaussians=327,845
+    [densify step  6700] clone= 1654 | split=  432 | now_gaussians=329,931
+    [prune   step  6700] prune=  150 | now_gaussians=329,781
+    [densify step  6800] clone= 2236 | split=  633 | now_gaussians=332,650
+    [prune   step  6800] prune=  166 | now_gaussians=332,484
+    [densify step  6900] clone= 1702 | split=  587 | now_gaussians=334,773
+    [prune   step  6900] prune=  149 | now_gaussians=334,624
+    [densify step  7000] clone= 1538 | split=  561 | now_gaussians=336,723
+    [prune   step  7000] prune=  173 | now_gaussians=336,550
+    [densify step  7100] clone= 1523 | split=  466 | now_gaussians=338,539
+    [prune   step  7100] prune=  185 | now_gaussians=338,354
+    [densify step  7200] clone= 1581 | split=  554 | now_gaussians=340,489
+    [prune   step  7200] prune=  161 | now_gaussians=340,328
+    [densify step  7300] clone= 1828 | split=  562 | now_gaussians=342,718
+    [prune   step  7300] prune=  171 | now_gaussians=342,547
+    [densify step  7400] clone= 1583 | split=  473 | now_gaussians=344,603
+    [prune   step  7400] prune=  188 | now_gaussians=344,415
+    [densify step  7500] clone= 1346 | split=  416 | now_gaussians=346,177
+    [prune   step  7500] prune=  177 | now_gaussians=346,000
+    [densify step  7600] clone= 1485 | split=  427 | now_gaussians=347,912
+    [prune   step  7600] prune=  196 | now_gaussians=347,716
+    [densify step  7700] clone= 1651 | split=  510 | now_gaussians=349,877
+    [prune   step  7700] prune=  191 | now_gaussians=349,686
+    [densify step  7800] clone= 1481 | split=  360 | now_gaussians=351,527
+    [prune   step  7800] prune=  181 | now_gaussians=351,346
+    [densify step  7900] clone= 1465 | split=  382 | now_gaussians=353,193
+    [prune   step  7900] prune=  186 | now_gaussians=353,007
+    [densify step  8000] clone= 1650 | split=  419 | now_gaussians=355,076
+    [prune   step  8000] prune=  221 | now_gaussians=354,855
+    [densify step  8100] clone= 1310 | split=  336 | now_gaussians=356,501
+    [prune   step  8100] prune=  188 | now_gaussians=356,313
+    [densify step  8200] clone= 1517 | split=  356 | now_gaussians=358,186
+    [prune   step  8200] prune=  219 | now_gaussians=357,967
+    [densify step  8300] clone= 1089 | split=  439 | now_gaussians=359,495
+    [prune   step  8300] prune=  232 | now_gaussians=359,263
+    [densify step  8400] clone= 1267 | split=  307 | now_gaussians=360,837
+    [prune   step  8400] prune=  214 | now_gaussians=360,623
+    [densify step  8500] clone= 1167 | split=  296 | now_gaussians=362,086
+    [prune   step  8500] prune=  234 | now_gaussians=361,852
+    [densify step  8600] clone= 1024 | split=  283 | now_gaussians=363,159
+    [prune   step  8600] prune=  189 | now_gaussians=362,970
+    [densify step  8700] clone= 1123 | split=  346 | now_gaussians=364,439
+    [prune   step  8700] prune=  232 | now_gaussians=364,207
+    [densify step  8800] clone= 1262 | split=  302 | now_gaussians=365,771
+    [prune   step  8800] prune=  221 | now_gaussians=365,550
+    [densify step  8900] clone= 1380 | split=  448 | now_gaussians=367,378
+    [prune   step  8900] prune=  226 | now_gaussians=367,152
+    [densify step  9000] clone= 1219 | split=  326 | now_gaussians=368,697
+    [prune   step  9000] prune=  234 | now_gaussians=368,463
+    [densify step  9100] clone= 1136 | split=  269 | now_gaussians=369,868
+    [prune   step  9100] prune=  214 | now_gaussians=369,654
+    [densify step  9200] clone=  978 | split=  258 | now_gaussians=370,890
+    [prune   step  9200] prune=  239 | now_gaussians=370,651
+    [densify step  9300] clone= 1681 | split=  412 | now_gaussians=372,744
+    [prune   step  9300] prune=  228 | now_gaussians=372,516
+    [densify step  9400] clone=  982 | split=  383 | now_gaussians=373,881
+    [prune   step  9400] prune=  247 | now_gaussians=373,634
+    [densify step  9500] clone= 1164 | split=  408 | now_gaussians=375,206
+    [prune   step  9500] prune=  217 | now_gaussians=374,989
+    [densify step  9600] clone= 1012 | split=  283 | now_gaussians=376,284
+    [prune   step  9600] prune=  238 | now_gaussians=376,046
+    [densify step  9700] clone= 1155 | split=  415 | now_gaussians=377,616
+    [prune   step  9700] prune=  217 | now_gaussians=377,399
+    [densify step  9800] clone= 1182 | split=  287 | now_gaussians=378,868
+    [prune   step  9800] prune=  228 | now_gaussians=378,640
+    [densify step  9900] clone=  978 | split=  254 | now_gaussians=379,872
+    [prune   step  9900] prune=  216 | now_gaussians=379,656
+  step 10000/30000 | sh=3 | loss=0.0074 | train_psnr=35.69 dB | gaussians=379,656 | peak_vram= 678.5 MB | t= 198.6s
+    [densify step 10000] clone= 1137 | split=  322 | now_gaussians=381,115
+    [prune   step 10000] prune=  245 | now_gaussians=380,870
+    [densify step 10100] clone=  927 | split=  314 | now_gaussians=382,111
+    [prune   step 10100] prune=  235 | now_gaussians=381,876
+    [densify step 10200] clone=  988 | split=  289 | now_gaussians=383,153
+    [prune   step 10200] prune=  216 | now_gaussians=382,937
+    [densify step 10300] clone=  926 | split=  281 | now_gaussians=384,144
+    [prune   step 10300] prune=  280 | now_gaussians=383,864
+    [densify step 10400] clone= 1096 | split=  342 | now_gaussians=385,302
+    [prune   step 10400] prune=  233 | now_gaussians=385,069
+    [densify step 10500] clone= 1003 | split=  237 | now_gaussians=386,309
+    [prune   step 10500] prune=  245 | now_gaussians=386,064
+    [densify step 10600] clone=  963 | split=  296 | now_gaussians=387,323
+    [prune   step 10600] prune=  226 | now_gaussians=387,097
+    [densify step 10700] clone= 1045 | split=  338 | now_gaussians=388,480
+    [prune   step 10700] prune=  276 | now_gaussians=388,204
+    [densify step 10800] clone=  795 | split=  230 | now_gaussians=389,229
+    [prune   step 10800] prune=  272 | now_gaussians=388,957
+    [densify step 10900] clone=  824 | split=  266 | now_gaussians=390,047
+    [prune   step 10900] prune=  245 | now_gaussians=389,802
+    [densify step 11000] clone=  768 | split=  183 | now_gaussians=390,753
+    [prune   step 11000] prune=  249 | now_gaussians=390,504
+    [densify step 11100] clone=  996 | split=  292 | now_gaussians=391,792
+    [prune   step 11100] prune=  241 | now_gaussians=391,551
+    [densify step 11200] clone=  955 | split=  327 | now_gaussians=392,833
+    [prune   step 11200] prune=  230 | now_gaussians=392,603
+    [densify step 11300] clone=  648 | split=  235 | now_gaussians=393,486
+    [prune   step 11300] prune=  262 | now_gaussians=393,224
+    [densify step 11400] clone=  953 | split=  291 | now_gaussians=394,468
+    [prune   step 11400] prune=  274 | now_gaussians=394,194
+    [densify step 11500] clone=  652 | split=  277 | now_gaussians=395,123
+    [prune   step 11500] prune=  273 | now_gaussians=394,850
+    [densify step 11600] clone=  721 | split=  312 | now_gaussians=395,883
+    [prune   step 11600] prune=  300 | now_gaussians=395,583
+    [densify step 11700] clone=  945 | split=  381 | now_gaussians=396,909
+    [prune   step 11700] prune=  272 | now_gaussians=396,637
+    [densify step 11800] clone=  743 | split=  282 | now_gaussians=397,662
+    [prune   step 11800] prune=  288 | now_gaussians=397,374
+    [densify step 11900] clone=  844 | split=  349 | now_gaussians=398,567
+    [prune   step 11900] prune=  256 | now_gaussians=398,311
+    [densify step 12000] clone=  663 | split=  302 | now_gaussians=399,276
+    [prune   step 12000] prune=  269 | now_gaussians=399,007
+    [densify step 12100] clone=  679 | split=  267 | now_gaussians=399,953
+    [prune   step 12100] prune=  312 | now_gaussians=399,641
+    [densify step 12200] clone=  774 | split=  257 | now_gaussians=400,672
+    [prune   step 12200] prune=  278 | now_gaussians=400,394
+    [densify step 12300] clone=  809 | split=  246 | now_gaussians=401,449
+    [prune   step 12300] prune=  297 | now_gaussians=401,152
+    [densify step 12400] clone=  606 | split=  253 | now_gaussians=402,011
+    [prune   step 12400] prune=  296 | now_gaussians=401,715
+    [densify step 12500] clone=  861 | split=  237 | now_gaussians=402,813
+    [prune   step 12500] prune=  277 | now_gaussians=402,536
+    [densify step 12600] clone=  477 | split=  157 | now_gaussians=403,170
+    [prune   step 12600] prune=  294 | now_gaussians=402,876
+    [densify step 12700] clone= 1047 | split=  280 | now_gaussians=404,203
+    [prune   step 12700] prune=  279 | now_gaussians=403,924
+    [densify step 12800] clone=  765 | split=  298 | now_gaussians=404,987
+    [prune   step 12800] prune=  312 | now_gaussians=404,675
+    [densify step 12900] clone=  790 | split=  268 | now_gaussians=405,733
+    [prune   step 12900] prune=  309 | now_gaussians=405,424
+    [densify step 13000] clone=  602 | split=  355 | now_gaussians=406,381
+    [prune   step 13000] prune=  280 | now_gaussians=406,101
+    [densify step 13100] clone=  537 | split=  210 | now_gaussians=406,848
+    [prune   step 13100] prune=  294 | now_gaussians=406,554
+    [densify step 13200] clone=  692 | split=  298 | now_gaussians=407,544
+    [prune   step 13200] prune=  306 | now_gaussians=407,238
+    [densify step 13300] clone=  605 | split=  172 | now_gaussians=408,015
+    [prune   step 13300] prune=  302 | now_gaussians=407,713
+    [densify step 13400] clone=  560 | split=  238 | now_gaussians=408,511
+    [prune   step 13400] prune=  276 | now_gaussians=408,235
+    [densify step 13500] clone=  622 | split=  257 | now_gaussians=409,114
+    [prune   step 13500] prune=  277 | now_gaussians=408,837
+    [densify step 13600] clone=  472 | split=  302 | now_gaussians=409,611
+    [prune   step 13600] prune=  304 | now_gaussians=409,307
+    [densify step 13700] clone=  527 | split=  283 | now_gaussians=410,117
+    [prune   step 13700] prune=  347 | now_gaussians=409,770
+    [densify step 13800] clone=  657 | split=  285 | now_gaussians=410,712
+    [prune   step 13800] prune=  333 | now_gaussians=410,379
+    [densify step 13900] clone=  534 | split=  261 | now_gaussians=411,174
+    [prune   step 13900] prune=  329 | now_gaussians=410,845
+    [densify step 14000] clone=  528 | split=  210 | now_gaussians=411,583
+    [prune   step 14000] prune=  279 | now_gaussians=411,304
+    [densify step 14100] clone=  485 | split=  205 | now_gaussians=411,994
+    [prune   step 14100] prune=  340 | now_gaussians=411,654
+    [densify step 14200] clone=  547 | split=  299 | now_gaussians=412,500
+    [prune   step 14200] prune=  351 | now_gaussians=412,149
+    [densify step 14300] clone=  549 | split=  307 | now_gaussians=413,005
+    [prune   step 14300] prune=  293 | now_gaussians=412,712
+    [densify step 14400] clone=  563 | split=  232 | now_gaussians=413,507
+    [prune   step 14400] prune=  346 | now_gaussians=413,161
+    [densify step 14500] clone=  454 | split=  233 | now_gaussians=413,848
+    [prune   step 14500] prune=  317 | now_gaussians=413,531
+    [densify step 14600] clone=  504 | split=  232 | now_gaussians=414,267
+    [prune   step 14600] prune=  351 | now_gaussians=413,916
+    [densify step 14700] clone=  542 | split=  231 | now_gaussians=414,689
+    [prune   step 14700] prune=  323 | now_gaussians=414,366
+    [densify step 14800] clone=  489 | split=  243 | now_gaussians=415,098
+    [prune   step 14800] prune=  295 | now_gaussians=414,803
+    [densify step 14900] clone=  547 | split=  288 | now_gaussians=415,638
+    [prune   step 14900] prune=  316 | now_gaussians=415,322
+  step 15000/30000 | sh=3 | loss=0.0049 | train_psnr=40.00 dB | gaussians=415,322 | peak_vram= 739.2 MB | t= 339.5s
+  step 20000/30000 | sh=3 | loss=0.0066 | train_psnr=36.30 dB | gaussians=415,322 | peak_vram= 739.2 MB | t= 481.3s
+  step 25000/30000 | sh=3 | loss=0.0078 | train_psnr=35.47 dB | gaussians=415,322 | peak_vram= 739.2 MB | t= 625.3s
+  step 30000/30000 | sh=3 | loss=0.0076 | train_psnr=35.99 dB | gaussians=415,322 | peak_vram= 739.2 MB | t= 769.5s
+  [DONE] room0 (full-res 1200x680, 30,000 steps) | Test PSNR (interp)=36.01 dB | Test SSIM=0.9579 | Time=769.5s | PeakVRAM=739.2 MB (res 1118.0 MB) | Gaussians=35,000->415,322 | Densify(clone=241,153, split=165,535, prune=26,366, events=144) | PLY=0.00 MB
+
+  [V] HOAN TAT LUOT DOI CHUNG THAM SO MAC DINH! Ket qua: /workspace/Sprint02/logs/pilot_p2_default_control.json

@@ -39,14 +39,15 @@ def inspect_ply(ply_path):
 
         print(f"    - Dinh dang: {'Binary Little Endian (Standard 3DGS)' if is_binary else 'ASCII'}")
         print(f"    - So luong hat Gaussians (vertices): {vertex_count:,}")
-        print(f"    - So thuoc tinh moi hat: {len(properties)} properties")
+        n_props = len(properties)
         prop_names = [p[1] for p in properties]
-        print(f"    - Cac thuoc tinh chinh: {', '.join(prop_names[:10])} ...")
+        n_f_rest = sum(1 for name in prop_names if name.startswith("f_rest_"))
+        print(f"    - So thuoc tinh moi hat: {n_props} properties ({n_props * 4} bytes/Gaussian, f_rest={n_f_rest})")
+        print(f"    - Cac thuoc tinh chinh: {', '.join(prop_names[:10])} ... {', '.join(prop_names[-4:])}")
 
         # Read samples if binary
         if is_binary and vertex_count > 0:
-            # Each gaussian has 17 float32 = 68 bytes
-            fmt = "<17f"
+            fmt = f"<{n_props}f"
             stride = struct.calcsize(fmt)
             raw = f.read(stride * min(vertex_count, 1000))
             xs, ys, zs = [], [], []
@@ -61,7 +62,8 @@ def inspect_ply(ply_path):
             print(f"      Y: [{min(ys):.2f}m -> {max(ys):.2f}m]")
             print(f"      Z: [{min(zs):.2f}m -> {max(zs):.2f}m]")
 
-    print(f"[+] Trang thai kiem dinh: HOP LE CHUAN 3DGS (Ready for Path Planning)")
+    sh_status = "SH bac 3 day du (62 float = 248B/GS)" if (n_props == 62 and n_f_rest == 45) else f"KHONG DU SH3 ({n_props} float)"
+    print(f"[+] Trang thai kiem dinh: HOP LE CHUAN 3DGS — {sh_status}")
     return True
 
 def main():

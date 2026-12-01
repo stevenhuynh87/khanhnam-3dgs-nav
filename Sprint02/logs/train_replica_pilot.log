@@ -1,53 +1,55 @@
-============================================================================================
-  PILOT P2 CHUAN: 3DGS (SH=3 + DefaultStrategy Densification) TREN REPLICA RGB-D
-  Timestamp : 2026-11-29 01:12:49
+================================================================================================
+  PILOT P2 3DGS (mode=pilot) TREN REPLICA RGB-D (SH=3 + 62-prop PLY + DefaultStrategy)
+  Timestamp : 2026-12-01 16:03:40
   PyTorch   : 2.4.0 | CUDA: 12.4 | gsplat: 1.5.3
   GPU       : NVIDIA GeForce RTX 4050 Laptop GPU (Laptop ca nhan, 6GB VRAM)
   Protocol  : half-res 7,000 steps | full-res 30,000 steps | init=35,000
-============================================================================================
+================================================================================================
 
---- [TRAIN STANDARD 3DGS] scene=room0 | res=half-res (600x340) | steps=7,000 | sh_degree=3 | init_pts=35,000 | scene_scale=1.79 ---
-  step     1/7000 | sh=0 | loss=0.2746 | train_psnr= 8.89 dB | gaussians= 35,000 | peak_vram=  57.6 MB | t=   1.4s
-  step  1000/7000 | sh=0 | loss=0.0091 | train_psnr=33.73 dB | gaussians= 41,013 | peak_vram=  82.1 MB | t=   5.7s
-  step  2000/7000 | sh=1 | loss=0.0088 | train_psnr=34.39 dB | gaussians= 48,248 | peak_vram=  95.2 MB | t=  10.0s
-  step  3000/7000 | sh=2 | loss=0.0068 | train_psnr=36.17 dB | gaussians= 51,797 | peak_vram= 103.0 MB | t=  14.4s
-  step  4000/7000 | sh=3 | loss=0.0066 | train_psnr=36.64 dB | gaussians= 53,772 | peak_vram= 104.4 MB | t=  19.0s
-  step  5000/7000 | sh=3 | loss=0.0059 | train_psnr=37.83 dB | gaussians= 54,512 | peak_vram= 107.5 MB | t=  23.4s
-  step  6000/7000 | sh=3 | loss=0.0089 | train_psnr=33.45 dB | gaussians= 54,512 | peak_vram= 107.5 MB | t=  27.5s
-  step  7000/7000 | sh=3 | loss=0.0074 | train_psnr=36.64 dB | gaussians= 54,512 | peak_vram= 107.5 MB | t=  31.8s
-  [DONE] room0 (half-res 600x340, 7,000 steps) | Test PSNR (interp)=36.39 dB | Test SSIM=0.9513 | Time=31.8s | PeakVRAM=107.5 MB (res 152.0 MB) | Gaussians=35,000->54,512 | PLY=3.54 MB
+--- [TRAIN 3DGS: pilot_p2_custom_densify_sh3_62prop] scene=room0 | res=half-res (600x340) | steps=7,000 | sh_degree=3 | init_pts=35,000 | scene_scale=1.79 ---
+    DefaultStrategy params: prune_opa=0.01, grow_grad2d=0.0005, grow_scale3d=0.015, refine_every=200, refine_stop_iter=4550
+  step     1/7000 | sh=0 | loss=0.2746 | train_psnr= 8.89 dB | gaussians= 35,000 | peak_vram=  57.6 MB | t=   1.0s
+  step  1000/7000 | sh=0 | loss=0.0091 | train_psnr=33.60 dB | gaussians= 41,044 | peak_vram=  82.1 MB | t=   5.4s
+  step  2000/7000 | sh=1 | loss=0.0088 | train_psnr=34.35 dB | gaussians= 48,267 | peak_vram=  95.4 MB | t=   9.8s
+  step  3000/7000 | sh=2 | loss=0.0068 | train_psnr=36.24 dB | gaussians= 51,814 | peak_vram= 102.5 MB | t=  14.4s
+  step  4000/7000 | sh=3 | loss=0.0066 | train_psnr=36.61 dB | gaussians= 53,808 | peak_vram= 105.0 MB | t=  19.2s
+  step  5000/7000 | sh=3 | loss=0.0059 | train_psnr=37.84 dB | gaussians= 54,609 | peak_vram= 108.3 MB | t=  23.9s
+  step  6000/7000 | sh=3 | loss=0.0088 | train_psnr=33.43 dB | gaussians= 54,609 | peak_vram= 108.3 MB | t=  28.4s
+  step  7000/7000 | sh=3 | loss=0.0073 | train_psnr=36.86 dB | gaussians= 54,609 | peak_vram= 108.3 MB | t=  33.1s
+  [DONE] room0 (half-res 600x340, 7,000 steps) | Test PSNR (interp)=36.38 dB | Test SSIM=0.9510 | Time=33.1s | PeakVRAM=108.3 MB (res 150.0 MB) | Gaussians=35,000->54,609 | Densify(clone=5,465, split=15,069, prune=925, events=20) | PLY=12.92 MB
 
---- [TRAIN STANDARD 3DGS] scene=room0 | res=full-res (1200x680) | steps=30,000 | sh_degree=3 | init_pts=35,000 | scene_scale=1.79 ---
+--- [TRAIN 3DGS: pilot_p2_custom_densify_sh3_62prop] scene=room0 | res=full-res (1200x680) | steps=30,000 | sh_degree=3 | init_pts=35,000 | scene_scale=1.79 ---
+    DefaultStrategy params: prune_opa=0.01, grow_grad2d=0.0005, grow_scale3d=0.015, refine_every=200, refine_stop_iter=15000
   step     1/30000 | sh=0 | loss=0.2790 | train_psnr= 8.77 dB | gaussians= 35,000 | peak_vram=  97.7 MB | t=   0.1s
-  step  5000/30000 | sh=3 | loss=0.0105 | train_psnr=32.13 dB | gaussians= 60,868 | peak_vram= 145.0 MB | t=  41.9s
-  step 10000/30000 | sh=3 | loss=0.0099 | train_psnr=32.86 dB | gaussians= 69,886 | peak_vram= 155.1 MB | t=  90.2s
-  step 15000/30000 | sh=3 | loss=0.0065 | train_psnr=36.83 dB | gaussians= 72,398 | peak_vram= 159.5 MB | t= 139.5s
-  step 20000/30000 | sh=3 | loss=0.0084 | train_psnr=34.17 dB | gaussians= 72,398 | peak_vram= 159.5 MB | t= 188.0s
-  step 25000/30000 | sh=3 | loss=0.0109 | train_psnr=32.83 dB | gaussians= 72,398 | peak_vram= 159.5 MB | t= 236.6s
-  step 30000/30000 | sh=3 | loss=0.0098 | train_psnr=33.93 dB | gaussians= 72,398 | peak_vram= 159.5 MB | t= 288.1s
-  [DONE] room0 (full-res 1200x680, 30,000 steps) | Test PSNR (interp)=33.71 dB | Test SSIM=0.9376 | Time=288.1s | PeakVRAM=159.5 MB (res 226.0 MB) | Gaussians=35,000->72,398 | PLY=4.70 MB
+  step  5000/30000 | sh=3 | loss=0.0104 | train_psnr=32.18 dB | gaussians= 61,083 | peak_vram= 145.1 MB | t=  43.2s
+  step 10000/30000 | sh=3 | loss=0.0100 | train_psnr=32.63 dB | gaussians= 71,102 | peak_vram= 155.2 MB | t=  91.6s
+  step 15000/30000 | sh=3 | loss=0.0065 | train_psnr=36.81 dB | gaussians= 73,359 | peak_vram= 160.7 MB | t= 142.3s
+  step 20000/30000 | sh=3 | loss=0.0084 | train_psnr=34.14 dB | gaussians= 73,359 | peak_vram= 160.7 MB | t= 192.0s
+  step 25000/30000 | sh=3 | loss=0.0109 | train_psnr=32.86 dB | gaussians= 73,359 | peak_vram= 160.7 MB | t= 242.9s
+  step 30000/30000 | sh=3 | loss=0.0097 | train_psnr=33.97 dB | gaussians= 73,359 | peak_vram= 160.7 MB | t= 295.0s
+  [DONE] room0 (full-res 1200x680, 30,000 steps) | Test PSNR (interp)=33.75 dB | Test SSIM=0.9376 | Time=295.0s | PeakVRAM=160.7 MB (res 236.0 MB) | Gaussians=35,000->73,359 | Densify(clone=12,486, split=51,762, prune=25,889, events=72) | PLY=17.35 MB
 
---- [TRAIN STANDARD 3DGS] scene=office0 | res=half-res (600x340) | steps=7,000 | sh_degree=3 | init_pts=35,000 | scene_scale=1.51 ---
+--- [TRAIN 3DGS: pilot_p2_custom_densify_sh3_62prop] scene=office0 | res=half-res (600x340) | steps=7,000 | sh_degree=3 | init_pts=35,000 | scene_scale=1.51 ---
+    DefaultStrategy params: prune_opa=0.01, grow_grad2d=0.0005, grow_scale3d=0.015, refine_every=200, refine_stop_iter=4550
   step     1/7000 | sh=0 | loss=0.0626 | train_psnr=19.61 dB | gaussians= 35,000 | peak_vram=  58.3 MB | t=   0.1s
-  step  1000/7000 | sh=0 | loss=0.0046 | train_psnr=38.27 dB | gaussians= 35,866 | peak_vram=  74.1 MB | t=   4.5s
-  step  2000/7000 | sh=1 | loss=0.0046 | train_psnr=38.48 dB | gaussians= 37,606 | peak_vram=  79.2 MB | t=   8.8s
-  step  3000/7000 | sh=2 | loss=0.0022 | train_psnr=47.56 dB | gaussians= 38,267 | peak_vram=  79.2 MB | t=  13.4s
-  step  4000/7000 | sh=3 | loss=0.0029 | train_psnr=43.18 dB | gaussians= 38,555 | peak_vram=  79.9 MB | t=  17.8s
-  step  5000/7000 | sh=3 | loss=0.0032 | train_psnr=43.25 dB | gaussians= 38,648 | peak_vram=  79.9 MB | t=  21.9s
-  step  6000/7000 | sh=3 | loss=0.0049 | train_psnr=39.66 dB | gaussians= 38,648 | peak_vram=  79.9 MB | t=  25.7s
-  step  7000/7000 | sh=3 | loss=0.0038 | train_psnr=40.69 dB | gaussians= 38,648 | peak_vram=  79.9 MB | t=  30.5s
-  [DONE] office0 (half-res 600x340, 7,000 steps) | Test PSNR (interp)=42.61 dB | Test SSIM=0.9867 | Time=30.5s | PeakVRAM=79.9 MB (res 122.0 MB) | Gaussians=35,000->38,648 | PLY=2.51 MB
+  step  1000/7000 | sh=0 | loss=0.0046 | train_psnr=38.35 dB | gaussians= 35,869 | peak_vram=  74.1 MB | t=   4.6s
+  step  2000/7000 | sh=1 | loss=0.0045 | train_psnr=38.67 dB | gaussians= 37,578 | peak_vram=  79.1 MB | t=   9.7s
+  step  3000/7000 | sh=2 | loss=0.0022 | train_psnr=47.54 dB | gaussians= 38,274 | peak_vram=  79.3 MB | t=  14.2s
+  step  4000/7000 | sh=3 | loss=0.0029 | train_psnr=43.09 dB | gaussians= 38,583 | peak_vram=  79.6 MB | t=  18.6s
+  step  5000/7000 | sh=3 | loss=0.0032 | train_psnr=43.37 dB | gaussians= 38,684 | peak_vram=  79.9 MB | t=  22.7s
+  step  6000/7000 | sh=3 | loss=0.0049 | train_psnr=39.68 dB | gaussians= 38,684 | peak_vram=  79.9 MB | t=  26.7s
+  step  7000/7000 | sh=3 | loss=0.0039 | train_psnr=40.71 dB | gaussians= 38,684 | peak_vram=  79.9 MB | t=  30.9s
+  [DONE] office0 (half-res 600x340, 7,000 steps) | Test PSNR (interp)=42.79 dB | Test SSIM=0.9868 | Time=30.9s | PeakVRAM=79.9 MB (res 122.0 MB) | Gaussians=35,000->38,684 | Densify(clone=671, split=3,301, prune=288, events=20) | PLY=9.15 MB
 
---- [TRAIN STANDARD 3DGS] scene=office0 | res=full-res (1200x680) | steps=30,000 | sh_degree=3 | init_pts=35,000 | scene_scale=1.51 ---
+--- [TRAIN 3DGS: pilot_p2_custom_densify_sh3_62prop] scene=office0 | res=full-res (1200x680) | steps=30,000 | sh_degree=3 | init_pts=35,000 | scene_scale=1.51 ---
+    DefaultStrategy params: prune_opa=0.01, grow_grad2d=0.0005, grow_scale3d=0.015, refine_every=200, refine_stop_iter=15000
   step     1/30000 | sh=0 | loss=0.0644 | train_psnr=19.40 dB | gaussians= 35,000 | peak_vram=  98.7 MB | t=   0.1s
-  step  5000/30000 | sh=3 | loss=0.0045 | train_psnr=39.23 dB | gaussians= 39,083 | peak_vram= 122.7 MB | t=  36.9s
-  step 10000/30000 | sh=3 | loss=0.0037 | train_psnr=40.89 dB | gaussians= 39,773 | peak_vram= 123.8 MB | t=  73.5s
-  step 15000/30000 | sh=3 | loss=0.0052 | train_psnr=37.42 dB | gaussians= 39,661 | peak_vram= 124.2 MB | t= 110.9s
-  step 20000/30000 | sh=3 | loss=0.0037 | train_psnr=40.60 dB | gaussians= 39,661 | peak_vram= 124.2 MB | t= 146.2s
-  step 25000/30000 | sh=3 | loss=0.0049 | train_psnr=39.16 dB | gaussians= 39,661 | peak_vram= 124.2 MB | t= 183.3s
-  step 30000/30000 | sh=3 | loss=0.0044 | train_psnr=38.52 dB | gaussians= 39,661 | peak_vram= 124.3 MB | t= 220.4s
-  [DONE] office0 (full-res 1200x680, 30,000 steps) | Test PSNR (interp)=40.17 dB | Test SSIM=0.9717 | Time=220.4s | PeakVRAM=124.3 MB (res 180.0 MB) | Gaussians=35,000->39,661 | PLY=2.57 MB
+  step  5000/30000 | sh=3 | loss=0.0045 | train_psnr=39.36 dB | gaussians= 39,133 | peak_vram= 123.2 MB | t=  38.8s
+  step 10000/30000 | sh=3 | loss=0.0037 | train_psnr=40.65 dB | gaussians= 39,640 | peak_vram= 123.6 MB | t=  77.0s
+  step 15000/30000 | sh=3 | loss=0.0052 | train_psnr=37.41 dB | gaussians= 39,497 | peak_vram= 124.1 MB | t= 115.4s
+  step 20000/30000 | sh=3 | loss=0.0037 | train_psnr=40.59 dB | gaussians= 39,497 | peak_vram= 124.1 MB | t= 151.7s
+  step 25000/30000 | sh=3 | loss=0.0049 | train_psnr=39.17 dB | gaussians= 39,497 | peak_vram= 124.1 MB | t= 187.9s
+  step 30000/30000 | sh=3 | loss=0.0044 | train_psnr=38.39 dB | gaussians= 39,497 | peak_vram= 124.1 MB | t= 224.3s
+  [DONE] office0 (full-res 1200x680, 30,000 steps) | Test PSNR (interp)=40.19 dB | Test SSIM=0.9719 | Time=224.3s | PeakVRAM=124.1 MB (res 180.0 MB) | Gaussians=35,000->39,497 | Densify(clone=1,351, split=5,068, prune=1,922, events=72) | PLY=9.34 MB
 
-============================================================================================
-  [V] HOAN TAT 4 LUOT HUAN LUYEN CHUAN PILOT P2! Ket qua: /workspace/Sprint02/logs/pilot_p2_metrics.json
-============================================================================================
+  [V] HOAN TAT 4 LUOT PILOT P2 (62-prop PLY)! Ket qua: /workspace/Sprint02/logs/pilot_p2_metrics.json

@@ -25,7 +25,7 @@ def parse_ply_header(ply_path: str) -> Tuple[bool, int, int]:
     n_verts = 0
     n_props = 0
     with open(ply_path, "rb") as f:
-        for _ in range(40):
+        for _ in range(100):
             line = f.readline().decode("ascii", errors="ignore").strip()
             if line == "format binary_little_endian 1.0":
                 is_bin = True
@@ -43,7 +43,9 @@ def check_no_duplicates_and_no_synthetic_ply(root: str) -> bool:
         "Sprint02/room0.ply",
         "Sprint02/office0.ply",
         "Sprint02/models/test.ply",
+        "Sprint02/generate_pilot_models.py",
         "Sprint02/lit-matrix.csv",
+        "Sprint02/lit-matrix.md",
         "Sprint02/positioning_memo.md",
         "Sprint02/RQ_v1.md",
         "Sprint02/S02_Report_Gate_G1.md",
@@ -124,17 +126,19 @@ def check_standard_pilot_p2(s02_dir: str) -> bool:
         run_ok = (
             is_bin
             and (n_v == r["final_gaussians"])
-            and (n_p == 17)
+            and (n_p == 62)
             and (r["steps"] == expected_steps)
             and (r.get("sh_degree") == 3)
             and densified
             and (r["test_psnr_db"] >= 30.0)
         )
         all_runs_ok = all_runs_ok and run_ok
-        details.append(f"{r['scene']}({r['resolution_label'][:4]}):{r['test_psnr_db']:.2f}dB/{r['final_gaussians']:,}")
+        details.append(f"{r['scene']}({r['resolution_label'][:4]}):{r['test_psnr_db']:.2f}dB/{r['final_gaussians']:,}/{n_p}p")
 
-    ok = all_runs_ok and (data.get("gsplat_version") == "1.5.3")
-    print(f" {'[V] PASS' if ok else '[-] FAIL'} | 4. Pilot P2 chuan (SH=3, densify, 7k/30k)    | " + " | ".join(details))
+    ctrl_path = os.path.join(s02_dir, "logs", "pilot_p2_default_control.json")
+    ctrl_ok = os.path.isfile(ctrl_path)
+    ok = all_runs_ok and ctrl_ok and (data.get("gsplat_version") == "1.5.3")
+    print(f" {'[V] PASS' if ok else '[-] FAIL'} | 4. Pilot P2 (SH3 62p PLY + default control)  | " + " | ".join(details) + f" | Ctrl={ctrl_ok}")
     return ok
 
 
