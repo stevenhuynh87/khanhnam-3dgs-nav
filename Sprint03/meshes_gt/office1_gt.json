@@ -1,0 +1,21 @@
+{
+  "scene_name": "office1",
+  "gt_mode": "sdf_grid",
+  "source": "replica_rgbd_depth_fusion (data/Replica/office1, stride=10)",
+  "bounds": [
+    -1.9374,
+    3.094,
+    -1.7157,
+    2.614
+  ],
+  "z_floor": -1.041,
+  "resolution_m": 0.05,
+  "grid_shape": [
+    87,
+    101
+  ],
+  "free_area_m2": 4.44,
+  "num_depth_frames_used": 100,
+  "num_points_fused": 1274990,
+  "sdf_npz": "office1_sdf.npz"
+}

@@ -1,0 +1,69 @@
+# Semantic Navigation Taxonomy (Sprint S03 — Single Source of Truth)
+# Đề tài: Semantic 3DGS Real-time Path Planning
+# Học viên: Đỗ Hoàng Khánh Nam | Cố vấn: TS. Huỳnh Võ Trung Dũng
+# Tham chiếu: Brief Roadmap 12 tháng (S03 deliverables: docs/taxonomy.yaml)
+
+version: "1.0"
+robot:
+  model: "unicycle"
+  radius_m: 0.25
+  height_min_m: 0.05
+  height_max_m: 1.30
+  v_min_mps: -0.3
+  v_max_mps: 1.0
+  omega_max_radps: 2.0
+  control_hz: 20.0
+  dt_s: 0.05
+
+# 6 lớp ngữ nghĩa điều hướng chuẩn dùng xuyên suốt S03–S26 (PSSF & SemCal)
+classes:
+  0:
+    name: "floor"
+    traversable: true
+    collision_obstacle: false
+    risk_weight: 0.0
+    safety_margin_m: 0.00
+    description: "Sàn nhà đi được (vùng di chuyển tự do)"
+    hm3d_keywords: ["floor", "flooring", "ground", "stair"]
+  1:
+    name: "rug"
+    traversable: true
+    collision_obstacle: false
+    risk_weight: 0.15
+    safety_margin_m: 0.00
+    description: "Thảm / bề mặt mềm đi qua được nhưng có ma sát hoặc gờ nhỏ"
+    hm3d_keywords: ["rug", "carpet", "mat", "doormat"]
+  2:
+    name: "wall"
+    traversable: false
+    collision_obstacle: true
+    risk_weight: 1.0
+    safety_margin_m: 0.15
+    description: "Tường, cột, cửa đóng, cấu trúc cứng không thể xuyên qua"
+    hm3d_keywords: ["wall", "column", "pillar", "door", "window", "doorframe", "beam", "fireplace"]
+  3:
+    name: "furniture"
+    traversable: false
+    collision_obstacle: true
+    risk_weight: 0.85
+    safety_margin_m: 0.12
+    description: "Nội thất cứng (bàn, ghế, sofa, giường, tủ, kệ)"
+    hm3d_keywords: ["chair", "table", "desk", "sofa", "couch", "bed", "cabinet", "shelf", "bookshelf", "bench", "stool", "dresser", "counter", "wardrobe", "ottoman", "nightstand", "armchair"]
+  4:
+    name: "curtain_plant"
+    traversable: false
+    collision_obstacle: true
+    risk_weight: 0.55
+    safety_margin_m: 0.10
+    description: "Vật cản mềm/bán cứng hoặc dễ biến dạng (rèm cửa, cây cảnh, đồ vải)"
+    hm3d_keywords: ["curtain", "plant", "potted", "blinds", "drape", "cloth", "towel", "pillow", "cushion", "blanket"]
+  5:
+    name: "fragile_electronic"
+    traversable: false
+    collision_obstacle: true
+    risk_weight: 1.5
+    safety_margin_m: 0.25
+    description: "Vật dễ vỡ hoặc thiết bị điện tử giá trị cao — ưu tiên biên an toàn lớn nhất (SSV)"
+    hm3d_keywords: ["tv", "monitor", "screen", "laptop", "computer", "lamp", "vase", "glass", "mirror", "bottle", "cup", "microwave", "oven", "appliance", "printer", "speaker", "clock", "picture", "frame"]
+
+default_unknown_class: 3

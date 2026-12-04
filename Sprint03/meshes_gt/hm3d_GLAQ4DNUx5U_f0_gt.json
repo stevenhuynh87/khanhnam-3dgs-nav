@@ -1,0 +1,22 @@
+{
+  "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+  "dataset": "HM3D-Semantics-v0.2-example",
+  "source_glb": "data/HM3D_example/00861-GLAQ4DNUx5U/GLAQ4DNUx5U.semantic.glb",
+  "gt_mode": "sdf_grid",
+  "sdf_npz": "hm3d_GLAQ4DNUx5U_f0_sdf.npz",
+  "bounds": [
+    -12.0,
+    2.200000047683716,
+    -9.800000190734863,
+    1.399999976158142
+  ],
+  "z_floor_world_m": -1.61,
+  "resolution_m": 0.025,
+  "grid_shape": [
+    449,
+    569
+  ],
+  "n_gaussians": 63000,
+  "walkable_area_m2": 46.62,
+  "reconstruction_note": "Surface-sampled 3DGS + real mesh SDF from HM3D GLAQ4DNUx5U"
+}

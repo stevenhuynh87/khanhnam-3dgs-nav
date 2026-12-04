@@ -1,0 +1,958 @@
+{
+  "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+  "num_episodes": 50,
+  "obstructed_ratio_pct": 96.0,
+  "avg_euclidean_dist_m": 5.885,
+  "episodes": [
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_000",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -0.9625,
+        -8.5375,
+        -0.2057
+      ],
+      "goal": [
+        -5.1625,
+        -2.0125
+      ],
+      "euclidean_dist_m": 7.7599,
+      "start_clearance_m": 0.2774,
+      "goal_clearance_m": 0.2774,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_001",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -3.4875,
+        -1.3375,
+        0.96
+      ],
+      "goal": [
+        -1.2375,
+        -7.4375
+      ],
+      "euclidean_dist_m": 6.5017,
+      "start_clearance_m": 0.3825,
+      "goal_clearance_m": 0.2774,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_002",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -7.1625,
+        -7.4875,
+        2.638
+      ],
+      "goal": [
+        -6.0125,
+        0.3375
+      ],
+      "euclidean_dist_m": 7.9091,
+      "start_clearance_m": 0.581,
+      "goal_clearance_m": 0.3255,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_003",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -7.3125,
+        -6.8125,
+        1.588
+      ],
+      "goal": [
+        -5.8375,
+        -2.0375
+      ],
+      "euclidean_dist_m": 4.9976,
+      "start_clearance_m": 1.2167,
+      "goal_clearance_m": 0.3034,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_004",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -10.0625,
+        -7.7375,
+        -0.3243
+      ],
+      "goal": [
+        -6.0125,
+        -4.2375
+      ],
+      "euclidean_dist_m": 5.3528,
+      "start_clearance_m": 0.375,
+      "goal_clearance_m": 0.1079,
+      "requires_obstacle_avoidance": false,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_005",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -3.2125,
+        -7.5375,
+        -1.7195
+      ],
+      "goal": [
+        -9.2875,
+        -6.8375
+      ],
+      "euclidean_dist_m": 6.1152,
+      "start_clearance_m": 0.2,
+      "goal_clearance_m": 0.1,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_006",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -10.2625,
+        -0.2625,
+        -0.4341
+      ],
+      "goal": [
+        -6.4625,
+        -3.9875
+      ],
+      "euclidean_dist_m": 5.3212,
+      "start_clearance_m": 0.1531,
+      "goal_clearance_m": 0.275,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_007",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -1.4375,
+        -6.9125,
+        -3.0609
+      ],
+      "goal": [
+        -3.6875,
+        -1.8875
+      ],
+      "euclidean_dist_m": 5.5057,
+      "start_clearance_m": 0.4518,
+      "goal_clearance_m": 0.6,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_008",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -6.8875,
+        -4.7125,
+        -0.8471
+      ],
+      "goal": [
+        -1.7125,
+        -5.2625
+      ],
+      "euclidean_dist_m": 5.2041,
+      "start_clearance_m": 0.5457,
+      "goal_clearance_m": 0.15,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_009",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -7.8375,
+        -7.4875,
+        0.5961
+      ],
+      "goal": [
+        -3.3375,
+        -7.3375
+      ],
+      "euclidean_dist_m": 4.5025,
+      "start_clearance_m": 0.9521,
+      "goal_clearance_m": 0.4,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_010",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -11.0875,
+        -6.4625,
+        -1.2567
+      ],
+      "goal": [
+        -1.7125,
+        -5.5375
+      ],
+      "euclidean_dist_m": 9.4205,
+      "start_clearance_m": 0.25,
+      "goal_clearance_m": 0.15,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_011",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -1.8875,
+        0.1125,
+        1.869
+      ],
+      "goal": [
+        -8.7375,
+        -0.1875
+      ],
+      "euclidean_dist_m": 6.8566,
+      "start_clearance_m": 0.09,
+      "goal_clearance_m": 0.15,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_012",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -1.4875,
+        -7.2875,
+        2.8075
+      ],
+      "goal": [
+        -7.7125,
+        -6.3375
+      ],
+      "euclidean_dist_m": 6.2971,
+      "start_clearance_m": 0.4789,
+      "goal_clearance_m": 1.004,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_013",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -2.9375,
+        -0.6125,
+        -0.4225
+      ],
+      "goal": [
+        -6.6125,
+        -2.5375
+      ],
+      "euclidean_dist_m": 4.1486,
+      "start_clearance_m": 0.3825,
+      "goal_clearance_m": 0.1217,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_014",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -11.0625,
+        -5.7375,
+        -1.1351
+      ],
+      "goal": [
+        -7.6375,
+        -0.0875
+      ],
+      "euclidean_dist_m": 6.6071,
+      "start_clearance_m": 0.1453,
+      "goal_clearance_m": 0.215,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_015",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -10.3875,
+        -5.8625,
+        -1.1698
+      ],
+      "goal": [
+        -3.9625,
+        -1.6875
+      ],
+      "euclidean_dist_m": 7.6623,
+      "start_clearance_m": 0.1381,
+      "goal_clearance_m": 0.314,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_016",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -1.3875,
+        -7.8375,
+        -1.7097
+      ],
+      "goal": [
+        -3.6375,
+        -1.6375
+      ],
+      "euclidean_dist_m": 6.5956,
+      "start_clearance_m": 0.1308,
+      "goal_clearance_m": 0.4227,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_017",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -7.6625,
+        -3.4375,
+        0.5028
+      ],
+      "goal": [
+        0.7625,
+        -4.5125
+      ],
+      "euclidean_dist_m": 8.4933,
+      "start_clearance_m": 0.125,
+      "goal_clearance_m": 0.2028,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_018",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -3.8375,
+        -2.1125,
+        1.4529
+      ],
+      "goal": [
+        -7.6375,
+        -7.3625
+      ],
+      "euclidean_dist_m": 6.4809,
+      "start_clearance_m": 0.5504,
+      "goal_clearance_m": 1.0228,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_019",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -6.8625,
+        0.3875,
+        0.7634
+      ],
+      "goal": [
+        -7.6375,
+        -2.9375
+      ],
+      "euclidean_dist_m": 3.4141,
+      "start_clearance_m": 0.25,
+      "goal_clearance_m": 0.217,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_020",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -7.2875,
+        -8.4375,
+        -0.5014
+      ],
+      "goal": [
+        -11.0625,
+        -6.1375
+      ],
+      "euclidean_dist_m": 4.4205,
+      "start_clearance_m": 0.3272,
+      "goal_clearance_m": 0.272,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_021",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        1.1375,
+        -0.9625,
+        -0.1887
+      ],
+      "goal": [
+        -1.4625,
+        -4.4875
+      ],
+      "euclidean_dist_m": 4.3801,
+      "start_clearance_m": 0.0863,
+      "goal_clearance_m": 0.1951,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_022",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -7.5625,
+        -0.5875,
+        -0.5261
+      ],
+      "goal": [
+        -5.6875,
+        -2.4375
+      ],
+      "euclidean_dist_m": 2.634,
+      "start_clearance_m": 0.114,
+      "goal_clearance_m": 0.2,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_023",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -7.5125,
+        -8.3875,
+        0.1218
+      ],
+      "goal": [
+        -10.5375,
+        -0.6125
+      ],
+      "euclidean_dist_m": 8.3427,
+      "start_clearance_m": 0.3986,
+      "goal_clearance_m": 0.2007,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_024",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -11.1375,
+        -1.2125,
+        -2.5545
+      ],
+      "goal": [
+        -7.4625,
+        -4.4375
+      ],
+      "euclidean_dist_m": 4.8894,
+      "start_clearance_m": 0.125,
+      "goal_clearance_m": 0.0982,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_025",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -1.7125,
+        -5.3875,
+        -2.7725
+      ],
+      "goal": [
+        0.4125,
+        0.5125
+      ],
+      "euclidean_dist_m": 6.271,
+      "start_clearance_m": 0.1508,
+      "goal_clearance_m": 0.225,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_026",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -1.0625,
+        -7.0125,
+        1.4455
+      ],
+      "goal": [
+        -9.2125,
+        -6.2375
+      ],
+      "euclidean_dist_m": 8.1868,
+      "start_clearance_m": 0.125,
+      "goal_clearance_m": 0.272,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_027",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -1.6375,
+        -1.0625,
+        0.4213
+      ],
+      "goal": [
+        -8.3875,
+        -6.5625
+      ],
+      "euclidean_dist_m": 8.707,
+      "start_clearance_m": 0.2424,
+      "goal_clearance_m": 0.785,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_028",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -7.5875,
+        -2.2375,
+        2.8806
+      ],
+      "goal": [
+        -7.1875,
+        -5.7875
+      ],
+      "euclidean_dist_m": 3.5725,
+      "start_clearance_m": 0.4005,
+      "goal_clearance_m": 0.6753,
+      "requires_obstacle_avoidance": false,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_029",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -5.9375,
+        0.4375,
+        1.0796
+      ],
+      "goal": [
+        -8.5875,
+        -6.8125
+      ],
+      "euclidean_dist_m": 7.7191,
+      "start_clearance_m": 0.2257,
+      "goal_clearance_m": 0.8,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_030",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -1.0375,
+        -8.2125,
+        -2.558
+      ],
+      "goal": [
+        -6.9875,
+        -4.5375
+      ],
+      "euclidean_dist_m": 6.9934,
+      "start_clearance_m": 0.1661,
+      "goal_clearance_m": 0.5314,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_031",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -6.4875,
+        -6.2375,
+        0.6554
+      ],
+      "goal": [
+        -6.5875,
+        -8.7125
+      ],
+      "euclidean_dist_m": 2.477,
+      "start_clearance_m": 0.4446,
+      "goal_clearance_m": 0.114,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_032",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        0.9375,
+        0.0875,
+        0.637
+      ],
+      "goal": [
+        -1.5875,
+        -4.5125
+      ],
+      "euclidean_dist_m": 5.2474,
+      "start_clearance_m": 0.1079,
+      "goal_clearance_m": 0.2556,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_033",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -6.5625,
+        -4.7125,
+        2.4533
+      ],
+      "goal": [
+        -4.3875,
+        -2.5375
+      ],
+      "euclidean_dist_m": 3.0759,
+      "start_clearance_m": 0.34,
+      "goal_clearance_m": 0.125,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_034",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -1.0625,
+        -6.6625,
+        -1.9587
+      ],
+      "goal": [
+        -6.7375,
+        0.0125
+      ],
+      "euclidean_dist_m": 8.7613,
+      "start_clearance_m": 0.125,
+      "goal_clearance_m": 0.1405,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_035",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -5.9375,
+        -7.0125,
+        1.8078
+      ],
+      "goal": [
+        -5.9875,
+        0.1625
+      ],
+      "euclidean_dist_m": 7.1752,
+      "start_clearance_m": 0.125,
+      "goal_clearance_m": 0.175,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_036",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -1.1625,
+        -2.4125,
+        1.0028
+      ],
+      "goal": [
+        -6.4375,
+        -2.0125
+      ],
+      "euclidean_dist_m": 5.2901,
+      "start_clearance_m": 0.0982,
+      "goal_clearance_m": 0.2774,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_037",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -8.2375,
+        -8.1125,
+        2.6217
+      ],
+      "goal": [
+        -7.3125,
+        -3.0875
+      ],
+      "euclidean_dist_m": 5.1094,
+      "start_clearance_m": 0.275,
+      "goal_clearance_m": 0.175,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_038",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -2.5875,
+        -0.7875,
+        1.9744
+      ],
+      "goal": [
+        -7.3125,
+        -2.2875
+      ],
+      "euclidean_dist_m": 4.9574,
+      "start_clearance_m": 0.175,
+      "goal_clearance_m": 0.5201,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_039",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -7.3625,
+        -4.6375,
+        0.7258
+      ],
+      "goal": [
+        -10.1625,
+        -7.6375
+      ],
+      "euclidean_dist_m": 4.1037,
+      "start_clearance_m": 0.1453,
+      "goal_clearance_m": 0.275,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_040",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -3.6125,
+        -7.6625,
+        1.6716
+      ],
+      "goal": [
+        -10.6125,
+        -5.9125
+      ],
+      "euclidean_dist_m": 7.2154,
+      "start_clearance_m": 0.1316,
+      "goal_clearance_m": 0.125,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_041",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -7.7375,
+        -6.4125,
+        0.6711
+      ],
+      "goal": [
+        -3.8875,
+        -8.1375
+      ],
+      "euclidean_dist_m": 4.2188,
+      "start_clearance_m": 1.0771,
+      "goal_clearance_m": 0.1405,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_042",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -0.9375,
+        -2.3625,
+        0.8064
+      ],
+      "goal": [
+        -2.1875,
+        -0.2625
+      ],
+      "euclidean_dist_m": 2.4439,
+      "start_clearance_m": 0.1079,
+      "goal_clearance_m": 0.2774,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_043",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -7.4375,
+        0.1875,
+        0.9789
+      ],
+      "goal": [
+        -7.6625,
+        -6.5125
+      ],
+      "euclidean_dist_m": 6.7038,
+      "start_clearance_m": 0.1801,
+      "goal_clearance_m": 1.1829,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_044",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -5.4625,
+        -2.2875,
+        1.0593
+      ],
+      "goal": [
+        -7.7875,
+        -6.3875
+      ],
+      "euclidean_dist_m": 4.7133,
+      "start_clearance_m": 0.325,
+      "goal_clearance_m": 1.0502,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_045",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -3.5625,
+        -0.4625,
+        -1.3824
+      ],
+      "goal": [
+        -7.1125,
+        -7.6875
+      ],
+      "euclidean_dist_m": 8.05,
+      "start_clearance_m": 0.296,
+      "goal_clearance_m": 0.41,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_046",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -8.9875,
+        -6.4125,
+        -2.6144
+      ],
+      "goal": [
+        -4.5625,
+        -8.4625
+      ],
+      "euclidean_dist_m": 4.8768,
+      "start_clearance_m": 0.4255,
+      "goal_clearance_m": 0.15,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_047",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -1.7625,
+        0.1375,
+        1.0026
+      ],
+      "goal": [
+        -6.5375,
+        -4.2125
+      ],
+      "euclidean_dist_m": 6.4593,
+      "start_clearance_m": 0.1743,
+      "goal_clearance_m": 0.4324,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_048",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        -6.1875,
+        0.5625,
+        -0.9107
+      ],
+      "goal": [
+        -9.1375,
+        -0.1625
+      ],
+      "euclidean_dist_m": 3.0378,
+      "start_clearance_m": 0.1,
+      "goal_clearance_m": 0.175,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "hm3d_GLAQ4DNUx5U_f0_ep_049",
+      "scene_name": "hm3d_GLAQ4DNUx5U_f0",
+      "start": [
+        0.2875,
+        -0.7375,
+        -1.1708
+      ],
+      "goal": [
+        -6.7125,
+        -6.5375
+      ],
+      "euclidean_dist_m": 9.0907,
+      "start_clearance_m": 0.3,
+      "goal_clearance_m": 0.818,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 500,
+      "goal_tolerance_m": 0.25
+    }
+  ]
+}

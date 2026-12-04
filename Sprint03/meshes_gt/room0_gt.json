@@ -1,0 +1,21 @@
+{
+  "scene_name": "room0",
+  "gt_mode": "sdf_grid",
+  "source": "replica_rgbd_depth_fusion (data/Replica/room0, stride=10)",
+  "bounds": [
+    -1.0226,
+    7.0223,
+    -1.3038,
+    3.6336
+  ],
+  "z_floor": -1.498,
+  "resolution_m": 0.05,
+  "grid_shape": [
+    99,
+    161
+  ],
+  "free_area_m2": 22.68,
+  "num_depth_frames_used": 100,
+  "num_points_fused": 1274997,
+  "sdf_npz": "room0_sdf.npz"
+}
