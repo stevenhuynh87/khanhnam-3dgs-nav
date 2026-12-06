@@ -32,7 +32,7 @@ _S03_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if _S03_DIR not in sys.path:
     sys.path.insert(0, _S03_DIR)
 
-from src.scene_generator import SEMANTIC_CLASSES, write_3dgs_ply
+from src.ply_utils import SEMANTIC_CLASSES, write_3dgs_ply
 
 
 # Ánh xạ nhãn ngữ nghĩa chi tiết của HM3D-Semantics về 6 lớp điều hướng chuẩn

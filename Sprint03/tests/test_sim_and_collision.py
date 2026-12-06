@@ -183,6 +183,20 @@ class TestSprint03Pipeline(unittest.TestCase):
         self.assertGreaterEqual(agg["SPL"], 0.0)
         self.assertLessEqual(agg["SPL"], 1.0)
 
+    def test_08_hm3d_loader_import_and_api(self):
+        """Kiểm tra import sạch src.hm3d_loader & src.ply_utils (không phụ thuộc scene_generator)."""
+        import src.hm3d_loader as hm3d_loader
+        import src.ply_utils as ply_utils
+
+        self.assertTrue(callable(ply_utils.write_3dgs_ply))
+        self.assertEqual(set(ply_utils.SEMANTIC_CLASSES.keys()), {0, 1, 2, 3, 4, 5})
+        self.assertEqual(hm3d_loader.map_hm3d_label_to_nav_class("floor"), 0)
+        self.assertEqual(hm3d_loader.map_hm3d_label_to_nav_class("rug"), 1)
+        self.assertEqual(hm3d_loader.map_hm3d_label_to_nav_class("wall"), 2)
+        self.assertEqual(hm3d_loader.map_hm3d_label_to_nav_class("chair"), 3)
+        self.assertEqual(hm3d_loader.map_hm3d_label_to_nav_class("curtain"), 4)
+        self.assertEqual(hm3d_loader.map_hm3d_label_to_nav_class("tv"), 5)
+
 
 if __name__ == "__main__":
     print("=" * 82)
@@ -193,7 +207,7 @@ if __name__ == "__main__":
     result = runner.run(suite)
     print("=" * 82)
     if result.wasSuccessful():
-        print("[V] ALL 7 TESTS PASSED! SIMULATOR, COLLISION CHECKER VA EVALUATOR DAT CHUAN 100%!")
+        print("[V] ALL 8 TESTS PASSED! SIMULATOR, COLLISION CHECKER, HM3D_LOADER VA EVALUATOR DAT CHUAN!")
         sys.exit(0)
     else:
         print("[-] TEST FAILED!")

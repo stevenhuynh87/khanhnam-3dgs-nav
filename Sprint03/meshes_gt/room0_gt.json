@@ -1,21 +1,29 @@
 {
   "scene_name": "room0",
   "gt_mode": "sdf_grid",
-  "source": "replica_rgbd_depth_fusion (data/Replica/room0, stride=10)",
+  "source": "replica_rgbd_depth_fusion (data/Replica/room0, frame_stride=3, pixel_stride=4)",
   "bounds": [
-    -1.0226,
-    7.0223,
-    -1.3038,
-    3.6336
+    -1.0222,
+    7.0222,
+    -1.298,
+    3.6335
   ],
-  "z_floor": -1.498,
+  "z_floor": -1.488,
+  "floor_plane_abc": [
+    0.0,
+    0.0,
+    -1.48799
+  ],
+  "floor_tilt_deg": 0.0,
   "resolution_m": 0.05,
   "grid_shape": [
     99,
     161
   ],
-  "free_area_m2": 22.68,
-  "num_depth_frames_used": 100,
-  "num_points_fused": 1274997,
+  "free_area_m2": 22.07,
+  "bbox_area_m2": 39.67,
+  "free_ratio_pct": 55.6,
+  "num_depth_frames_used": 334,
+  "num_points_fused": 17033963,
   "sdf_npz": "room0_sdf.npz"
 }

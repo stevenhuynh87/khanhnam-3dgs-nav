@@ -3,58 +3,58 @@
   "scenes": {
     "room0": {
       "num_episodes": 60,
-      "avg_dist_m": 2.523,
-      "avg_shortest_path_m": 2.831,
-      "obstructed_pct": 58.3,
+      "avg_dist_m": 2.966,
+      "avg_shortest_path_m": 3.346,
+      "obstructed_pct": 70.0,
       "file": "room0_episodes.json"
     },
     "room1": {
       "num_episodes": 60,
-      "avg_dist_m": 3.449,
-      "avg_shortest_path_m": 3.916,
-      "obstructed_pct": 78.3,
+      "avg_dist_m": 2.307,
+      "avg_shortest_path_m": 2.482,
+      "obstructed_pct": 73.3,
       "file": "room1_episodes.json"
     },
     "room2": {
       "num_episodes": 60,
-      "avg_dist_m": 1.284,
-      "avg_shortest_path_m": 1.363,
-      "obstructed_pct": 1.7,
+      "avg_dist_m": 3.33,
+      "avg_shortest_path_m": 3.904,
+      "obstructed_pct": 81.7,
       "file": "room2_episodes.json"
     },
     "office0": {
       "num_episodes": 60,
-      "avg_dist_m": 2.647,
-      "avg_shortest_path_m": 2.873,
-      "obstructed_pct": 86.7,
+      "avg_dist_m": 2.607,
+      "avg_shortest_path_m": 2.755,
+      "obstructed_pct": 76.7,
       "file": "office0_episodes.json"
     },
     "office1": {
       "num_episodes": 60,
-      "avg_dist_m": 1.931,
-      "avg_shortest_path_m": 2.127,
-      "obstructed_pct": 95.0,
+      "avg_dist_m": 1.692,
+      "avg_shortest_path_m": 1.81,
+      "obstructed_pct": 85.0,
       "file": "office1_episodes.json"
     },
     "office2": {
       "num_episodes": 60,
-      "avg_dist_m": 2.951,
-      "avg_shortest_path_m": 3.25,
+      "avg_dist_m": 2.032,
+      "avg_shortest_path_m": 2.251,
       "obstructed_pct": 93.3,
       "file": "office2_episodes.json"
     },
     "office3": {
       "num_episodes": 60,
-      "avg_dist_m": 2.394,
-      "avg_shortest_path_m": 2.591,
-      "obstructed_pct": 75.0,
+      "avg_dist_m": 2.415,
+      "avg_shortest_path_m": 2.8,
+      "obstructed_pct": 98.3,
       "file": "office3_episodes.json"
     },
     "office4": {
       "num_episodes": 60,
-      "avg_dist_m": 3.069,
-      "avg_shortest_path_m": 3.795,
-      "obstructed_pct": 60.0,
+      "avg_dist_m": 3.218,
+      "avg_shortest_path_m": 3.867,
+      "obstructed_pct": 73.3,
       "file": "office4_episodes.json"
     }
   }

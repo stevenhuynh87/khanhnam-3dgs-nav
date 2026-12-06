@@ -42,7 +42,7 @@ def parse_ply_header(ply_path: str) -> Tuple[bool, int, int]:
     return is_bin, n_verts, n_props
 
 
-def check_no_duplicates(root_dir: str) -> bool:
+def check_no_duplicates_and_imports(root_dir: str, s03_dir: str) -> bool:
     forbidden = [
         "S03.md",
         "Sprint03/S03_Report.md",
@@ -52,10 +52,37 @@ def check_no_duplicates(root_dir: str) -> bool:
         "Sprint03/meshes_gt/office0_mesh.ply",
     ]
     hits = [rel for rel in forbidden if os.path.exists(os.path.join(root_dir, rel))]
-    ok = len(hits) == 0
-    print(f" {'[V] PASS' if ok else '[-] FAIL'} | 1. Sach ban trung & khong con mesh synthetic | Violations={len(hits)}")
+
+    # Kiểm tra import sạch toàn bộ các module Python trong Sprint03/src/ (bắt lỗi ModuleNotFoundError)
+    import importlib
+    if s03_dir not in sys.path:
+        sys.path.insert(0, s03_dir)
+    modules_to_check = [
+        "src.ply_utils",
+        "src.replica_loader",
+        "src.unicycle_sim",
+        "src.collision_gt",
+        "src.evaluator",
+        "src.hm3d_loader",
+        "src.build_replica_gt",
+        "src.generate_episodes",
+    ]
+    import_errors = []
+    for mod in modules_to_check:
+        try:
+            importlib.import_module(mod)
+        except Exception as e:
+            import_errors.append(f"{mod}: {type(e).__name__}({e})")
+
+    ok = (len(hits) == 0) and (len(import_errors) == 0)
+    print(
+        f" {'[V] PASS' if ok else '[-] FAIL'} | 1. Sach ban trung & import sach {len(modules_to_check)} module    | "
+        f"Violations={len(hits)}, ImportErr={len(import_errors)}"
+    )
     if hits:
-        print(f"    Found: {hits}")
+        print(f"    Found forbidden: {hits}")
+    if import_errors:
+        print(f"    Import errors: {import_errors}")
     return ok
 
 
@@ -114,7 +141,7 @@ def main() -> int:
     print("   Hoc vien: Do Hoang Khanh Nam  |  Co van: TS. Huynh Vo Trung Dung")
     print("=" * 92 + "\n")
 
-    c1 = check_no_duplicates(root_dir)
+    c1 = check_no_duplicates_and_imports(root_dir, s03_dir)
     c2 = check_taxonomy(docs_dir)
 
     valid_8 = 0
@@ -160,8 +187,8 @@ def main() -> int:
     )
     m_ran = re.search(r"Ran\s+(\d+)\s+tests", test_res.stderr + test_res.stdout)
     n_tests = int(m_ran.group(1)) if m_ran else 0
-    c5 = (test_res.returncode == 0) and (n_tests >= 7)
-    print(f" {'[V] PASS' if c5 else '[-] FAIL'} | 5. Unit Tests (Sim + Collision + Evaluator)  | {n_tests}/{n_tests} tests PASS")
+    c5 = (test_res.returncode == 0) and (n_tests >= 8)
+    print(f" {'[V] PASS' if c5 else '[-] FAIL'} | 5. Unit Tests (Sim + Collision + HM3D + Eval)| {n_tests}/{n_tests} tests PASS")
     if not c5:
         print(test_res.stderr[-600:])
 

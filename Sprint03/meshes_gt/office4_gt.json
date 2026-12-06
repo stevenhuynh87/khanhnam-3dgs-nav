@@ -1,21 +1,29 @@
 {
   "scene_name": "office4",
   "gt_mode": "sdf_grid",
-  "source": "replica_rgbd_depth_fusion (data/Replica/office4, stride=10)",
+  "source": "replica_rgbd_depth_fusion (data/Replica/office4, frame_stride=3, pixel_stride=4)",
   "bounds": [
-    -1.3003,
-    5.463,
-    -2.4174,
-    4.3185
+    -1.302,
+    5.4629,
+    -2.4216,
+    4.3179
   ],
-  "z_floor": -1.1959,
+  "z_floor": -1.1844,
+  "floor_plane_abc": [
+    0.0,
+    0.0,
+    -1.18437
+  ],
+  "floor_tilt_deg": 0.0,
   "resolution_m": 0.05,
   "grid_shape": [
     135,
     136
   ],
-  "free_area_m2": 22.28,
-  "num_depth_frames_used": 100,
-  "num_points_fused": 1274991,
+  "free_area_m2": 22.91,
+  "bbox_area_m2": 45.59,
+  "free_ratio_pct": 50.3,
+  "num_depth_frames_used": 334,
+  "num_points_fused": 17033877,
   "sdf_npz": "office4_sdf.npz"
 }
