@@ -12,9 +12,13 @@
   "floor_plane_abc": [
     0.0,
     0.0,
-    -1.1923
+    -1.19233
   ],
   "floor_tilt_deg": 0.0,
+  "floor_raw_tilt_deg": 0.32,
+  "floor_fit_branch": "plane_fit_flat",
+  "cam_height_mean_m": 1.867,
+  "cam_height_std_m": 0.283,
   "resolution_m": 0.05,
   "grid_shape": [
     183,

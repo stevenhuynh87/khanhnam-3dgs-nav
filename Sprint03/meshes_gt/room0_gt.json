@@ -8,13 +8,17 @@
     -1.298,
     3.6335
   ],
-  "z_floor": -1.488,
+  "z_floor": -1.4885,
   "floor_plane_abc": [
     0.0,
     0.0,
-    -1.48799
+    -1.48852
   ],
   "floor_tilt_deg": 0.0,
+  "floor_raw_tilt_deg": 0.46,
+  "floor_fit_branch": "plane_fit_flat",
+  "cam_height_mean_m": 1.873,
+  "cam_height_std_m": 0.235,
   "resolution_m": 0.05,
   "grid_shape": [
     99,

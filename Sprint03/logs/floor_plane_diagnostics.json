@@ -1,0 +1,146 @@
+{
+  "room0": {
+    "floor_fit_branch": "plane_fit_flat",
+    "floor_raw_tilt_deg": 0.46,
+    "floor_tilt_deg": 0.0,
+    "z_floor_m": -1.4885,
+    "floor_plane_abc": [
+      0.0,
+      0.0,
+      -1.48852
+    ],
+    "cam_height_mean_m": 1.873,
+    "cam_height_std_m": 0.235,
+    "cam_height_range_m": 0.855,
+    "raw_cam_z_std_m": 0.235,
+    "raw_cam_z_range_m": 0.855,
+    "free_area_m2": 22.07,
+    "free_ratio_pct": 55.6
+  },
+  "room1": {
+    "floor_fit_branch": "plane_fit_flat",
+    "floor_raw_tilt_deg": 0.45,
+    "floor_tilt_deg": 0.0,
+    "z_floor_m": -1.3852,
+    "floor_plane_abc": [
+      0.0,
+      0.0,
+      -1.38523
+    ],
+    "cam_height_mean_m": 1.79,
+    "cam_height_std_m": 0.232,
+    "cam_height_range_m": 0.752,
+    "raw_cam_z_std_m": 0.232,
+    "raw_cam_z_range_m": 0.752,
+    "free_area_m2": 10.7,
+    "free_ratio_pct": 26.4
+  },
+  "room2": {
+    "floor_fit_branch": "plane_fit_tilted",
+    "floor_raw_tilt_deg": 8.7,
+    "floor_tilt_deg": 8.7,
+    "z_floor_m": -2.3905,
+    "floor_plane_abc": [
+      -0.15089,
+      0.02585,
+      -2.07267
+    ],
+    "cam_height_mean_m": 1.72,
+    "cam_height_std_m": 0.244,
+    "cam_height_range_m": 1.002,
+    "raw_cam_z_std_m": 0.274,
+    "raw_cam_z_range_m": 1.209,
+    "free_area_m2": 15.8,
+    "free_ratio_pct": 45.2
+  },
+  "office0": {
+    "floor_fit_branch": "plane_fit_flat",
+    "floor_raw_tilt_deg": 0.19,
+    "floor_tilt_deg": 0.0,
+    "z_floor_m": -1.1287,
+    "floor_plane_abc": [
+      0.0,
+      0.0,
+      -1.1287
+    ],
+    "cam_height_mean_m": 1.805,
+    "cam_height_std_m": 0.257,
+    "cam_height_range_m": 0.857,
+    "raw_cam_z_std_m": 0.257,
+    "raw_cam_z_range_m": 0.857,
+    "free_area_m2": 8.46,
+    "free_ratio_pct": 36.3
+  },
+  "office1": {
+    "floor_fit_branch": "plane_fit_flat",
+    "floor_raw_tilt_deg": 0.77,
+    "floor_tilt_deg": 0.0,
+    "z_floor_m": -1.0412,
+    "floor_plane_abc": [
+      0.0,
+      0.0,
+      -1.04123
+    ],
+    "cam_height_mean_m": 1.846,
+    "cam_height_std_m": 0.253,
+    "cam_height_range_m": 0.864,
+    "raw_cam_z_std_m": 0.253,
+    "raw_cam_z_range_m": 0.864,
+    "free_area_m2": 4.36,
+    "free_ratio_pct": 20.0
+  },
+  "office2": {
+    "floor_fit_branch": "plane_fit_flat",
+    "floor_raw_tilt_deg": 0.15,
+    "floor_tilt_deg": 0.0,
+    "z_floor_m": -1.2137,
+    "floor_plane_abc": [
+      0.0,
+      0.0,
+      -1.21373
+    ],
+    "cam_height_mean_m": 1.844,
+    "cam_height_std_m": 0.207,
+    "cam_height_range_m": 0.701,
+    "raw_cam_z_std_m": 0.207,
+    "raw_cam_z_range_m": 0.701,
+    "free_area_m2": 12.82,
+    "free_ratio_pct": 24.1
+  },
+  "office3": {
+    "floor_fit_branch": "plane_fit_flat",
+    "floor_raw_tilt_deg": 0.32,
+    "floor_tilt_deg": 0.0,
+    "z_floor_m": -1.1923,
+    "floor_plane_abc": [
+      0.0,
+      0.0,
+      -1.19233
+    ],
+    "cam_height_mean_m": 1.867,
+    "cam_height_std_m": 0.283,
+    "cam_height_range_m": 0.972,
+    "raw_cam_z_std_m": 0.283,
+    "raw_cam_z_range_m": 0.972,
+    "free_area_m2": 22.96,
+    "free_ratio_pct": 29.0
+  },
+  "office4": {
+    "floor_fit_branch": "plane_fit_flat",
+    "floor_raw_tilt_deg": 0.41,
+    "floor_tilt_deg": 0.0,
+    "z_floor_m": -1.1844,
+    "floor_plane_abc": [
+      0.0,
+      0.0,
+      -1.18442
+    ],
+    "cam_height_mean_m": 1.753,
+    "cam_height_std_m": 0.276,
+    "cam_height_range_m": 0.885,
+    "raw_cam_z_std_m": 0.276,
+    "raw_cam_z_range_m": 0.885,
+    "free_area_m2": 22.91,
+    "free_ratio_pct": 50.3
+  }
+}

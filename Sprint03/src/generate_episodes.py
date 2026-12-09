@@ -7,7 +7,8 @@ Mỗi episode đảm bảo:
   1. Điểm xuất phát (start) và điểm đích (goal) không va chạm trên SDF GT thật (clearance >= 0.08m).
   2. Có đường đi hợp lệ nối start -> goal trên không gian tự do (tính `shortest_path_m` bằng Dijkstra
      trên lưới 8-láng-giềng để Evaluator tính chính xác SPL theo Anderson et al. 2018).
-  3. Khoảng cách đường chim bay Euclidean >= min_dist (mặc định 1.6m cho phòng nhỏ, ưu tiên >= 2.0m).
+  3. Đường đi ngắn nhất geodesic >= min_geo (mặc định 2.0m theo roadmap S3, không hạ ngưỡng) và
+     khoảng cách Euclidean >= min_euclid (mặc định 1.2m).
 """
 
 import heapq
@@ -77,7 +78,8 @@ def compute_grid_shortest_path(
 def generate_episodes_for_scene(
     scene_name: str,
     num_episodes: int = 60,
-    min_dist: float = 1.6,
+    min_geo: float = 2.0,
+    min_euclid: float = 1.2,
     safe_margin: float = 0.08,
     seed: int = 2026,
 ) -> dict:
@@ -100,12 +102,9 @@ def generate_episodes_for_scene(
     episodes = []
     attempts = 0
     max_attempts = num_episodes * 400
-    cur_min_dist = min_dist
 
     while len(episodes) < num_episodes and attempts < max_attempts:
         attempts += 1
-        if attempts == max_attempts // 2 and len(episodes) < num_episodes:
-            cur_min_dist = max(1.0, min_dist * 0.7)
 
         if cand_xy is not None and len(cand_xy) >= 2:
             i1, i2 = int(rng.integers(0, len(cand_xy))), int(rng.integers(0, len(cand_xy)))
@@ -118,7 +117,7 @@ def generate_episodes_for_scene(
             gy = float(rng.uniform(ymin + 0.40, ymax - 0.40))
 
         dist = math.hypot(gx - sx, gy - sy)
-        if dist < cur_min_dist:
+        if dist < min_euclid:
             continue
 
         s_col, s_clear, _, _ = col_gt.query_clearance(sx, sy)
@@ -129,7 +128,7 @@ def generate_episodes_for_scene(
             continue
 
         shortest_m = compute_grid_shortest_path(col_gt, (sx, sy), (gx, gy), robot_radius=0.25)
-        if shortest_m is None or shortest_m < cur_min_dist:
+        if shortest_m is None or shortest_m < min_geo:
             continue
 
         has_los_obstacle = col_gt.check_segment_collision((sx, sy), (gx, gy), radius=0.22)
@@ -153,12 +152,17 @@ def generate_episodes_for_scene(
         })
 
     n_obstructed = sum(1 for e in episodes if e["requires_obstacle_avoidance"])
+    geos = [e["shortest_path_m"] for e in episodes]
     return {
         "scene_name": scene_name,
         "num_episodes": len(episodes),
+        "min_geo_threshold_m": min_geo,
         "obstructed_ratio_pct": round(100.0 * n_obstructed / max(1, len(episodes)), 1),
         "avg_euclidean_dist_m": round(float(np.mean([e["euclidean_dist_m"] for e in episodes])), 3) if episodes else 0.0,
-        "avg_shortest_path_m": round(float(np.mean([e["shortest_path_m"] for e in episodes])), 3) if episodes else 0.0,
+        "min_shortest_path_m": round(float(np.min(geos)), 3) if geos else 0.0,
+        "median_shortest_path_m": round(float(np.median(geos)), 3) if geos else 0.0,
+        "avg_shortest_path_m": round(float(np.mean(geos)), 3) if geos else 0.0,
+        "max_shortest_path_m": round(float(np.max(geos)), 3) if geos else 0.0,
         "episodes": episodes,
     }
 
@@ -183,13 +187,17 @@ def generate_all_scene_episodes(num_per_scene: int = 60):
         summary[scene_name] = {
             "num_episodes": data["num_episodes"],
             "avg_dist_m": data["avg_euclidean_dist_m"],
+            "min_shortest_path_m": data["min_shortest_path_m"],
+            "median_shortest_path_m": data["median_shortest_path_m"],
             "avg_shortest_path_m": data["avg_shortest_path_m"],
+            "max_shortest_path_m": data["max_shortest_path_m"],
             "obstructed_pct": data["obstructed_ratio_pct"],
             "file": f"{scene_name}_episodes.json",
         }
         print(
             f"[+] {scene_name:<8} | {data['num_episodes']} episodes | "
-            f"Euclid={data['avg_euclidean_dist_m']:.2f}m | Geodesic={data['avg_shortest_path_m']:.2f}m | "
+            f"Euclid={data['avg_euclidean_dist_m']:.2f}m | "
+            f"Geodesic min/med/avg/max={data['min_shortest_path_m']:.2f}/{data['median_shortest_path_m']:.2f}/{data['avg_shortest_path_m']:.2f}/{data['max_shortest_path_m']:.2f}m | "
             f"Obstructed={data['obstructed_ratio_pct']}%"
         )
 

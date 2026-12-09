@@ -74,10 +74,16 @@ def check_no_duplicates_and_imports(root_dir: str, s03_dir: str) -> bool:
         except Exception as e:
             import_errors.append(f"{mod}: {type(e).__name__}({e})")
 
-    ok = (len(hits) == 0) and (len(import_errors) == 0)
+    gitignore_path = os.path.join(root_dir, ".gitignore")
+    gitignore_ok = False
+    if os.path.isfile(gitignore_path):
+        gi_txt = open(gitignore_path, "r", encoding="utf-8", errors="ignore").read()
+        gitignore_ok = ("__pycache__/" in gi_txt) and ("*.pyc" in gi_txt)
+
+    ok = (len(hits) == 0) and (len(import_errors) == 0) and gitignore_ok
     print(
-        f" {'[V] PASS' if ok else '[-] FAIL'} | 1. Sach ban trung & import sach {len(modules_to_check)} module    | "
-        f"Violations={len(hits)}, ImportErr={len(import_errors)}"
+        f" {'[V] PASS' if ok else '[-] FAIL'} | 1. Sach ban trung, import {len(modules_to_check)} mod & .gitignore | "
+        f"Violations={len(hits)}, ImportErr={len(import_errors)}, Gitignore={gitignore_ok}"
     )
     if hits:
         print(f"    Found forbidden: {hits}")
@@ -166,15 +172,16 @@ def main() -> int:
     if os.path.isfile(ep_sum_path):
         ep_sum = json.load(open(ep_sum_path, "r", encoding="utf-8"))
         min_ep = min(v["num_episodes"] for v in ep_sum["scenes"].values())
+        min_geo = min(v.get("min_shortest_path_m", 0.0) for v in ep_sum["scenes"].values())
         hm3d_eps = sum(
             json.load(open(os.path.join(s03_dir, "episodes", f"{hs}_episodes.json"), "r", encoding="utf-8"))["num_episodes"]
             for hs in HM3D_SCENES
             if os.path.isfile(os.path.join(s03_dir, "episodes", f"{hs}_episodes.json"))
         )
-        c4 = (len(ep_sum["scenes"]) == 8) and (min_ep >= 50) and (hm3d_eps >= 100)
+        c4 = (len(ep_sum["scenes"]) == 8) and (min_ep >= 50) and (min_geo >= 2.0) and (hm3d_eps >= 100)
         print(
-            f" {'[V] PASS' if c4 else '[-] FAIL'} | 4. Episodes (>=50/scene, co geodesic SPL)    | "
-            f"Replica=8x{min_ep} ({ep_sum['total_episodes']} eps) + HM3D={hm3d_eps} eps"
+            f" {'[V] PASS' if c4 else '[-] FAIL'} | 4. Episodes (>=50/scene, min_geo>=2.0m)      | "
+            f"Replica=8x{min_ep} ({ep_sum['total_episodes']} eps, min_geo={min_geo:.2f}m) + HM3D={hm3d_eps} eps"
         )
     else:
         print(" [-] FAIL | 4. Episodes (>=50/scene)                     | Thieu episodes_summary.json")

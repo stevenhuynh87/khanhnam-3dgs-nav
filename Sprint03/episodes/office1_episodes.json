@@ -1,26 +1,30 @@
 {
   "scene_name": "office1",
   "num_episodes": 60,
-  "obstructed_ratio_pct": 85.0,
-  "avg_euclidean_dist_m": 1.692,
-  "avg_shortest_path_m": 1.81,
+  "min_geo_threshold_m": 2.0,
+  "obstructed_ratio_pct": 98.3,
+  "avg_euclidean_dist_m": 2.011,
+  "min_shortest_path_m": 2.002,
+  "median_shortest_path_m": 2.244,
+  "avg_shortest_path_m": 2.253,
+  "max_shortest_path_m": 2.64,
   "episodes": [
     {
       "episode_id": "office1_ep_000",
       "scene_name": "office1",
       "start": [
-        0.6873,
-        1.0091,
-        -1.4229
+        0.3873,
+        0.4591,
+        1.6307
       ],
       "goal": [
-        2.4873,
-        0.9091
+        2.2873,
+        1.2091
       ],
-      "euclidean_dist_m": 1.8028,
-      "shortest_path_m": 1.8828,
-      "start_clearance_m": 0.1743,
-      "goal_clearance_m": 0.1405,
+      "euclidean_dist_m": 2.0427,
+      "shortest_path_m": 2.2107,
+      "start_clearance_m": 0.2599,
+      "goal_clearance_m": 0.1308,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -29,18 +33,18 @@
       "episode_id": "office1_ep_001",
       "scene_name": "office1",
       "start": [
-        0.7873,
-        0.8591,
-        -2.7188
+        0.3373,
+        0.2091,
+        -1.614
       ],
       "goal": [
-        2.4873,
-        0.8591
+        2.3873,
+        0.9591
       ],
-      "euclidean_dist_m": 1.7,
-      "shortest_path_m": 1.8657,
-      "start_clearance_m": 0.1801,
-      "goal_clearance_m": 0.1036,
+      "euclidean_dist_m": 2.1829,
+      "shortest_path_m": 2.4435,
+      "start_clearance_m": 0.1308,
+      "goal_clearance_m": 0.2424,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -49,17 +53,17 @@
       "episode_id": "office1_ep_002",
       "scene_name": "office1",
       "start": [
-        2.2873,
-        1.1591,
-        -0.043
+        2.3873,
+        0.9091,
+        0.8646
       ],
       "goal": [
-        0.7373,
-        0.7091
+        0.3873,
+        0.6591
       ],
-      "euclidean_dist_m": 1.614,
-      "shortest_path_m": 1.7364,
-      "start_clearance_m": 0.1772,
+      "euclidean_dist_m": 2.0156,
+      "shortest_path_m": 2.2278,
+      "start_clearance_m": 0.1972,
       "goal_clearance_m": 0.1036,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
@@ -69,18 +73,18 @@
       "episode_id": "office1_ep_003",
       "scene_name": "office1",
       "start": [
-        0.7873,
-        0.9091,
-        1.4643
+        2.4873,
+        0.8591,
+        2.7338
       ],
       "goal": [
-        2.4873,
-        0.9591
+        0.4373,
+        0.6591
       ],
-      "euclidean_dist_m": 1.7007,
-      "shortest_path_m": 1.8036,
-      "start_clearance_m": 0.2217,
-      "goal_clearance_m": 0.1531,
+      "euclidean_dist_m": 2.0597,
+      "shortest_path_m": 2.2985,
+      "start_clearance_m": 0.1036,
+      "goal_clearance_m": 0.1308,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -89,18 +93,18 @@
       "episode_id": "office1_ep_004",
       "scene_name": "office1",
       "start": [
-        0.6873,
-        0.9591,
-        -2.8974
+        2.1373,
+        1.0591,
+        2.899
       ],
       "goal": [
-        2.4873,
-        0.8591
+        0.1373,
+        0.3591
       ],
-      "euclidean_dist_m": 1.8028,
-      "shortest_path_m": 1.9243,
-      "start_clearance_m": 0.1531,
-      "goal_clearance_m": 0.1036,
+      "euclidean_dist_m": 2.119,
+      "shortest_path_m": 2.2899,
+      "start_clearance_m": 0.3331,
+      "goal_clearance_m": 0.1106,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -109,19 +113,19 @@
       "episode_id": "office1_ep_005",
       "scene_name": "office1",
       "start": [
-        0.6873,
-        1.0091,
-        -0.7606
+        2.3373,
+        1.1091,
+        2.0486
       ],
       "goal": [
-        2.3873,
-        1.1591
+        0.5373,
+        0.3091
       ],
-      "euclidean_dist_m": 1.7066,
-      "shortest_path_m": 1.7621,
-      "start_clearance_m": 0.1743,
-      "goal_clearance_m": 0.1308,
-      "requires_obstacle_avoidance": false,
+      "euclidean_dist_m": 1.9698,
+      "shortest_path_m": 2.1899,
+      "start_clearance_m": 0.1972,
+      "goal_clearance_m": 0.1,
+      "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
     },
@@ -129,17 +133,17 @@
       "episode_id": "office1_ep_006",
       "scene_name": "office1",
       "start": [
-        2.4373,
-        1.1091,
-        -2.3324
+        0.2873,
+        0.5091,
+        -2.7157
       ],
       "goal": [
-        0.7873,
+        2.3373,
         0.8091
       ],
-      "euclidean_dist_m": 1.6771,
-      "shortest_path_m": 1.7743,
-      "start_clearance_m": 0.1106,
+      "euclidean_dist_m": 2.0718,
+      "shortest_path_m": 2.3814,
+      "start_clearance_m": 0.1772,
       "goal_clearance_m": 0.1405,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
@@ -149,18 +153,18 @@
       "episode_id": "office1_ep_007",
       "scene_name": "office1",
       "start": [
-        0.6373,
-        1.0091,
-        -2.0276
+        0.2373,
+        0.2591,
+        3.1271
       ],
       "goal": [
         2.2373,
-        0.7591
+        0.8091
       ],
-      "euclidean_dist_m": 1.6194,
-      "shortest_path_m": 1.745,
+      "euclidean_dist_m": 2.0742,
+      "shortest_path_m": 2.4349,
       "start_clearance_m": 0.1405,
-      "goal_clearance_m": 0.1531,
+      "goal_clearance_m": 0.1972,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -169,19 +173,19 @@
       "episode_id": "office1_ep_008",
       "scene_name": "office1",
       "start": [
-        0.7873,
-        0.8591,
-        -2.0102
+        0.1873,
+        0.4591,
+        0.9482
       ],
       "goal": [
-        2.4873,
-        0.9591
+        1.8873,
+        1.3091
       ],
-      "euclidean_dist_m": 1.7029,
-      "shortest_path_m": 1.8243,
-      "start_clearance_m": 0.1801,
+      "euclidean_dist_m": 1.9007,
+      "shortest_path_m": 2.0521,
+      "start_clearance_m": 0.1743,
       "goal_clearance_m": 0.1531,
-      "requires_obstacle_avoidance": true,
+      "requires_obstacle_avoidance": false,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
     },
@@ -189,18 +193,18 @@
       "episode_id": "office1_ep_009",
       "scene_name": "office1",
       "start": [
-        0.7373,
+        2.1373,
         0.7091,
-        0.7118
+        1.5239
       ],
       "goal": [
-        2.4373,
-        1.1591
+        0.4873,
+        0.2591
       ],
-      "euclidean_dist_m": 1.7586,
-      "shortest_path_m": 1.8864,
-      "start_clearance_m": 0.1036,
-      "goal_clearance_m": 0.0854,
+      "euclidean_dist_m": 1.7103,
+      "shortest_path_m": 2.1849,
+      "start_clearance_m": 0.1743,
+      "goal_clearance_m": 0.15,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -209,18 +213,18 @@
       "episode_id": "office1_ep_010",
       "scene_name": "office1",
       "start": [
-        0.7373,
-        0.7091,
-        2.7371
+        2.1373,
+        0.9591,
+        1.1157
       ],
       "goal": [
-        2.4373,
-        1.1091
+        0.5373,
+        0.2091
       ],
-      "euclidean_dist_m": 1.7464,
-      "shortest_path_m": 1.8657,
-      "start_clearance_m": 0.1036,
-      "goal_clearance_m": 0.1106,
+      "euclidean_dist_m": 1.7671,
+      "shortest_path_m": 2.1107,
+      "start_clearance_m": 0.3765,
+      "goal_clearance_m": 0.1,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -229,17 +233,17 @@
       "episode_id": "office1_ep_011",
       "scene_name": "office1",
       "start": [
-        0.6873,
-        0.6591,
-        -2.0919
+        0.1373,
+        0.4591,
+        0.4699
       ],
       "goal": [
-        2.3873,
-        0.8591
+        2.2373,
+        1.2091
       ],
-      "euclidean_dist_m": 1.7117,
-      "shortest_path_m": 1.9485,
-      "start_clearance_m": 0.1036,
+      "euclidean_dist_m": 2.2299,
+      "shortest_path_m": 2.4107,
+      "start_clearance_m": 0.1405,
       "goal_clearance_m": 0.1531,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
@@ -249,19 +253,19 @@
       "episode_id": "office1_ep_012",
       "scene_name": "office1",
       "start": [
-        0.5873,
-        1.0091,
-        2.4329
+        2.1373,
+        1.0591,
+        -2.2623
       ],
       "goal": [
-        2.4873,
-        0.9591
+        0.4873,
+        0.2591
       ],
-      "euclidean_dist_m": 1.9007,
-      "shortest_path_m": 1.9621,
-      "start_clearance_m": 0.1036,
-      "goal_clearance_m": 0.1531,
-      "requires_obstacle_avoidance": false,
+      "euclidean_dist_m": 1.8337,
+      "shortest_path_m": 2.0399,
+      "start_clearance_m": 0.3331,
+      "goal_clearance_m": 0.15,
+      "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
     },
@@ -269,18 +273,18 @@
       "episode_id": "office1_ep_013",
       "scene_name": "office1",
       "start": [
-        2.3873,
-        1.1091,
-        1.9788
+        0.2873,
+        0.3091,
+        -2.5952
       ],
       "goal": [
-        0.6873,
-        0.8591
+        2.1373,
+        0.7591
       ],
-      "euclidean_dist_m": 1.7183,
-      "shortest_path_m": 1.8036,
-      "start_clearance_m": 0.1531,
-      "goal_clearance_m": 0.114,
+      "euclidean_dist_m": 1.9039,
+      "shortest_path_m": 2.2849,
+      "start_clearance_m": 0.211,
+      "goal_clearance_m": 0.211,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -289,18 +293,18 @@
       "episode_id": "office1_ep_014",
       "scene_name": "office1",
       "start": [
-        2.5373,
-        0.9091,
-        -2.7068
+        0.3873,
+        0.3591,
+        0.4663
       ],
       "goal": [
-        0.6873,
-        0.7591
+        2.4373,
+        1.0591
       ],
-      "euclidean_dist_m": 1.8561,
-      "shortest_path_m": 2.0364,
-      "start_clearance_m": 0.1106,
-      "goal_clearance_m": 0.1,
+      "euclidean_dist_m": 2.1662,
+      "shortest_path_m": 2.3399,
+      "start_clearance_m": 0.25,
+      "goal_clearance_m": 0.1405,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -309,18 +313,18 @@
       "episode_id": "office1_ep_015",
       "scene_name": "office1",
       "start": [
-        2.4373,
-        0.8091,
-        -1.3402
+        2.3373,
+        0.9091,
+        3.0041
       ],
       "goal": [
-        0.6373,
-        1.0591
+        0.4873,
+        0.7091
       ],
-      "euclidean_dist_m": 1.8173,
-      "shortest_path_m": 1.9036,
-      "start_clearance_m": 0.0854,
-      "goal_clearance_m": 0.1036,
+      "euclidean_dist_m": 1.8608,
+      "shortest_path_m": 2.0571,
+      "start_clearance_m": 0.2217,
+      "goal_clearance_m": 0.1106,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -330,17 +334,17 @@
       "scene_name": "office1",
       "start": [
         2.2373,
-        1.1091,
-        2.2
+        1.0091,
+        1.1349
       ],
       "goal": [
-        0.6873,
-        0.6591
+        0.5373,
+        0.3591
       ],
-      "euclidean_dist_m": 1.614,
-      "shortest_path_m": 1.7364,
-      "start_clearance_m": 0.2424,
-      "goal_clearance_m": 0.1036,
+      "euclidean_dist_m": 1.82,
+      "shortest_path_m": 2.0399,
+      "start_clearance_m": 0.3331,
+      "goal_clearance_m": 0.1,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -349,18 +353,18 @@
       "episode_id": "office1_ep_017",
       "scene_name": "office1",
       "start": [
-        0.7873,
-        0.8591,
-        2.2996
+        0.2873,
+        0.4591,
+        0.2386
       ],
       "goal": [
-        2.4873,
-        0.8591
+        2.3373,
+        1.1591
       ],
-      "euclidean_dist_m": 1.7,
-      "shortest_path_m": 1.8657,
-      "start_clearance_m": 0.1801,
-      "goal_clearance_m": 0.1036,
+      "euclidean_dist_m": 2.1662,
+      "shortest_path_m": 2.3399,
+      "start_clearance_m": 0.2217,
+      "goal_clearance_m": 0.1623,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -369,18 +373,18 @@
       "episode_id": "office1_ep_018",
       "scene_name": "office1",
       "start": [
-        0.7873,
-        1.0091,
-        0.257
+        0.1373,
+        0.3091,
+        2.0928
       ],
       "goal": [
-        2.5373,
-        0.9091
+        1.9873,
+        1.1591
       ],
-      "euclidean_dist_m": 1.7529,
-      "shortest_path_m": 1.8328,
-      "start_clearance_m": 0.245,
-      "goal_clearance_m": 0.1106,
+      "euclidean_dist_m": 2.0359,
+      "shortest_path_m": 2.2021,
+      "start_clearance_m": 0.0854,
+      "goal_clearance_m": 0.3,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -389,18 +393,18 @@
       "episode_id": "office1_ep_019",
       "scene_name": "office1",
       "start": [
-        2.5373,
-        1.0091,
-        -1.0036
+        2.1373,
+        1.2091,
+        2.866
       ],
       "goal": [
-        0.8873,
-        0.9591
+        0.2373,
+        0.3091
       ],
-      "euclidean_dist_m": 1.6508,
-      "shortest_path_m": 1.7121,
-      "start_clearance_m": 0.0854,
-      "goal_clearance_m": 0.211,
+      "euclidean_dist_m": 2.1024,
+      "shortest_path_m": 2.2728,
+      "start_clearance_m": 0.211,
+      "goal_clearance_m": 0.1743,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -409,18 +413,18 @@
       "episode_id": "office1_ep_020",
       "scene_name": "office1",
       "start": [
-        0.7873,
+        2.1373,
         0.9091,
-        1.6735
+        2.1617
       ],
       "goal": [
-        2.5373,
-        0.9091
+        0.3873,
+        0.4591
       ],
-      "euclidean_dist_m": 1.75,
-      "shortest_path_m": 1.8743,
-      "start_clearance_m": 0.2217,
-      "goal_clearance_m": 0.1106,
+      "euclidean_dist_m": 1.8069,
+      "shortest_path_m": 2.0607,
+      "start_clearance_m": 0.3331,
+      "goal_clearance_m": 0.2599,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -429,19 +433,19 @@
       "episode_id": "office1_ep_021",
       "scene_name": "office1",
       "start": [
-        2.4873,
-        1.0591,
-        -1.2206
+        2.3373,
+        0.7591,
+        2.192
       ],
       "goal": [
-        0.8373,
-        1.1591
+        0.2373,
+        0.5591
       ],
-      "euclidean_dist_m": 1.653,
-      "shortest_path_m": 1.6914,
+      "euclidean_dist_m": 2.1095,
+      "shortest_path_m": 2.4314,
       "start_clearance_m": 0.1036,
-      "goal_clearance_m": 0.1743,
-      "requires_obstacle_avoidance": false,
+      "goal_clearance_m": 0.1106,
+      "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
     },
@@ -449,18 +453,18 @@
       "episode_id": "office1_ep_022",
       "scene_name": "office1",
       "start": [
-        0.5873,
-        1.0091,
-        -0.7776
+        2.1373,
+        1.1591,
+        -0.1724
       ],
       "goal": [
-        2.4873,
-        0.8591
+        0.3373,
+        0.1591
       ],
-      "euclidean_dist_m": 1.9059,
-      "shortest_path_m": 2.0036,
-      "start_clearance_m": 0.1036,
-      "goal_clearance_m": 0.1036,
+      "euclidean_dist_m": 2.0591,
+      "shortest_path_m": 2.2435,
+      "start_clearance_m": 0.25,
+      "goal_clearance_m": 0.0854,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -469,18 +473,18 @@
       "episode_id": "office1_ep_023",
       "scene_name": "office1",
       "start": [
-        2.2373,
-        1.1091,
-        2.9994
+        2.0873,
+        0.6091,
+        2.0863
       ],
       "goal": [
-        0.6873,
-        0.6591
+        0.2373,
+        0.5091
       ],
-      "euclidean_dist_m": 1.614,
-      "shortest_path_m": 1.7364,
-      "start_clearance_m": 0.2424,
-      "goal_clearance_m": 0.1036,
+      "euclidean_dist_m": 1.8527,
+      "shortest_path_m": 2.2642,
+      "start_clearance_m": 0.1,
+      "goal_clearance_m": 0.1531,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -489,18 +493,18 @@
       "episode_id": "office1_ep_024",
       "scene_name": "office1",
       "start": [
-        2.3873,
-        1.1091,
-        2.2904
+        2.1373,
+        1.3591,
+        2.7036
       ],
       "goal": [
-        0.6873,
-        0.7091
+        0.3373,
+        0.3591
       ],
-      "euclidean_dist_m": 1.7464,
-      "shortest_path_m": 1.8657,
-      "start_clearance_m": 0.1531,
-      "goal_clearance_m": 0.1,
+      "euclidean_dist_m": 2.0591,
+      "shortest_path_m": 2.2142,
+      "start_clearance_m": 0.1036,
+      "goal_clearance_m": 0.272,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -509,18 +513,18 @@
       "episode_id": "office1_ep_025",
       "scene_name": "office1",
       "start": [
-        0.7373,
-        1.1091,
-        -2.5463
+        2.0873,
+        1.0591,
+        -0.2151
       ],
       "goal": [
-        2.3373,
-        0.7591
+        0.1873,
+        0.3591
       ],
-      "euclidean_dist_m": 1.6378,
-      "shortest_path_m": 1.745,
-      "start_clearance_m": 0.1405,
-      "goal_clearance_m": 0.1036,
+      "euclidean_dist_m": 2.0248,
+      "shortest_path_m": 2.1899,
+      "start_clearance_m": 0.3603,
+      "goal_clearance_m": 0.1531,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -529,19 +533,19 @@
       "episode_id": "office1_ep_026",
       "scene_name": "office1",
       "start": [
-        2.4373,
-        1.1591,
-        -0.8327
+        0.2373,
+        0.3591,
+        -2.6144
       ],
       "goal": [
-        0.7373,
-        0.9591
+        1.9873,
+        1.1091
       ],
-      "euclidean_dist_m": 1.7117,
-      "shortest_path_m": 1.7828,
-      "start_clearance_m": 0.0854,
-      "goal_clearance_m": 0.1972,
-      "requires_obstacle_avoidance": false,
+      "euclidean_dist_m": 1.9039,
+      "shortest_path_m": 2.0607,
+      "start_clearance_m": 0.1972,
+      "goal_clearance_m": 0.35,
+      "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
     },
@@ -549,18 +553,18 @@
       "episode_id": "office1_ep_027",
       "scene_name": "office1",
       "start": [
-        2.3873,
-        0.8591,
-        -2.141
+        2.1373,
+        0.9091,
+        -3.0515
       ],
       "goal": [
-        0.6373,
-        1.0591
+        0.1873,
+        0.4091
       ],
-      "euclidean_dist_m": 1.7614,
-      "shortest_path_m": 1.8328,
-      "start_clearance_m": 0.1531,
-      "goal_clearance_m": 0.1036,
+      "euclidean_dist_m": 2.0131,
+      "shortest_path_m": 2.2814,
+      "start_clearance_m": 0.3331,
+      "goal_clearance_m": 0.1801,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -569,18 +573,18 @@
       "episode_id": "office1_ep_028",
       "scene_name": "office1",
       "start": [
-        2.4373,
-        1.0591,
-        -1.8273
+        0.2373,
+        0.2091,
+        2.2134
       ],
       "goal": [
-        0.6873,
-        0.7091
+        2.4873,
+        1.0591
       ],
-      "euclidean_dist_m": 1.7847,
-      "shortest_path_m": 1.895,
-      "start_clearance_m": 0.1405,
-      "goal_clearance_m": 0.1,
+      "euclidean_dist_m": 2.4052,
+      "shortest_path_m": 2.6021,
+      "start_clearance_m": 0.1036,
+      "goal_clearance_m": 0.1036,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -589,18 +593,18 @@
       "episode_id": "office1_ep_029",
       "scene_name": "office1",
       "start": [
-        0.9373,
-        0.9091,
-        2.4793
+        0.5373,
+        0.2591,
+        -1.9052
       ],
       "goal": [
-        2.5373,
-        0.9091
+        2.4373,
+        0.8591
       ],
-      "euclidean_dist_m": 1.6,
-      "shortest_path_m": 1.7243,
-      "start_clearance_m": 0.1405,
-      "goal_clearance_m": 0.1106,
+      "euclidean_dist_m": 1.9925,
+      "shortest_path_m": 2.4021,
+      "start_clearance_m": 0.1036,
+      "goal_clearance_m": 0.1308,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -609,18 +613,18 @@
       "episode_id": "office1_ep_030",
       "scene_name": "office1",
       "start": [
-        2.4373,
-        0.9591,
-        -0.0073
+        0.2873,
+        0.5091,
+        -0.0838
       ],
       "goal": [
-        0.8373,
-        0.9091
+        2.1873,
+        1.2091
       ],
-      "euclidean_dist_m": 1.6008,
-      "shortest_path_m": 1.7036,
-      "start_clearance_m": 0.1972,
-      "goal_clearance_m": 0.1972,
+      "euclidean_dist_m": 2.0248,
+      "shortest_path_m": 2.1899,
+      "start_clearance_m": 0.1772,
+      "goal_clearance_m": 0.1801,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -629,18 +633,18 @@
       "episode_id": "office1_ep_031",
       "scene_name": "office1",
       "start": [
-        2.4873,
-        0.8591,
-        -1.8503
+        2.2373,
+        0.9091,
+        0.7335
       ],
       "goal": [
-        0.8373,
-        0.8091
+        0.1873,
+        0.5591
       ],
-      "euclidean_dist_m": 1.6508,
-      "shortest_path_m": 1.8364,
-      "start_clearance_m": 0.1036,
-      "goal_clearance_m": 0.1106,
+      "euclidean_dist_m": 2.0797,
+      "shortest_path_m": 2.3192,
+      "start_clearance_m": 0.2815,
+      "goal_clearance_m": 0.0854,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -649,18 +653,18 @@
       "episode_id": "office1_ep_032",
       "scene_name": "office1",
       "start": [
-        2.3373,
-        1.2091,
-        1.601
+        0.3873,
+        0.5591,
+        -2.6601
       ],
       "goal": [
-        0.6873,
-        0.8091
+        2.2373,
+        0.9091
       ],
-      "euclidean_dist_m": 1.6978,
-      "shortest_path_m": 1.8157,
-      "start_clearance_m": 0.114,
-      "goal_clearance_m": 0.1036,
+      "euclidean_dist_m": 1.8828,
+      "shortest_path_m": 2.1192,
+      "start_clearance_m": 0.1801,
+      "goal_clearance_m": 0.2815,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -669,19 +673,19 @@
       "episode_id": "office1_ep_033",
       "scene_name": "office1",
       "start": [
-        2.4373,
-        1.1591,
-        -0.1419
+        2.1873,
+        1.1091,
+        -2.8163
       ],
       "goal": [
-        0.5873,
-        1.0091
+        0.2873,
+        0.5091
       ],
-      "euclidean_dist_m": 1.8561,
-      "shortest_path_m": 1.9121,
-      "start_clearance_m": 0.0854,
-      "goal_clearance_m": 0.1036,
-      "requires_obstacle_avoidance": false,
+      "euclidean_dist_m": 1.9925,
+      "shortest_path_m": 2.1485,
+      "start_clearance_m": 0.2648,
+      "goal_clearance_m": 0.1772,
+      "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
     },
@@ -689,18 +693,18 @@
       "episode_id": "office1_ep_034",
       "scene_name": "office1",
       "start": [
-        2.2873,
-        0.7591,
-        -0.6898
+        0.4373,
+        0.5091,
+        -0.788
       ],
       "goal": [
-        0.6873,
-        1.0591
+        2.2873,
+        0.7091
       ],
-      "euclidean_dist_m": 1.6279,
-      "shortest_path_m": 1.7243,
-      "start_clearance_m": 0.1308,
-      "goal_clearance_m": 0.1405,
+      "euclidean_dist_m": 1.8608,
+      "shortest_path_m": 2.2228,
+      "start_clearance_m": 0.2243,
+      "goal_clearance_m": 0.0854,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -709,18 +713,18 @@
       "episode_id": "office1_ep_035",
       "scene_name": "office1",
       "start": [
-        0.7373,
-        0.8591,
-        -0.7922
+        0.3873,
+        0.2091,
+        0.1227
       ],
       "goal": [
-        2.3373,
-        0.9591
+        2.1873,
+        1.2091
       ],
-      "euclidean_dist_m": 1.6031,
-      "shortest_path_m": 1.7243,
-      "start_clearance_m": 0.1623,
-      "goal_clearance_m": 0.2648,
+      "euclidean_dist_m": 2.0591,
+      "shortest_path_m": 2.2435,
+      "start_clearance_m": 0.114,
+      "goal_clearance_m": 0.1801,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -729,18 +733,18 @@
       "episode_id": "office1_ep_036",
       "scene_name": "office1",
       "start": [
-        0.6873,
-        0.9091,
-        -2.0172
+        0.2373,
+        0.5091,
+        -0.8319
       ],
       "goal": [
-        2.3373,
-        0.8091
+        2.1873,
+        1.2091
       ],
-      "euclidean_dist_m": 1.653,
-      "shortest_path_m": 1.8157,
-      "start_clearance_m": 0.1308,
-      "goal_clearance_m": 0.1405,
+      "euclidean_dist_m": 2.0718,
+      "shortest_path_m": 2.2399,
+      "start_clearance_m": 0.1531,
+      "goal_clearance_m": 0.1801,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -749,18 +753,18 @@
       "episode_id": "office1_ep_037",
       "scene_name": "office1",
       "start": [
-        2.3373,
-        1.1091,
-        1.2928
+        0.2873,
+        0.3591,
+        1.9634
       ],
       "goal": [
-        0.7373,
-        0.8591
+        2.1873,
+        1.3091
       ],
-      "euclidean_dist_m": 1.6194,
-      "shortest_path_m": 1.7036,
-      "start_clearance_m": 0.1972,
-      "goal_clearance_m": 0.1623,
+      "euclidean_dist_m": 2.1243,
+      "shortest_path_m": 2.2935,
+      "start_clearance_m": 0.2424,
+      "goal_clearance_m": 0.1036,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -769,18 +773,18 @@
       "episode_id": "office1_ep_038",
       "scene_name": "office1",
       "start": [
-        2.4873,
-        1.0591,
-        -0.0406
+        2.0373,
+        1.2091,
+        -2.9857
       ],
       "goal": [
-        0.7373,
-        0.7091
+        0.1373,
+        0.4091
       ],
-      "euclidean_dist_m": 1.7847,
-      "shortest_path_m": 1.895,
-      "start_clearance_m": 0.1036,
-      "goal_clearance_m": 0.1036,
+      "euclidean_dist_m": 2.0616,
+      "shortest_path_m": 2.2314,
+      "start_clearance_m": 0.25,
+      "goal_clearance_m": 0.1405,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -789,18 +793,18 @@
       "episode_id": "office1_ep_039",
       "scene_name": "office1",
       "start": [
-        2.1873,
-        1.3091,
-        -0.3803
+        0.3373,
+        0.5591,
+        0.4168
       ],
       "goal": [
-        0.6873,
-        0.7091
+        2.4873,
+        1.0591
       ],
-      "euclidean_dist_m": 1.6155,
-      "shortest_path_m": 1.7485,
-      "start_clearance_m": 0.1036,
-      "goal_clearance_m": 0.1,
+      "euclidean_dist_m": 2.2074,
+      "shortest_path_m": 2.3571,
+      "start_clearance_m": 0.1531,
+      "goal_clearance_m": 0.1036,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -809,18 +813,18 @@
       "episode_id": "office1_ep_040",
       "scene_name": "office1",
       "start": [
-        0.6873,
-        0.6591,
-        -2.0539
+        0.0873,
+        0.4091,
+        -0.212
       ],
       "goal": [
-        2.2873,
-        0.9591
+        2.4373,
+        1.0091
       ],
-      "euclidean_dist_m": 1.6279,
-      "shortest_path_m": 1.8071,
+      "euclidean_dist_m": 2.4254,
+      "shortest_path_m": 2.6399,
       "start_clearance_m": 0.1036,
-      "goal_clearance_m": 0.2908,
+      "goal_clearance_m": 0.1743,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -829,19 +833,19 @@
       "episode_id": "office1_ep_041",
       "scene_name": "office1",
       "start": [
-        0.9373,
-        1.2591,
-        2.2604
+        0.2373,
+        0.4091,
+        0.2983
       ],
       "goal": [
-        2.4873,
-        0.8591
+        2.2873,
+        0.7091
       ],
-      "euclidean_dist_m": 1.6008,
-      "shortest_path_m": 1.7157,
-      "start_clearance_m": 0.1,
-      "goal_clearance_m": 0.1036,
-      "requires_obstacle_avoidance": false,
+      "euclidean_dist_m": 2.0718,
+      "shortest_path_m": 2.4642,
+      "start_clearance_m": 0.2217,
+      "goal_clearance_m": 0.0854,
+      "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
     },
@@ -849,18 +853,18 @@
       "episode_id": "office1_ep_042",
       "scene_name": "office1",
       "start": [
-        2.4873,
-        0.9591,
-        -2.1184
+        0.3373,
+        0.6091,
+        2.7132
       ],
       "goal": [
-        0.8373,
-        0.8591
+        2.5373,
+        1.0091
       ],
-      "euclidean_dist_m": 1.653,
-      "shortest_path_m": 1.7743,
-      "start_clearance_m": 0.1531,
-      "goal_clearance_m": 0.1531,
+      "euclidean_dist_m": 2.2361,
+      "shortest_path_m": 2.4071,
+      "start_clearance_m": 0.1106,
+      "goal_clearance_m": 0.0854,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -869,19 +873,19 @@
       "episode_id": "office1_ep_043",
       "scene_name": "office1",
       "start": [
-        2.4373,
-        1.1091,
-        -0.6254
+        2.4873,
+        0.9591,
+        -2.3697
       ],
       "goal": [
-        0.7873,
-        0.9091
+        0.6373,
+        0.6091
       ],
-      "euclidean_dist_m": 1.6621,
-      "shortest_path_m": 1.7328,
-      "start_clearance_m": 0.1106,
-      "goal_clearance_m": 0.2217,
-      "requires_obstacle_avoidance": false,
+      "euclidean_dist_m": 1.8828,
+      "shortest_path_m": 2.0778,
+      "start_clearance_m": 0.1531,
+      "goal_clearance_m": 0.1036,
+      "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
     },
@@ -889,18 +893,18 @@
       "episode_id": "office1_ep_044",
       "scene_name": "office1",
       "start": [
-        2.2373,
-        0.8591,
-        1.9847
+        0.1873,
+        0.3091,
+        -3.0627
       ],
       "goal": [
-        0.6373,
-        1.0091
+        2.0373,
+        1.3591
       ],
-      "euclidean_dist_m": 1.607,
-      "shortest_path_m": 1.7036,
-      "start_clearance_m": 0.2424,
-      "goal_clearance_m": 0.1405,
+      "euclidean_dist_m": 2.1272,
+      "shortest_path_m": 2.2849,
+      "start_clearance_m": 0.1308,
+      "goal_clearance_m": 0.1,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -909,18 +913,18 @@
       "episode_id": "office1_ep_045",
       "scene_name": "office1",
       "start": [
-        2.3373,
-        0.9091,
-        2.7512
+        1.8373,
+        1.0091,
+        3.1096
       ],
       "goal": [
-        0.6873,
-        0.8591
+        0.1873,
+        0.2591
       ],
-      "euclidean_dist_m": 1.6508,
-      "shortest_path_m": 1.795,
-      "start_clearance_m": 0.2217,
-      "goal_clearance_m": 0.114,
+      "euclidean_dist_m": 1.8125,
+      "shortest_path_m": 2.0021,
+      "start_clearance_m": 0.1743,
+      "goal_clearance_m": 0.1036,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -929,18 +933,18 @@
       "episode_id": "office1_ep_046",
       "scene_name": "office1",
       "start": [
-        2.5373,
-        0.9091,
-        -2.1504
+        0.2873,
+        0.4591,
+        0.8134
       ],
       "goal": [
-        0.8373,
-        0.8591
+        2.2373,
+        0.8091
       ],
-      "euclidean_dist_m": 1.7007,
-      "shortest_path_m": 1.845,
-      "start_clearance_m": 0.1106,
-      "goal_clearance_m": 0.1531,
+      "euclidean_dist_m": 1.9812,
+      "shortest_path_m": 2.3021,
+      "start_clearance_m": 0.2217,
+      "goal_clearance_m": 0.1972,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -949,18 +953,18 @@
       "episode_id": "office1_ep_047",
       "scene_name": "office1",
       "start": [
-        0.5873,
-        1.0091,
-        0.3416
+        0.4373,
+        0.5091,
+        -1.4901
       ],
       "goal": [
         2.2873,
-        0.7091
+        1.1591
       ],
-      "euclidean_dist_m": 1.7263,
-      "shortest_path_m": 1.8657,
-      "start_clearance_m": 0.1036,
-      "goal_clearance_m": 0.0854,
+      "euclidean_dist_m": 1.9609,
+      "shortest_path_m": 2.1192,
+      "start_clearance_m": 0.2243,
+      "goal_clearance_m": 0.1772,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -969,18 +973,18 @@
       "episode_id": "office1_ep_048",
       "scene_name": "office1",
       "start": [
-        2.4373,
-        1.1591,
-        1.3599
+        2.0873,
+        0.8591,
+        -2.242
       ],
       "goal": [
-        0.6873,
-        0.7091
+        0.3373,
+        0.3591
       ],
-      "euclidean_dist_m": 1.8069,
-      "shortest_path_m": 1.9364,
-      "start_clearance_m": 0.0854,
-      "goal_clearance_m": 0.1,
+      "euclidean_dist_m": 1.82,
+      "shortest_path_m": 2.1228,
+      "start_clearance_m": 0.2815,
+      "goal_clearance_m": 0.272,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -989,19 +993,19 @@
       "episode_id": "office1_ep_049",
       "scene_name": "office1",
       "start": [
-        0.6873,
-        0.8591,
-        1.8603
+        2.2373,
+        1.0091,
+        1.9644
       ],
       "goal": [
-        2.3873,
-        1.1591
+        0.2373,
+        0.2091
       ],
-      "euclidean_dist_m": 1.7263,
-      "shortest_path_m": 1.8243,
-      "start_clearance_m": 0.114,
-      "goal_clearance_m": 0.1308,
-      "requires_obstacle_avoidance": false,
+      "euclidean_dist_m": 2.1541,
+      "shortest_path_m": 2.3728,
+      "start_clearance_m": 0.3331,
+      "goal_clearance_m": 0.1036,
+      "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
     },
@@ -1009,18 +1013,18 @@
       "episode_id": "office1_ep_050",
       "scene_name": "office1",
       "start": [
-        0.6373,
-        0.9091,
-        2.7346
+        0.4873,
+        0.2091,
+        -0.6133
       ],
       "goal": [
-        2.2373,
-        0.9091
+        2.2873,
+        0.7591
       ],
-      "euclidean_dist_m": 1.6,
-      "shortest_path_m": 1.7243,
-      "start_clearance_m": 0.0854,
-      "goal_clearance_m": 0.2815,
+      "euclidean_dist_m": 1.8822,
+      "shortest_path_m": 2.3642,
+      "start_clearance_m": 0.1,
+      "goal_clearance_m": 0.1308,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -1029,18 +1033,18 @@
       "episode_id": "office1_ep_051",
       "scene_name": "office1",
       "start": [
-        2.3873,
-        1.0591,
-        -0.874
+        0.4373,
+        0.2091,
+        -0.9807
       ],
       "goal": [
-        0.7373,
-        0.8091
+        2.0373,
+        0.8591
       ],
-      "euclidean_dist_m": 1.6688,
-      "shortest_path_m": 1.7536,
-      "start_clearance_m": 0.1801,
-      "goal_clearance_m": 0.1531,
+      "euclidean_dist_m": 1.727,
+      "shortest_path_m": 2.0935,
+      "start_clearance_m": 0.1036,
+      "goal_clearance_m": 0.2424,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -1049,18 +1053,18 @@
       "episode_id": "office1_ep_052",
       "scene_name": "office1",
       "start": [
-        2.5373,
-        1.0091,
-        1.619
+        2.0873,
+        0.7591,
+        0.0079
       ],
       "goal": [
-        0.8873,
-        0.9591
+        0.3373,
+        0.4591
       ],
-      "euclidean_dist_m": 1.6508,
-      "shortest_path_m": 1.7121,
-      "start_clearance_m": 0.0854,
-      "goal_clearance_m": 0.211,
+      "euclidean_dist_m": 1.7755,
+      "shortest_path_m": 2.1228,
+      "start_clearance_m": 0.211,
+      "goal_clearance_m": 0.2424,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -1069,18 +1073,18 @@
       "episode_id": "office1_ep_053",
       "scene_name": "office1",
       "start": [
-        0.6873,
-        0.8591,
-        0.6924
+        0.3373,
+        0.4091,
+        -1.4417
       ],
       "goal": [
-        2.2873,
-        0.7591
+        2.1373,
+        0.9091
       ],
-      "euclidean_dist_m": 1.6031,
-      "shortest_path_m": 1.8071,
-      "start_clearance_m": 0.114,
-      "goal_clearance_m": 0.1308,
+      "euclidean_dist_m": 1.8682,
+      "shortest_path_m": 2.1314,
+      "start_clearance_m": 0.2885,
+      "goal_clearance_m": 0.3331,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -1090,17 +1094,17 @@
       "scene_name": "office1",
       "start": [
         2.2873,
-        0.7091,
-        1.2964
+        1.2091,
+        -2.9302
       ],
       "goal": [
-        0.6373,
-        1.0591
+        0.2873,
+        0.3091
       ],
-      "euclidean_dist_m": 1.6867,
-      "shortest_path_m": 1.795,
-      "start_clearance_m": 0.0854,
-      "goal_clearance_m": 0.1036,
+      "euclidean_dist_m": 2.1932,
+      "shortest_path_m": 2.3728,
+      "start_clearance_m": 0.1308,
+      "goal_clearance_m": 0.211,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -1109,18 +1113,18 @@
       "episode_id": "office1_ep_055",
       "scene_name": "office1",
       "start": [
-        2.3373,
-        0.7591,
-        -0.5862
+        0.4873,
+        0.4091,
+        -1.2867
       ],
       "goal": [
-        0.7373,
-        0.7591
+        2.3373,
+        1.0591
       ],
-      "euclidean_dist_m": 1.6,
-      "shortest_path_m": 1.8485,
-      "start_clearance_m": 0.1036,
-      "goal_clearance_m": 0.1405,
+      "euclidean_dist_m": 1.9609,
+      "shortest_path_m": 2.1192,
+      "start_clearance_m": 0.1531,
+      "goal_clearance_m": 0.2217,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -1129,18 +1133,18 @@
       "episode_id": "office1_ep_056",
       "scene_name": "office1",
       "start": [
-        2.2873,
-        0.7591,
-        -1.8023
+        0.0873,
+        0.4591,
+        0.9859
       ],
       "goal": [
-        0.6873,
-        0.7591
+        2.0373,
+        0.6591
       ],
-      "euclidean_dist_m": 1.6,
-      "shortest_path_m": 1.8485,
-      "start_clearance_m": 0.1308,
-      "goal_clearance_m": 0.1,
+      "euclidean_dist_m": 1.9602,
+      "shortest_path_m": 2.3642,
+      "start_clearance_m": 0.1106,
+      "goal_clearance_m": 0.1106,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -1149,18 +1153,18 @@
       "episode_id": "office1_ep_057",
       "scene_name": "office1",
       "start": [
-        0.7873,
-        0.8591,
-        -0.2399
+        0.2873,
+        0.3091,
+        1.7487
       ],
       "goal": [
-        2.4373,
-        1.0091
+        2.3873,
+        1.0591
       ],
-      "euclidean_dist_m": 1.6568,
-      "shortest_path_m": 1.7536,
-      "start_clearance_m": 0.1801,
-      "goal_clearance_m": 0.1743,
+      "euclidean_dist_m": 2.2299,
+      "shortest_path_m": 2.4107,
+      "start_clearance_m": 0.211,
+      "goal_clearance_m": 0.1801,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -1169,18 +1173,18 @@
       "episode_id": "office1_ep_058",
       "scene_name": "office1",
       "start": [
-        2.2873,
-        1.2091,
-        3.13
+        0.2873,
+        0.4091,
+        1.875
       ],
       "goal": [
-        0.7373,
-        0.7091
+        2.1873,
+        1.2091
       ],
-      "euclidean_dist_m": 1.6286,
-      "shortest_path_m": 1.7571,
-      "start_clearance_m": 0.1308,
-      "goal_clearance_m": 0.1036,
+      "euclidean_dist_m": 2.0616,
+      "shortest_path_m": 2.2314,
+      "start_clearance_m": 0.2648,
+      "goal_clearance_m": 0.1801,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
@@ -1189,19 +1193,19 @@
       "episode_id": "office1_ep_059",
       "scene_name": "office1",
       "start": [
-        2.4373,
-        0.9591,
-        0.3913
+        0.2873,
+        0.3591,
+        1.0357
       ],
       "goal": [
-        0.7873,
-        1.0091
+        2.1373,
+        0.8091
       ],
-      "euclidean_dist_m": 1.6508,
-      "shortest_path_m": 1.7121,
-      "start_clearance_m": 0.1972,
-      "goal_clearance_m": 0.245,
-      "requires_obstacle_avoidance": false,
+      "euclidean_dist_m": 1.9039,
+      "shortest_path_m": 2.2435,
+      "start_clearance_m": 0.2424,
+      "goal_clearance_m": 0.25,
+      "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
     }

@@ -39,7 +39,7 @@
       "pixel_stride": 4,
       "floor_thresh": 1,
       "z_floor_method": "plane_fit",
-      "z_floor_m": -2.4689,
+      "z_floor_m": -2.3905,
       "num_points": 17030521,
       "free_area_m2": 15.8,
       "bbox_area_m2": 34.98,
@@ -92,17 +92,17 @@
       "pixel_stride": 4,
       "floor_thresh": 1,
       "z_floor_method": "plane_fit",
-      "z_floor_m": -0.7587,
+      "z_floor_m": -1.0412,
       "num_points": 17033815,
-      "free_area_m2": 5.89,
+      "free_area_m2": 4.36,
       "bbox_area_m2": 21.77,
-      "free_ratio_pct": 27.1,
+      "free_ratio_pct": 20.0,
       "num_episodes": 60,
-      "geodesic_min_m": 1.69,
-      "geodesic_median_m": 1.81,
-      "geodesic_mean_m": 1.81,
-      "geodesic_max_m": 2.04,
-      "obstructed_pct": 85.0
+      "geodesic_min_m": 1.73,
+      "geodesic_median_m": 2.14,
+      "geodesic_mean_m": 2.11,
+      "geodesic_max_m": 2.6,
+      "obstructed_pct": 93.3
     }
   }
 }

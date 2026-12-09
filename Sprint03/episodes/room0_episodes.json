@@ -1,52 +1,36 @@
 {
   "scene_name": "room0",
   "num_episodes": 60,
-  "obstructed_ratio_pct": 70.0,
-  "avg_euclidean_dist_m": 2.966,
-  "avg_shortest_path_m": 3.346,
+  "min_geo_threshold_m": 2.0,
+  "obstructed_ratio_pct": 80.0,
+  "avg_euclidean_dist_m": 3.242,
+  "min_shortest_path_m": 2.035,
+  "median_shortest_path_m": 3.625,
+  "avg_shortest_path_m": 3.669,
+  "max_shortest_path_m": 6.078,
   "episodes": [
     {
       "episode_id": "room0_ep_000",
       "scene_name": "room0",
       "start": [
-        1.3028,
-        -0.223,
-        2.6771
+        2.4528,
+        0.377,
+        -1.1228
       ],
       "goal": [
-        1.1528,
-        1.677
+        -0.4972,
+        2.777
       ],
-      "euclidean_dist_m": 1.9059,
-      "shortest_path_m": 1.9621,
-      "start_clearance_m": 0.4301,
-      "goal_clearance_m": 0.1036,
-      "requires_obstacle_avoidance": false,
+      "euclidean_dist_m": 3.803,
+      "shortest_path_m": 4.6148,
+      "start_clearance_m": 0.0854,
+      "goal_clearance_m": 0.1,
+      "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
     },
     {
       "episode_id": "room0_ep_001",
-      "scene_name": "room0",
-      "start": [
-        0.9028,
-        1.577,
-        -1.1228
-      ],
-      "goal": [
-        -0.4972,
-        2.627
-      ],
-      "euclidean_dist_m": 1.75,
-      "shortest_path_m": 1.8349,
-      "start_clearance_m": 0.35,
-      "goal_clearance_m": 0.114,
-      "requires_obstacle_avoidance": false,
-      "max_steps": 400,
-      "goal_tolerance_m": 0.25
-    },
-    {
-      "episode_id": "room0_ep_002",
       "scene_name": "room0",
       "start": [
         0.9028,
@@ -66,7 +50,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_003",
+      "episode_id": "room0_ep_002",
       "scene_name": "room0",
       "start": [
         0.0028,
@@ -86,7 +70,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_004",
+      "episode_id": "room0_ep_003",
       "scene_name": "room0",
       "start": [
         4.7528,
@@ -106,7 +90,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_005",
+      "episode_id": "room0_ep_004",
       "scene_name": "room0",
       "start": [
         4.8528,
@@ -126,7 +110,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_006",
+      "episode_id": "room0_ep_005",
       "scene_name": "room0",
       "start": [
         0.1528,
@@ -146,7 +130,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_007",
+      "episode_id": "room0_ep_006",
       "scene_name": "room0",
       "start": [
         2.4028,
@@ -166,7 +150,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_008",
+      "episode_id": "room0_ep_007",
       "scene_name": "room0",
       "start": [
         2.6028,
@@ -186,7 +170,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_009",
+      "episode_id": "room0_ep_008",
       "scene_name": "room0",
       "start": [
         0.1028,
@@ -206,7 +190,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_010",
+      "episode_id": "room0_ep_009",
       "scene_name": "room0",
       "start": [
         2.4528,
@@ -226,27 +210,27 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_011",
+      "episode_id": "room0_ep_010",
       "scene_name": "room0",
       "start": [
-        0.9528,
-        2.777,
-        0.6938
+        1.2528,
+        2.977,
+        -3.0882
       ],
       "goal": [
-        0.4028,
-        1.227
+        4.7028,
+        1.727
       ],
-      "euclidean_dist_m": 1.6447,
-      "shortest_path_m": 1.7778,
-      "start_clearance_m": 0.3,
-      "goal_clearance_m": 0.4571,
-      "requires_obstacle_avoidance": false,
+      "euclidean_dist_m": 3.6695,
+      "shortest_path_m": 3.9678,
+      "start_clearance_m": 0.1,
+      "goal_clearance_m": 0.15,
+      "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_012",
+      "episode_id": "room0_ep_011",
       "scene_name": "room0",
       "start": [
         2.5528,
@@ -266,7 +250,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_013",
+      "episode_id": "room0_ep_012",
       "scene_name": "room0",
       "start": [
         4.5528,
@@ -286,7 +270,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_014",
+      "episode_id": "room0_ep_013",
       "scene_name": "room0",
       "start": [
         0.7528,
@@ -306,7 +290,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_015",
+      "episode_id": "room0_ep_014",
       "scene_name": "room0",
       "start": [
         0.4028,
@@ -326,7 +310,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_016",
+      "episode_id": "room0_ep_015",
       "scene_name": "room0",
       "start": [
         4.5028,
@@ -346,7 +330,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_017",
+      "episode_id": "room0_ep_016",
       "scene_name": "room0",
       "start": [
         -0.1972,
@@ -366,7 +350,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_018",
+      "episode_id": "room0_ep_017",
       "scene_name": "room0",
       "start": [
         0.8028,
@@ -386,7 +370,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_019",
+      "episode_id": "room0_ep_018",
       "scene_name": "room0",
       "start": [
         0.1528,
@@ -406,7 +390,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_020",
+      "episode_id": "room0_ep_019",
       "scene_name": "room0",
       "start": [
         0.0528,
@@ -426,7 +410,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_021",
+      "episode_id": "room0_ep_020",
       "scene_name": "room0",
       "start": [
         0.7028,
@@ -446,7 +430,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_022",
+      "episode_id": "room0_ep_021",
       "scene_name": "room0",
       "start": [
         0.8528,
@@ -466,7 +450,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_023",
+      "episode_id": "room0_ep_022",
       "scene_name": "room0",
       "start": [
         4.9528,
@@ -486,7 +470,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_024",
+      "episode_id": "room0_ep_023",
       "scene_name": "room0",
       "start": [
         -0.4972,
@@ -506,7 +490,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_025",
+      "episode_id": "room0_ep_024",
       "scene_name": "room0",
       "start": [
         4.9528,
@@ -526,7 +510,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_026",
+      "episode_id": "room0_ep_025",
       "scene_name": "room0",
       "start": [
         1.7028,
@@ -546,47 +530,27 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_027",
+      "episode_id": "room0_ep_026",
       "scene_name": "room0",
       "start": [
-        1.9528,
-        2.277,
-        1.609
+        0.3028,
+        0.527,
+        -1.3567
       ],
       "goal": [
-        0.6028,
-        1.277
+        1.9028,
+        2.327
       ],
-      "euclidean_dist_m": 1.68,
-      "shortest_path_m": 1.7642,
-      "start_clearance_m": 0.1623,
-      "goal_clearance_m": 0.6555,
+      "euclidean_dist_m": 2.4083,
+      "shortest_path_m": 2.5213,
+      "start_clearance_m": 0.3521,
+      "goal_clearance_m": 0.2028,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_028",
-      "scene_name": "room0",
-      "start": [
-        0.5028,
-        2.227,
-        1.0457
-      ],
-      "goal": [
-        1.0028,
-        0.077
-      ],
-      "euclidean_dist_m": 2.2074,
-      "shortest_path_m": 2.3571,
-      "start_clearance_m": 0.6232,
-      "goal_clearance_m": 0.4227,
-      "requires_obstacle_avoidance": false,
-      "max_steps": 400,
-      "goal_tolerance_m": 0.25
-    },
-    {
-      "episode_id": "room0_ep_029",
+      "episode_id": "room0_ep_027",
       "scene_name": "room0",
       "start": [
         1.1528,
@@ -606,7 +570,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_030",
+      "episode_id": "room0_ep_028",
       "scene_name": "room0",
       "start": [
         2.0528,
@@ -626,7 +590,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_031",
+      "episode_id": "room0_ep_029",
       "scene_name": "room0",
       "start": [
         2.7028,
@@ -646,7 +610,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_032",
+      "episode_id": "room0_ep_030",
       "scene_name": "room0",
       "start": [
         1.1528,
@@ -666,7 +630,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_033",
+      "episode_id": "room0_ep_031",
       "scene_name": "room0",
       "start": [
         0.5528,
@@ -686,7 +650,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_034",
+      "episode_id": "room0_ep_032",
       "scene_name": "room0",
       "start": [
         0.4528,
@@ -706,7 +670,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_035",
+      "episode_id": "room0_ep_033",
       "scene_name": "room0",
       "start": [
         -0.3972,
@@ -726,7 +690,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_036",
+      "episode_id": "room0_ep_034",
       "scene_name": "room0",
       "start": [
         0.1028,
@@ -746,7 +710,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_037",
+      "episode_id": "room0_ep_035",
       "scene_name": "room0",
       "start": [
         2.4528,
@@ -766,47 +730,47 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_038",
+      "episode_id": "room0_ep_036",
       "scene_name": "room0",
       "start": [
-        -0.2972,
-        -0.223,
-        -0.7697
+        4.6028,
+        0.527,
+        -0.4595
       ],
       "goal": [
-        0.3028,
-        1.477
+        1.0028,
+        0.577
       ],
-      "euclidean_dist_m": 1.8028,
-      "shortest_path_m": 1.9485,
-      "start_clearance_m": 0.114,
-      "goal_clearance_m": 0.3521,
+      "euclidean_dist_m": 3.6003,
+      "shortest_path_m": 4.0763,
+      "start_clearance_m": 0.1036,
+      "goal_clearance_m": 0.2243,
       "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_039",
+      "episode_id": "room0_ep_037",
       "scene_name": "room0",
       "start": [
-        0.6528,
-        2.427,
-        -0.3144
+        -0.0972,
+        -0.773,
+        -1.9142
       ],
       "goal": [
-        1.0028,
-        0.727
+        4.5528,
+        1.627
       ],
-      "euclidean_dist_m": 1.7357,
-      "shortest_path_m": 1.845,
-      "start_clearance_m": 0.65,
-      "goal_clearance_m": 0.2,
-      "requires_obstacle_avoidance": false,
+      "euclidean_dist_m": 5.2328,
+      "shortest_path_m": 6.0784,
+      "start_clearance_m": 0.15,
+      "goal_clearance_m": 0.1405,
+      "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_040",
+      "episode_id": "room0_ep_038",
       "scene_name": "room0",
       "start": [
         4.8528,
@@ -826,7 +790,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_041",
+      "episode_id": "room0_ep_039",
       "scene_name": "room0",
       "start": [
         4.8528,
@@ -846,7 +810,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_042",
+      "episode_id": "room0_ep_040",
       "scene_name": "room0",
       "start": [
         2.8028,
@@ -866,7 +830,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_043",
+      "episode_id": "room0_ep_041",
       "scene_name": "room0",
       "start": [
         4.8528,
@@ -886,7 +850,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_044",
+      "episode_id": "room0_ep_042",
       "scene_name": "room0",
       "start": [
         0.1028,
@@ -906,7 +870,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_045",
+      "episode_id": "room0_ep_043",
       "scene_name": "room0",
       "start": [
         4.8528,
@@ -926,7 +890,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_046",
+      "episode_id": "room0_ep_044",
       "scene_name": "room0",
       "start": [
         1.2028,
@@ -946,27 +910,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_047",
-      "scene_name": "room0",
-      "start": [
-        1.1028,
-        0.477,
-        1.4498
-      ],
-      "goal": [
-        0.5528,
-        2.127
-      ],
-      "euclidean_dist_m": 1.7393,
-      "shortest_path_m": 1.8778,
-      "start_clearance_m": 0.1531,
-      "goal_clearance_m": 0.6555,
-      "requires_obstacle_avoidance": false,
-      "max_steps": 400,
-      "goal_tolerance_m": 0.25
-    },
-    {
-      "episode_id": "room0_ep_048",
+      "episode_id": "room0_ep_045",
       "scene_name": "room0",
       "start": [
         1.6528,
@@ -986,7 +930,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_049",
+      "episode_id": "room0_ep_046",
       "scene_name": "room0",
       "start": [
         2.5528,
@@ -1006,7 +950,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_050",
+      "episode_id": "room0_ep_047",
       "scene_name": "room0",
       "start": [
         4.7028,
@@ -1026,7 +970,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_051",
+      "episode_id": "room0_ep_048",
       "scene_name": "room0",
       "start": [
         2.8528,
@@ -1046,7 +990,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_052",
+      "episode_id": "room0_ep_049",
       "scene_name": "room0",
       "start": [
         1.4028,
@@ -1066,7 +1010,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_053",
+      "episode_id": "room0_ep_050",
       "scene_name": "room0",
       "start": [
         0.2028,
@@ -1086,7 +1030,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_054",
+      "episode_id": "room0_ep_051",
       "scene_name": "room0",
       "start": [
         0.8028,
@@ -1106,7 +1050,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_055",
+      "episode_id": "room0_ep_052",
       "scene_name": "room0",
       "start": [
         0.8028,
@@ -1126,7 +1070,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_056",
+      "episode_id": "room0_ep_053",
       "scene_name": "room0",
       "start": [
         0.5528,
@@ -1146,7 +1090,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_057",
+      "episode_id": "room0_ep_054",
       "scene_name": "room0",
       "start": [
         1.6028,
@@ -1166,7 +1110,7 @@
       "goal_tolerance_m": 0.25
     },
     {
-      "episode_id": "room0_ep_058",
+      "episode_id": "room0_ep_055",
       "scene_name": "room0",
       "start": [
         -0.1472,
@@ -1186,22 +1130,82 @@
       "goal_tolerance_m": 0.25
     },
     {
+      "episode_id": "room0_ep_056",
+      "scene_name": "room0",
+      "start": [
+        1.1028,
+        1.127,
+        -3.0471
+      ],
+      "goal": [
+        1.6028,
+        -0.773
+      ],
+      "euclidean_dist_m": 1.9647,
+      "shortest_path_m": 2.1071,
+      "start_clearance_m": 0.2217,
+      "goal_clearance_m": 0.15,
+      "requires_obstacle_avoidance": false,
+      "max_steps": 400,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "room0_ep_057",
+      "scene_name": "room0",
+      "start": [
+        4.9028,
+        1.777,
+        -0.2494
+      ],
+      "goal": [
+        0.5028,
+        2.377
+      ],
+      "euclidean_dist_m": 4.4407,
+      "shortest_path_m": 4.6899,
+      "start_clearance_m": 0.114,
+      "goal_clearance_m": 0.6692,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 400,
+      "goal_tolerance_m": 0.25
+    },
+    {
+      "episode_id": "room0_ep_058",
+      "scene_name": "room0",
+      "start": [
+        1.0528,
+        -0.373,
+        2.0858
+      ],
+      "goal": [
+        4.6528,
+        1.727
+      ],
+      "euclidean_dist_m": 4.1677,
+      "shortest_path_m": 4.8213,
+      "start_clearance_m": 0.55,
+      "goal_clearance_m": 0.15,
+      "requires_obstacle_avoidance": true,
+      "max_steps": 400,
+      "goal_tolerance_m": 0.25
+    },
+    {
       "episode_id": "room0_ep_059",
       "scene_name": "room0",
       "start": [
-        0.9028,
-        2.577,
-        -2.9681
+        1.3528,
+        -0.123,
+        0.2135
       ],
       "goal": [
-        0.7028,
-        0.777
+        4.8028,
+        0.627
       ],
-      "euclidean_dist_m": 1.8111,
-      "shortest_path_m": 1.8828,
-      "start_clearance_m": 0.5,
-      "goal_clearance_m": 0.5,
-      "requires_obstacle_avoidance": false,
+      "euclidean_dist_m": 3.5306,
+      "shortest_path_m": 3.8021,
+      "start_clearance_m": 0.3201,
+      "goal_clearance_m": 0.2,
+      "requires_obstacle_avoidance": true,
       "max_steps": 400,
       "goal_tolerance_m": 0.25
     }

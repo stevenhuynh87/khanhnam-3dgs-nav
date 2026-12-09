@@ -83,23 +83,26 @@ def _load_rgbd_points(
     return np.concatenate(pts_all, axis=0), np.asarray(cam_xyzs, dtype=np.float32), len(frame_ids)
 
 
-def _estimate_floor_plane(pts: np.ndarray, cam_xyzs: np.ndarray, method: str = "plane_fit") -> Tuple[np.ndarray, float]:
+def _estimate_floor_plane(
+    pts: np.ndarray, cam_xyzs: np.ndarray, method: str = "plane_fit"
+) -> Tuple[np.ndarray, float, str, float]:
     """
-    Trả về (plane_abc, z_floor_median) với mặt sàn z_floor(x, y) = a*x + b*y + c.
+    Trả về (plane_abc, z_floor_median, fit_branch, raw_tilt_deg) với mặt sàn z_floor(x, y) = a*x + b*y + c.
     - method == 'p2': mặt phẳng ngang cố định z = percentile(2%)
-    - method == 'plane_fit': khớp mặt phẳng sàn từ điểm thấp nhất trong từng ô 0.30m (dùng IRLS/Huber
-      để xử lý cả phòng nằm ngang lẫn phòng có hệ tọa độ hơi nghiêng như room2 trong ReplicaOcc).
+    - method == 'plane_fit': khớp mặt phẳng sàn từ điểm thấp nhất trong từng ô 0.30m bằng
+      RANSAC xác định (seed=2026) + OLS refit trên tập inlier, tránh bị lệch cục bộ khi bàn/ghế
+      che một phía phòng (so với IRLS khởi tạo bằng OLS toàn bộ ô).
     """
     if method == "p2":
         z0 = float(np.percentile(pts[:, 2], 2))
-        return np.array([0.0, 0.0, z0], dtype=np.float64), z0
+        return np.array([0.0, 0.0, z0], dtype=np.float64), z0, "p2_fixed", 0.0
 
-    # Lấy điểm thấp hơn camera ít nhất 0.5m, chia lưới thô 0.30m lấy phân vị 5% của z mỗi ô
+    # Lấy điểm thấp hơn camera ít nhất 0.35m, chia lưới thô 0.30m lấy phân vị 5% của z mỗi ô
     cam_z_min = float(np.percentile(cam_xyzs[:, 2], 5))
     low_pts = pts[pts[:, 2] < (cam_z_min - 0.35)]
     if len(low_pts) < 1000:
         z0 = float(np.percentile(pts[:, 2], 2))
-        return np.array([0.0, 0.0, z0], dtype=np.float64), z0
+        return np.array([0.0, 0.0, z0], dtype=np.float64), z0, "fallback_low_pts", 0.0
 
     cell = 0.30
     ix = np.floor(low_pts[:, 0] / cell).astype(np.int32)
@@ -122,34 +125,53 @@ def _estimate_floor_plane(pts: np.ndarray, cam_xyzs: np.ndarray, method: str = "
 
     if len(floor_samples) < 15:
         z0 = float(np.percentile(pts[:, 2], 2))
-        return np.array([0.0, 0.0, z0], dtype=np.float64), z0
+        return np.array([0.0, 0.0, z0], dtype=np.float64), z0, "fallback_few_cells", 0.0
 
     fs = np.asarray(floor_samples, dtype=np.float64)
-    # Khớp mặt phẳng z = a*x + b*y + c bằng IRLS (loại bỏ các ô bị bàn/ghế che sàn)
-    A = np.column_stack([fs[:, 0], fs[:, 1], np.ones(len(fs), dtype=np.float64)])
+    n = len(fs)
+    A = np.column_stack([fs[:, 0], fs[:, 1], np.ones(n, dtype=np.float64)])
     z = fs[:, 2]
-    w = np.ones(len(fs), dtype=np.float64)
-    abc = np.array([0.0, 0.0, float(np.percentile(z, 10))], dtype=np.float64)
-    for _ in range(8):
-        Aw = A * w[:, None]
-        zw = z * w
-        abc, _, _, _ = np.linalg.lstsq(Aw, zw, rcond=None)
-        res = z - (A @ abc)
-        # Trọng số thấp cho điểm cao hơn mặt sàn (vật cản/bàn ghế che sàn) và outlier cực thấp
-        inlier = (res >= -0.08) & (res <= 0.08)
-        if np.sum(inlier) >= 10:
-            w = np.where(inlier, 1.0, 0.05 / (1.0 + np.abs(res) * 10.0))
-        else:
-            w = 1.0 / (1.0 + np.abs(res) * 5.0)
+
+    # RANSAC xác định trên tập điểm thấp nhất mỗi ô để loại hoàn toàn các ô bị đồ vật che sàn
+    rng = np.random.default_rng(2026)
+    best_inliers = None
+    best_score = -10**9
+    best_abc = np.array([0.0, 0.0, float(np.percentile(z, 10))], dtype=np.float64)
+    for _ in range(600):
+        idx = rng.choice(n, 3, replace=False)
+        p0, p1, p2 = fs[idx]
+        normal = np.cross(p1 - p0, p2 - p0)
+        if abs(normal[2]) < 1e-6:
+            continue
+        a = -normal[0] / normal[2]
+        b = -normal[1] / normal[2]
+        if np.hypot(a, b) > 0.30:  # loại mặt phẳng nghiêng phi lý > ~17°
+            continue
+        c = p0[2] - a * p0[0] - b * p0[1]
+        res = z - (a * fs[:, 0] + b * fs[:, 1] + c)
+        inlier = np.abs(res) <= 0.05
+        below = np.sum(res < -0.10)
+        score = int(np.sum(inlier)) - 2 * int(below)
+        if score > best_score:
+            best_score = score
+            best_inliers = inlier
+            best_abc = np.array([a, b, c], dtype=np.float64)
+
+    if best_inliers is not None and int(np.sum(best_inliers)) >= 10:
+        abc, _, _, _ = np.linalg.lstsq(A[best_inliers], z[best_inliers], rcond=None)
+    else:
+        abc = best_abc
 
     # Nếu độ nghiêng cực nhỏ (< 0.015 ~ 0.85 độ), giữ mặt phẳng ngang sạch
     slope = float(np.hypot(abc[0], abc[1]))
+    raw_tilt_deg = float(np.degrees(np.arctan(slope)))
     if slope < 0.015:
-        z_flat = float(np.median(z[np.abs(z - (A @ abc)) < 0.10])) if np.any(np.abs(z - (A @ abc)) < 0.10) else float(abc[2])
-        return np.array([0.0, 0.0, z_flat], dtype=np.float64), z_flat
+        in2 = np.abs(z - (A @ abc)) < 0.08
+        z_flat = float(np.median(z[in2])) if np.any(in2) else float(abc[2])
+        return np.array([0.0, 0.0, z_flat], dtype=np.float64), z_flat, "plane_fit_flat", raw_tilt_deg
 
-    z_med = float(np.median(A @ abc))
-    return abc, z_med
+    z_med = float(np.median(A[best_inliers] @ abc)) if (best_inliers is not None and np.any(best_inliers)) else float(np.median(A @ abc))
+    return abc, z_med, "plane_fit_tilted", raw_tilt_deg
 
 
 def compute_occupancy_and_sdf(
@@ -160,9 +182,10 @@ def compute_occupancy_and_sdf(
     obs_thresh: int = 3,
     z_floor_method: str = "plane_fit",
 ) -> Dict:
-    plane_abc, z_floor = _estimate_floor_plane(pts, cam_xyzs, method=z_floor_method)
+    plane_abc, z_floor, fit_branch, raw_tilt_deg = _estimate_floor_plane(pts, cam_xyzs, method=z_floor_method)
     z_plane_pts = plane_abc[0] * pts[:, 0] + plane_abc[1] * pts[:, 1] + plane_abc[2]
     z_rel = pts[:, 2] - z_plane_pts
+    cam_h_vs_plane = cam_xyzs[:, 2] - (plane_abc[0] * cam_xyzs[:, 0] + plane_abc[1] * cam_xyzs[:, 1] + plane_abc[2])
 
     xmin = float(np.percentile(pts[:, 0], 0.2)) - 0.15
     xmax = float(np.percentile(pts[:, 0], 99.8)) + 0.15
@@ -228,6 +251,8 @@ def compute_occupancy_and_sdf(
         "z_floor": round(z_floor, 4),
         "floor_plane_abc": [round(float(v), 5) for v in plane_abc],
         "floor_tilt_deg": round(float(np.degrees(np.arctan(np.hypot(plane_abc[0], plane_abc[1])))), 2),
+        "floor_raw_tilt_deg": round(raw_tilt_deg, 2),
+        "floor_fit_branch": fit_branch,
         "resolution": resolution,
         "grid_shape": [h_grid, w_grid],
         "occupied": occupied,
@@ -237,6 +262,13 @@ def compute_occupancy_and_sdf(
         "bbox_area_m2": round(bbox_area_m2, 2),
         "free_ratio_pct": round(100.0 * free_area_m2 / max(bbox_area_m2, 1e-6), 1),
         "cam_xy": cam_xyzs[:, :2],
+        "cam_xyzs": cam_xyzs,
+        "cam_h_vs_plane": cam_h_vs_plane,
+        "cam_height_mean_m": round(float(np.mean(cam_h_vs_plane)), 3),
+        "cam_height_std_m": round(float(np.std(cam_h_vs_plane)), 3),
+        "cam_height_range_m": round(float(np.ptp(cam_h_vs_plane)), 3),
+        "raw_cam_z_std_m": round(float(np.std(cam_xyzs[:, 2])), 3),
+        "raw_cam_z_range_m": round(float(np.ptp(cam_xyzs[:, 2])), 3),
     }
 
 
@@ -276,6 +308,10 @@ def save_scene_sdf_gt(
         "z_floor": res_dict["z_floor"],
         "floor_plane_abc": res_dict.get("floor_plane_abc", [0.0, 0.0, res_dict["z_floor"]]),
         "floor_tilt_deg": res_dict.get("floor_tilt_deg", 0.0),
+        "floor_raw_tilt_deg": res_dict.get("floor_raw_tilt_deg", 0.0),
+        "floor_fit_branch": res_dict.get("floor_fit_branch", "unknown"),
+        "cam_height_mean_m": res_dict.get("cam_height_mean_m", 0.0),
+        "cam_height_std_m": res_dict.get("cam_height_std_m", 0.0),
         "resolution_m": res_dict["resolution"],
         "grid_shape": res_dict["grid_shape"],
         "free_area_m2": res_dict["free_area_m2"],
@@ -331,6 +367,41 @@ def plot_8scenes_occupancy_overlay(scene_results: Dict[str, Dict], out_png: str)
     plt.close(fig)
 
 
+def plot_8scenes_camera_height(scene_results: Dict[str, Dict], out_png: str) -> None:
+    """Vẽ độ cao camera so với mặt phẳng sàn khớp dọc quỹ đạo cho cả 8 scene Replica."""
+    os.makedirs(os.path.dirname(out_png), exist_ok=True)
+    fig, axes = plt.subplots(2, 4, figsize=(18, 8.5), dpi=130)
+    for ax, sc in zip(axes.flat, ALL_8_SCENES):
+        r = scene_results[sc]
+        h_fit = r["cam_h_vs_plane"]
+        cam_z = r["cam_xyzs"][:, 2]
+        h_flat = cam_z - r["z_floor"]
+        t = np.arange(len(h_fit))
+        if r["floor_tilt_deg"] > 0.0:
+            ax.plot(t, h_flat, color="#9aa0a6", linewidth=1.0, linestyle="--", alpha=0.8, label=f"Flat z_med (std={np.std(h_flat):.2f}m)")
+        ax.plot(t, h_fit, color="#1d3557", linewidth=1.3, label=f"Plane fit (std={r['cam_height_std_m']:.2f}m)")
+        ax.axhline(r["cam_height_mean_m"], color="#e63946", linewidth=0.9, linestyle=":")
+        ax.set_title(
+            f"{sc} | {r['floor_fit_branch']}\n"
+            f"raw={r['floor_raw_tilt_deg']:.2f}°, final={r['floor_tilt_deg']:.2f}° | mean={r['cam_height_mean_m']:.2f}m",
+            fontsize=9.5,
+        )
+        ax.set_xlabel("Sampled frame index", fontsize=8)
+        ax.set_ylabel("Cam height above plane (m)", fontsize=8)
+        ax.set_ylim(0.5, 2.8)
+        ax.grid(True, alpha=0.25)
+        ax.legend(fontsize=7.5, loc="lower right")
+        ax.tick_params(labelsize=7.5)
+    fig.suptitle(
+        "Replica 8 Scenes: Camera Height Above Fitted Floor Plane Along Trajectory (RANSAC + OLS Refit)",
+        fontsize=12.5,
+        fontweight="bold",
+    )
+    plt.tight_layout(rect=[0, 0, 1, 0.94])
+    fig.savefig(out_png)
+    plt.close(fig)
+
+
 def run_ablation_room2_office1() -> Dict:
     """Đối chứng giả thuyết giảm stride + z_floor trên room2 và office1."""
     sys.path.insert(0, S03_DIR)
@@ -351,7 +422,9 @@ def run_ablation_room2_office1() -> Dict:
             r = compute_occupancy_and_sdf(pts, cam_xyzs, floor_thresh=ft, obs_thresh=ot, z_floor_method=z_m)
             # Lưu tạm để đo độ dài 60 episodes thật
             save_scene_sdf_gt(sc, r, n_f, len(pts), fs, ps)
-            ep_data = generate_episodes_for_scene(sc, num_episodes=60)
+            ep_data = generate_episodes_for_scene(
+                sc, num_episodes=60, min_geo=1.1 if z_m == "p2" else 2.0
+            )
             geos = [e["shortest_path_m"] for e in ep_data["episodes"]]
             stats = {
                 "frame_stride": fs,
@@ -415,21 +488,45 @@ def main() -> int:
     print(f"  XAY DUNG 2D OCCUPANCY + SDF GT THAT CHO 8 SCENE REPLICA (frame_stride={args.frame_stride}, pixel_stride={args.pixel_stride})")
     print("=" * 92)
     scene_results = {}
+    floor_diag = {}
     for sc in ALL_8_SCENES:
         pts, cam_xyzs, n_f = _load_rgbd_points(sc, frame_stride=args.frame_stride, pixel_stride=args.pixel_stride)
         r = compute_occupancy_and_sdf(pts, cam_xyzs, floor_thresh=1, obs_thresh=3, z_floor_method="plane_fit")
         save_scene_sdf_gt(sc, r, n_f, len(pts), args.frame_stride, args.pixel_stride)
         scene_results[sc] = r
+        floor_diag[sc] = {
+            "floor_fit_branch": r["floor_fit_branch"],
+            "floor_raw_tilt_deg": r["floor_raw_tilt_deg"],
+            "floor_tilt_deg": r["floor_tilt_deg"],
+            "z_floor_m": r["z_floor"],
+            "floor_plane_abc": r["floor_plane_abc"],
+            "cam_height_mean_m": r["cam_height_mean_m"],
+            "cam_height_std_m": r["cam_height_std_m"],
+            "cam_height_range_m": r["cam_height_range_m"],
+            "raw_cam_z_std_m": r["raw_cam_z_std_m"],
+            "raw_cam_z_range_m": r["raw_cam_z_range_m"],
+            "free_area_m2": r["free_area_m2"],
+            "free_ratio_pct": r["free_ratio_pct"],
+        }
         print(
-            f"[+] {sc:<8} | Grid={r['grid_shape'][0]}x{r['grid_shape'][1]} (0.05m) | "
-            f"z_floor={r['z_floor']:+.2f}m (tilt={r['floor_tilt_deg']:.1f}deg) | "
-            f"FreeArea={r['free_area_m2']:5.2f} m² ({r['free_ratio_pct']:4.1f}% bbox) | "
-            f"Points={len(pts):,}"
+            f"[+] {sc:<8} | branch={r['floor_fit_branch']:<16} | "
+            f"z_floor={r['z_floor']:+.2f}m (raw={r['floor_raw_tilt_deg']:.2f}deg -> final={r['floor_tilt_deg']:.2f}deg) | "
+            f"cam_h={r['cam_height_mean_m']:.2f}+/-{r['cam_height_std_m']:.2f}m | "
+            f"FreeArea={r['free_area_m2']:5.2f} m² ({r['free_ratio_pct']:4.1f}% bbox)"
         )
 
     out_png = os.path.join(LOGS_DIR, "replica_8scenes_occupancy_overlay.png")
     plot_8scenes_occupancy_overlay(scene_results, out_png)
     print(f"[+] Da luu anh overlay 8 scene: {out_png}")
+
+    out_cam_png = os.path.join(LOGS_DIR, "replica_8scenes_camera_height.png")
+    plot_8scenes_camera_height(scene_results, out_cam_png)
+    print(f"[+] Da luu bieu do do cao camera 8 scene: {out_cam_png}")
+
+    out_diag = os.path.join(LOGS_DIR, "floor_plane_diagnostics.json")
+    with open(out_diag, "w", encoding="utf-8") as jf:
+        json.dump(floor_diag, jf, indent=2)
+    print(f"[+] Da luu log phan nhanh plane_fit/fallback: {out_diag}")
     print("=" * 92)
     return 0
 

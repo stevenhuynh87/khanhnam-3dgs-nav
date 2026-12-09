@@ -8,21 +8,25 @@
     -3.0465,
     1.9426
   ],
-  "z_floor": -0.9992,
+  "z_floor": -1.1287,
   "floor_plane_abc": [
-    -0.12711,
-    0.00213,
-    -0.93584
+    0.0,
+    0.0,
+    -1.1287
   ],
-  "floor_tilt_deg": 7.24,
+  "floor_tilt_deg": 0.0,
+  "floor_raw_tilt_deg": 0.19,
+  "floor_fit_branch": "plane_fit_flat",
+  "cam_height_mean_m": 1.805,
+  "cam_height_std_m": 0.257,
   "resolution_m": 0.05,
   "grid_shape": [
     100,
     94
   ],
-  "free_area_m2": 9.94,
+  "free_area_m2": 8.46,
   "bbox_area_m2": 23.31,
-  "free_ratio_pct": 42.6,
+  "free_ratio_pct": 36.3,
   "num_depth_frames_used": 334,
   "num_points_fused": 17020150,
   "sdf_npz": "office0_sdf.npz"

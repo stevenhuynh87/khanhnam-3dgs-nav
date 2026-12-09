@@ -138,10 +138,14 @@ class TestSprint03Pipeline(unittest.TestCase):
             self.assertGreaterEqual(data["num_episodes"], 50, f"Scene {scene_name} có ít hơn 50 episodes")
 
             col_gt = CollisionGT(scene_name, robot_radius=0.25)
+            for ep in data["episodes"]:
+                self.assertGreaterEqual(
+                    ep.get("shortest_path_m", 0.0), 2.0,
+                    f"Episode {ep['episode_id']} có geodesic < 2.0m ({ep.get('shortest_path_m')})"
+                )
             for ep in data["episodes"][:10]:
                 sx, sy, _ = ep["start"]
                 gx, gy = ep["goal"]
-                self.assertGreater(ep.get("shortest_path_m", 0.0), 0.5)
                 self.assertFalse(col_gt.query_clearance(sx, sy)[0], f"Start của {ep['episode_id']} bị va chạm")
                 self.assertFalse(col_gt.query_clearance(gx, gy)[0], f"Goal của {ep['episode_id']} bị va chạm")
 
