@@ -1,0 +1,19 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Du lieu & ket qua lon
+data/
+/results/
+/logs/
+
+# Cache & moi truong ao
+.cache/
+.venv/
+
+# Video, file nen, IDE & Office temp
+*.mp4
+*.tar.gz*
+*.zip
+.vscode/
+~$*
