@@ -85,24 +85,30 @@ def _load_rgbd_points(
 
 def _estimate_floor_plane(
     pts: np.ndarray, cam_xyzs: np.ndarray, method: str = "plane_fit"
-) -> Tuple[np.ndarray, float, str, float]:
+) -> Tuple[np.ndarray, float, str, float, Dict]:
     """
-    Trả về (plane_abc, z_floor_median, fit_branch, raw_tilt_deg) với mặt sàn z_floor(x, y) = a*x + b*y + c.
+    Trả về (plane_abc, z_floor_median, fit_branch, raw_tilt_deg, ransac_stats) với mặt sàn z_floor(x, y) = a*x + b*y + c.
     - method == 'p2': mặt phẳng ngang cố định z = percentile(2%)
     - method == 'plane_fit': khớp mặt phẳng sàn từ điểm thấp nhất trong từng ô 0.30m bằng
       RANSAC xác định (seed=2026) + OLS refit trên tập inlier, tránh bị lệch cục bộ khi bàn/ghế
       che một phía phòng (so với IRLS khởi tạo bằng OLS toàn bộ ô).
     """
+    empty_stats = {
+        "ransac_total_cells": 0,
+        "ransac_inliers": 0,
+        "ransac_inlier_ratio_pct": 0.0,
+        "ransac_rms_residual_m": 0.0,
+    }
     if method == "p2":
         z0 = float(np.percentile(pts[:, 2], 2))
-        return np.array([0.0, 0.0, z0], dtype=np.float64), z0, "p2_fixed", 0.0
+        return np.array([0.0, 0.0, z0], dtype=np.float64), z0, "p2_fixed", 0.0, empty_stats
 
     # Lấy điểm thấp hơn camera ít nhất 0.35m, chia lưới thô 0.30m lấy phân vị 5% của z mỗi ô
     cam_z_min = float(np.percentile(cam_xyzs[:, 2], 5))
     low_pts = pts[pts[:, 2] < (cam_z_min - 0.35)]
     if len(low_pts) < 1000:
         z0 = float(np.percentile(pts[:, 2], 2))
-        return np.array([0.0, 0.0, z0], dtype=np.float64), z0, "fallback_low_pts", 0.0
+        return np.array([0.0, 0.0, z0], dtype=np.float64), z0, "fallback_low_pts", 0.0, empty_stats
 
     cell = 0.30
     ix = np.floor(low_pts[:, 0] / cell).astype(np.int32)
@@ -125,7 +131,8 @@ def _estimate_floor_plane(
 
     if len(floor_samples) < 15:
         z0 = float(np.percentile(pts[:, 2], 2))
-        return np.array([0.0, 0.0, z0], dtype=np.float64), z0, "fallback_few_cells", 0.0
+        st = dict(empty_stats, ransac_total_cells=len(floor_samples))
+        return np.array([0.0, 0.0, z0], dtype=np.float64), z0, "fallback_few_cells", 0.0, st
 
     fs = np.asarray(floor_samples, dtype=np.float64)
     n = len(fs)
@@ -162,16 +169,28 @@ def _estimate_floor_plane(
     else:
         abc = best_abc
 
+    # Tính số inlier & RMS phần dư của RANSAC sau OLS refit
+    final_res = z - (A @ abc)
+    inlier_mask = best_inliers if best_inliers is not None else (np.abs(final_res) <= 0.05)
+    n_inliers = int(np.sum(inlier_mask))
+    rms_res = float(np.sqrt(np.mean(final_res[inlier_mask] ** 2))) if n_inliers > 0 else 0.0
+    ransac_stats = {
+        "ransac_total_cells": int(n),
+        "ransac_inliers": n_inliers,
+        "ransac_inlier_ratio_pct": round(100.0 * n_inliers / max(1, n), 1),
+        "ransac_rms_residual_m": round(rms_res, 4),
+    }
+
     # Nếu độ nghiêng cực nhỏ (< 0.015 ~ 0.85 độ), giữ mặt phẳng ngang sạch
     slope = float(np.hypot(abc[0], abc[1]))
     raw_tilt_deg = float(np.degrees(np.arctan(slope)))
     if slope < 0.015:
         in2 = np.abs(z - (A @ abc)) < 0.08
         z_flat = float(np.median(z[in2])) if np.any(in2) else float(abc[2])
-        return np.array([0.0, 0.0, z_flat], dtype=np.float64), z_flat, "plane_fit_flat", raw_tilt_deg
+        return np.array([0.0, 0.0, z_flat], dtype=np.float64), z_flat, "plane_fit_flat", raw_tilt_deg, ransac_stats
 
     z_med = float(np.median(A[best_inliers] @ abc)) if (best_inliers is not None and np.any(best_inliers)) else float(np.median(A @ abc))
-    return abc, z_med, "plane_fit_tilted", raw_tilt_deg
+    return abc, z_med, "plane_fit_tilted", raw_tilt_deg, ransac_stats
 
 
 def compute_occupancy_and_sdf(
@@ -182,7 +201,9 @@ def compute_occupancy_and_sdf(
     obs_thresh: int = 3,
     z_floor_method: str = "plane_fit",
 ) -> Dict:
-    plane_abc, z_floor, fit_branch, raw_tilt_deg = _estimate_floor_plane(pts, cam_xyzs, method=z_floor_method)
+    plane_abc, z_floor, fit_branch, raw_tilt_deg, ransac_stats = _estimate_floor_plane(
+        pts, cam_xyzs, method=z_floor_method
+    )
     z_plane_pts = plane_abc[0] * pts[:, 0] + plane_abc[1] * pts[:, 1] + plane_abc[2]
     z_rel = pts[:, 2] - z_plane_pts
     cam_h_vs_plane = cam_xyzs[:, 2] - (plane_abc[0] * cam_xyzs[:, 0] + plane_abc[1] * cam_xyzs[:, 1] + plane_abc[2])
@@ -253,6 +274,10 @@ def compute_occupancy_and_sdf(
         "floor_tilt_deg": round(float(np.degrees(np.arctan(np.hypot(plane_abc[0], plane_abc[1])))), 2),
         "floor_raw_tilt_deg": round(raw_tilt_deg, 2),
         "floor_fit_branch": fit_branch,
+        "ransac_total_cells": ransac_stats["ransac_total_cells"],
+        "ransac_inliers": ransac_stats["ransac_inliers"],
+        "ransac_inlier_ratio_pct": ransac_stats["ransac_inlier_ratio_pct"],
+        "ransac_rms_residual_m": ransac_stats["ransac_rms_residual_m"],
         "resolution": resolution,
         "grid_shape": [h_grid, w_grid],
         "occupied": occupied,
@@ -498,6 +523,10 @@ def main() -> int:
             "floor_fit_branch": r["floor_fit_branch"],
             "floor_raw_tilt_deg": r["floor_raw_tilt_deg"],
             "floor_tilt_deg": r["floor_tilt_deg"],
+            "ransac_total_cells": r["ransac_total_cells"],
+            "ransac_inliers": r["ransac_inliers"],
+            "ransac_inlier_ratio_pct": r["ransac_inlier_ratio_pct"],
+            "ransac_rms_residual_m": r["ransac_rms_residual_m"],
             "z_floor_m": r["z_floor"],
             "floor_plane_abc": r["floor_plane_abc"],
             "cam_height_mean_m": r["cam_height_mean_m"],

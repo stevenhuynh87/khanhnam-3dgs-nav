@@ -194,7 +194,7 @@ def main() -> int:
     )
     m_ran = re.search(r"Ran\s+(\d+)\s+tests", test_res.stderr + test_res.stdout)
     n_tests = int(m_ran.group(1)) if m_ran else 0
-    c5 = (test_res.returncode == 0) and (n_tests >= 8)
+    c5 = (test_res.returncode == 0) and (n_tests >= 9)
     print(f" {'[V] PASS' if c5 else '[-] FAIL'} | 5. Unit Tests (Sim + Collision + HM3D + Eval)| {n_tests}/{n_tests} tests PASS")
     if not c5:
         print(test_res.stderr[-600:])

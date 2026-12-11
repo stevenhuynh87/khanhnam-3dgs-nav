@@ -40,14 +40,23 @@ class GaussianMap3D:
     bounds: Tuple[float, float, float, float]  # (xmin, xmax, ymin, ymax)
     num_ply_properties: int = 62
     z_floor: float = 0.0
+    floor_plane_abc: Optional[Tuple[float, float, float]] = None
 
     @property
     def num_gaussians(self) -> int:
         return len(self.means)
 
+    def compute_relative_height(self, pts: Optional[np.ndarray] = None) -> np.ndarray:
+        """Tính độ cao tương đối z_rel so với mặt phẳng sàn z = a*x + b*y + c (hoặc z_floor nếu phẳng)."""
+        arr = self.means if pts is None else pts
+        if self.floor_plane_abc is not None:
+            a, b, c = self.floor_plane_abc
+            return arr[:, 2] - (a * arr[:, 0] + b * arr[:, 1] + c)
+        return arr[:, 2] - self.z_floor
+
     def get_navigation_slice(self, z_min: float = 0.05, z_max: float = 1.30) -> "GaussianMap3D":
-        """Trích xuất các hạt Gaussian nằm trong độ cao thân robot [z_floor + z_min, z_floor + z_max]."""
-        z_rel = self.means[:, 2] - self.z_floor
+        """Trích xuất các hạt Gaussian nằm trong độ cao thân robot [z_min, z_max] tính từ mặt phẳng sàn."""
+        z_rel = self.compute_relative_height()
         mask = (z_rel >= z_min) & (z_rel <= z_max) & (self.sem_labels >= 2)
         return GaussianMap3D(
             scene_name=self.scene_name,
@@ -60,6 +69,7 @@ class GaussianMap3D:
             bounds=self.bounds,
             num_ply_properties=self.num_ply_properties,
             z_floor=self.z_floor,
+            floor_plane_abc=self.floor_plane_abc,
         )
 
 
@@ -117,6 +127,7 @@ class ReplicaGSLoader:
         gt_json_path = os.path.join(self.meshes_dir, f"{scene_name}_gt.json")
         gt_meta = None
         z_floor = float(np.percentile(means[:, 2], 5))
+        floor_plane_abc: Optional[Tuple[float, float, float]] = None
         bounds = (
             float(np.percentile(means[:, 0], 1)),
             float(np.percentile(means[:, 0], 99)),
@@ -129,12 +140,16 @@ class ReplicaGSLoader:
                 bounds = tuple(float(v) for v in gt_meta["bounds"])
                 if "z_floor" in gt_meta:
                     z_floor = float(gt_meta["z_floor"])
+                if "floor_plane_abc" in gt_meta and len(gt_meta["floor_plane_abc"]) == 3:
+                    floor_plane_abc = tuple(float(v) for v in gt_meta["floor_plane_abc"])
 
         has_sem_class = "sem_class" in prop_names
         if has_sem_class and not reassign_gt:
             sem_labels = arr["sem_class"].astype(np.int32).copy()
         else:
-            sem_labels = self.assign_gt_labels(means, gt_meta, z_floor=z_floor)
+            sem_labels = self.assign_gt_labels(
+                means, gt_meta, z_floor=z_floor, floor_plane_abc=floor_plane_abc
+            )
 
         return GaussianMap3D(
             scene_name=scene_name,
@@ -147,6 +162,7 @@ class ReplicaGSLoader:
             bounds=bounds,
             num_ply_properties=len(fields),
             z_floor=z_floor,
+            floor_plane_abc=floor_plane_abc,
         )
 
     def assign_gt_labels(
@@ -154,18 +170,33 @@ class ReplicaGSLoader:
         means: np.ndarray,
         gt_meta: Optional[Dict],
         z_floor: float = 0.0,
+        floor_plane_abc: Optional[Tuple[float, float, float]] = None,
     ) -> np.ndarray:
         """
         Task 5: Gán nhãn ngữ nghĩa Ground-Truth (sem_class 0..5 theo docs/taxonomy.yaml)
         cho từng hạt Gaussian:
         - Nếu scene có SDF GT 2D (từ mesh thực HM3D hoặc depth fusion thực Replica):
-          gán sàn (0) cho vùng sát z_floor, tường biên (2) và nội thất/vật cản (3..5) theo SDF & độ cao.
+          tính độ cao tương đối z_rel theo mặt phẳng sàn a*x + b*y + c (khi có floor_plane_abc),
+          gán sàn (0) cho vùng sát mặt sàn, tường biên (2) và nội thất/vật cản (3..5) theo SDF & độ cao.
         - Nếu scene có AABB boxes trong gt_meta: gán theo các hộp vật cản GT.
         """
         N = len(means)
         labels = np.zeros(N, dtype=np.int32)  # 0: floor
+
+        plane = floor_plane_abc
+        if plane is None and gt_meta is not None:
+            raw_abc = gt_meta.get("floor_plane_abc")
+            if raw_abc is not None and len(raw_abc) == 3:
+                plane = tuple(float(v) for v in raw_abc)
+
+        if plane is not None:
+            a, b, c = plane
+            z_rel = means[:, 2] - (a * means[:, 0] + b * means[:, 1] + c)
+        else:
+            z_rel = means[:, 2] - z_floor
+
         if gt_meta is None:
-            labels[(means[:, 2] - z_floor) > 0.10] = 3
+            labels[z_rel > 0.10] = 3
             return labels
 
         if gt_meta.get("gt_mode") == "sdf_grid" and "sdf_npz" in gt_meta:
@@ -179,7 +210,6 @@ class ReplicaGSLoader:
 
                 ix = np.clip(((means[:, 0] - origin[0]) / res).astype(np.int32), 0, w - 1)
                 iy = np.clip(((means[:, 1] - origin[1]) / res).astype(np.int32), 0, h - 1)
-                z_rel = means[:, 2] - z_floor
 
                 # Sàn nhà: z_rel <= 0.08m -> 0 (floor)
                 # Vật cản trong khoảng chiều cao thân robot & trần: lấy lớp từ lưới SDF GT
@@ -196,7 +226,7 @@ class ReplicaGSLoader:
             rug_mask = (
                 (means[:, 0] >= rx0) & (means[:, 0] <= rx1) &
                 (means[:, 1] >= ry0) & (means[:, 1] <= ry1) &
-                ((means[:, 2] - z_floor) <= 0.06)
+                (z_rel <= 0.06)
             )
             labels[rug_mask] = 1
 
@@ -216,7 +246,7 @@ class ReplicaGSLoader:
             w_mask = (
                 (means[:, 0] >= bx0 - margin) & (means[:, 0] <= bx1 + margin) &
                 (means[:, 1] >= by0 - margin) & (means[:, 1] <= by1 + margin) &
-                ((means[:, 2] - z_floor) >= 0.03)
+                (z_rel >= 0.03)
             )
             labels[w_mask] = 2
 

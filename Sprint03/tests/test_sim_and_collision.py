@@ -201,6 +201,36 @@ class TestSprint03Pipeline(unittest.TestCase):
         self.assertEqual(hm3d_loader.map_hm3d_label_to_nav_class("curtain"), 4)
         self.assertEqual(hm3d_loader.map_hm3d_label_to_nav_class("tv"), 5)
 
+    def test_09_room2_tilted_floor_plane_slice_and_labels(self):
+        """Kiểm tra room2 dùng mặt phẳng sàn nghiêng floor_plane_abc cho cả get_navigation_slice & assign_gt_labels."""
+        gmap = self.loader.load_scene("room2")
+        self.assertIsNotNone(gmap.floor_plane_abc, "room2 phải nạp được floor_plane_abc từ room2_gt.json")
+        a, b, c = gmap.floor_plane_abc
+        self.assertGreater(math.hypot(a, b), 0.10, "room2 phải có độ dốc mặt phẳng sàn > 0.10 (~5.7°)")
+
+        # 1. Kiểm tra get_navigation_slice cắt đúng theo z_rel = z - (a*x + b*y + c) trong [0.05, 1.30]
+        nav_slice = gmap.get_navigation_slice(0.05, 1.30)
+        self.assertGreater(nav_slice.num_gaussians, 10000)
+        z_rel_slice = nav_slice.compute_relative_height()
+        self.assertGreaterEqual(float(np.min(z_rel_slice)), 0.05 - 1e-5)
+        self.assertLessEqual(float(np.max(z_rel_slice)), 1.30 + 1e-5)
+        self.assertTrue(np.all(nav_slice.sem_labels >= 2))
+
+        # 2. Kiểm tra lát cắt theo mặt phẳng nghiêng khác rõ rệt so với lát cắt ngang cũ theo z_floor
+        z_rel_flat = gmap.means[:, 2] - gmap.z_floor
+        z_rel_tilt = gmap.compute_relative_height()
+        mask_tilt = (z_rel_tilt >= 0.05) & (z_rel_tilt <= 1.30) & (gmap.sem_labels >= 2)
+        mask_flat = (z_rel_flat >= 0.05) & (z_rel_flat <= 1.30) & (gmap.sem_labels >= 2)
+        sym_diff = int(np.sum(mask_tilt != mask_flat))
+        self.assertGreater(sym_diff, 1000, "Lát cắt mặt nghiêng room2 phải khác biệt rõ so với lát cắt ngang")
+
+        # 3. Kiểm tra assign_gt_labels gán đúng nhãn sàn (0) theo mặt phẳng nghiêng (z_rel <= 0.08)
+        floor_mask = gmap.sem_labels == 0
+        self.assertGreater(int(np.sum(floor_mask)), 1000)
+        self.assertLessEqual(float(np.max(z_rel_tilt[floor_mask])), 0.08 + 1e-5)
+        # Các hạt sàn nằm dọc suốt chiều nghiêng > 0.5m (không bị gom vào một lát ngang z = const)
+        self.assertGreater(float(np.ptp(gmap.means[floor_mask, 2])), 0.50)
+
 
 if __name__ == "__main__":
     print("=" * 82)
@@ -211,7 +241,7 @@ if __name__ == "__main__":
     result = runner.run(suite)
     print("=" * 82)
     if result.wasSuccessful():
-        print("[V] ALL 8 TESTS PASSED! SIMULATOR, COLLISION CHECKER, HM3D_LOADER VA EVALUATOR DAT CHUAN!")
+        print("[V] ALL 9 TESTS PASSED! SIMULATOR, COLLISION CHECKER, HM3D_LOADER VA EVALUATOR DAT CHUAN!")
         sys.exit(0)
     else:
         print("[-] TEST FAILED!")
