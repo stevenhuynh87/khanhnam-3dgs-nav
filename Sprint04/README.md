@@ -1,0 +1,57 @@
+# SPRINT S04: BASELINE B1, B3, B4, B5 & CHỌN SEGMENTER 2D
+
+- **Đề tài**: Semantic 3DGS Real-time Path Planning
+- **Sinh viên thực hiện**: Đỗ Hoàng Khánh Nam
+- **Cố vấn hướng dẫn**: TS. Huỳnh Võ Trung Dũng (Steven Huynh)
+- **Kho lưu trữ (Repository)**: `khanhnam-3dgs-nav`
+
+> **Quy ước 1 bản duy nhất (Single Source of Truth):**
+> - Báo cáo S04: [`../docs/reports/S04.md`](../docs/reports/S04.md)
+> - Nhật ký thực nghiệm: [`./baseline_log.md`](./baseline_log.md)
+> - Bảng kết quả chuẩn: [`../results/S04/baselines.parquet`](../results/S04/baselines.parquet)
+
+---
+
+## 1. Mục tiêu & Checklist Sprint S04 (Issue #4)
+
+### 1.1. 5 Nhiệm vụ (Tasks)
+- [x] **Task 1 — `A* trên occupancy` (B1)**: [`src/baseline_b1_occupancy_astar.py`](./src/baseline_b1_occupancy_astar.py) — lưới `0.05 m`, lát cắt $z_{\text{rel}} \in [0.15, 1.30]\text{ m}$, không dùng nhãn ngữ nghĩa.
+- [x] **Task 2 — `A* lưới ngữ nghĩa nhãn cứng` (B3)**: [`src/baseline_b3_semantic_astar.py`](./src/baseline_b3_semantic_astar.py) — dùng `sem_labels` rời rạc (`0..5`) + vùng đệm chi phí lớp `4, 5`.
+- [x] **Task 3 — `CBF hình học` (B5)**: [`src/baseline_b5_geometric_cbf.py`](./src/baseline_b5_geometric_cbf.py) — Geometric CBF-QP trên 3DGS (`cKDTree` Top-16, `OSQP`, $v \in [-0.3, 1.0]\text{ m/s}$).
+- [x] **Task 4 — `Splat-Nav (pilot P3) / Plan B` (B4)**: [`src/baseline_b4_splatnav.py`](./src/baseline_b4_splatnav.py) — kích hoạt Plan B (`plan_b_self_3dgs`: hành lang ellipsoid 2 tầng lề + Chaikin + CBF cục bộ), ghi rõ trong `baseline_log.md`.
+- [x] **Task 5 — `Chọn segmenter 2D`**: [`src/benchmark_segmenter_2d.py`](./src/benchmark_segmenter_2d.py) — đã tải & đo thực tế **SegFormer-B2** (`27.46M`, `629.98 ms` CPU) và **SegFormer-B0** (`3.75M`, `211.38 ms` CPU) trên ảnh thật `Replica/room0`, chốt **SegFormer-B2**.
+
+### 1.2. Output kiểm chứng (Definition of Done)
+- [x] **Bảng baseline 2 scene × 50 episode**: [`../results/S04/baselines.parquet`](../results/S04/baselines.parquet) (400 dòng: `B1, B3, B4, B5` × `room0, office0` × 50 eps) + mở rộng HM3D [`../results/S04/hm3d_baselines.parquet`](../results/S04/hm3d_baselines.parquet).
+- [x] **`baseline_log.md`**: [`./baseline_log.md`](./baseline_log.md) đã cập nhật đầy đủ số đo thật (0 `_TBD_`).
+- [x] **Report `docs/reports/S04.md` (1–2 trang)**: [`../docs/reports/S04.md`](../docs/reports/S04.md) (1 bản duy nhất, 0 link hỏng).
+- [ ] **Buổi review 45 phút với cố vấn (demo chạy thật)**: Chạy trực tiếp [`./demo_s04.bat`](./demo_s04.bat).
+- [ ] **Git tag `s04`**: Do Cố vấn tạo sau buổi review.
+
+---
+
+## 2. Cấu trúc thư mục `Sprint04/`
+
+```text
+Sprint04/
+├── README.md                              # Tổng quan & checklist Sprint S04
+├── baseline_log.md                        # Nhật ký thực nghiệm B1/B3/B4/B5 & Segmenter 2D
+├── demo_s04.bat                           # Script chạy demo review 45 phút
+├── verify_s04.py                          # Kiểm chứng tự động 5 Tasks + DoD + 6 Unit Tests
+├── configs/
+│   └── s04_benchmark.json                 # Cấu hình chuẩn benchmark S04
+├── external/                              # Nơi đặt repo Splat-Nav / SAFER-Splat (nếu dùng)
+├── logs/                                  # baselines_summary.json, hm3d_baselines_summary.json, segmenter_2d_benchmark.json, room0_segformer_b2_pred.png
+├── src/                                   # common.py, baseline_b1/b3/b4/b5, run_baselines.py, benchmark_segmenter_2d.py
+└── tests/
+    └── test_baselines.py                  # 6 Unit Tests (SPL, B1, B3, B4, B5, HM3D)
+```
+
+---
+
+## 3. Chạy kiểm chứng nhanh
+
+```bash
+python Sprint04/verify_s04.py
+python Sprint04/tests/test_baselines.py
+```

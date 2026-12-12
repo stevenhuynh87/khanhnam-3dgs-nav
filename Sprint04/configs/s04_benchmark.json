@@ -1,0 +1,41 @@
+{
+  "sprint": "S04",
+  "benchmark_scenes": ["room0", "office0"],
+  "all_scenes": ["room0", "room1", "room2", "office0", "office1", "office2", "office3", "office4"],
+  "episodes_per_scene": 50,
+  "robot": {
+    "radius_m": 0.25,
+    "z_min_m": 0.15,
+    "z_max_m": 1.30,
+    "dt_s": 0.05,
+    "control_hz": 20.0,
+    "v_max_mps": 1.0,
+    "omega_max_radps": 2.0,
+    "goal_tolerance_m": 0.25,
+    "max_steps": 400
+  },
+  "grid_planner": {
+    "resolution_m": 0.05,
+    "opacity_threshold": 0.20,
+    "inflation_margin_m": 0.05
+  },
+  "semantic_classes": {
+    "0": {"name": "floor", "traversable": true, "hard_cost": 0.0},
+    "1": {"name": "rug", "traversable": true, "hard_cost": 0.05},
+    "2": {"name": "wall", "traversable": false, "hard_cost": 100.0},
+    "3": {"name": "furniture", "traversable": false, "hard_cost": 100.0},
+    "4": {"name": "curtain_plant", "traversable": false, "hard_cost": 35.0},
+    "5": {"name": "fragile_electronic", "traversable": false, "hard_cost": 100.0}
+  },
+  "cbf_geometric": {
+    "gamma": 1.5,
+    "lookahead_offset_m": 0.05,
+    "top_k_gaussians": 16,
+    "safety_margin_m": 0.01
+  },
+  "outputs": {
+    "parquet_path": "results/S04/baselines.parquet",
+    "baseline_log_path": "Sprint04/baseline_log.md",
+    "report_path": "docs/reports/S04.md"
+  }
+}

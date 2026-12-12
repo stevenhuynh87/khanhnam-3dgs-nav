@@ -1,0 +1,94 @@
+{
+  "environment": {
+    "packages": {
+      "torch": true,
+      "torchvision": false,
+      "transformers": true,
+      "timm": false,
+      "ultralytics": false
+    },
+    "cuda_available": false,
+    "device": "cpu",
+    "input_source": "data/Replica/room0/color/0.jpg",
+    "preview_image": "Sprint04/logs/room0_preview_512.png",
+    "segformer_b2_overlay": "Sprint04/logs/room0_segformer_b2_pred.png"
+  },
+  "candidates": [
+    {
+      "name": "SegFormer-B2",
+      "model_id": "nvidia/segformer-b2-finetuned-ade-512-512",
+      "params_m": 27.4,
+      "outputs_per_pixel_logits": true,
+      "supports_fp16_int8": true,
+      "recommended_for_semcal": true,
+      "notes": "Cân bằng độ chính xác/tốc độ, xuất dense logits 150 lớp ADE20K (ánh xạ 6 lớp điều hướng)."
+    },
+    {
+      "name": "SegFormer-B0",
+      "model_id": "nvidia/segformer-b0-finetuned-ade-512-512",
+      "params_m": 3.7,
+      "outputs_per_pixel_logits": true,
+      "supports_fp16_int8": true,
+      "recommended_for_semcal": true,
+      "notes": "Bản siêu nhẹ dùng làm đối chứng tốc độ/chất lượng cho thí nghiệm E4 ở S09."
+    },
+    {
+      "name": "Mask2Former-Swin-Small",
+      "model_id": "facebook/mask2former-swin-small-ade-semantic",
+      "params_m": 69.0,
+      "outputs_per_pixel_logits": true,
+      "supports_fp16_int8": true,
+      "recommended_for_semcal": true,
+      "notes": "Nặng hơn (69M tham số), dự phòng nếu cần biên vật nhỏ sắc nét hơn."
+    }
+  ],
+  "local_measurements": [
+    {
+      "name": "SegFormer-B2",
+      "model_id": "nvidia/segformer-b2-finetuned-ade-512-512",
+      "status": "measured_real",
+      "device": "cpu",
+      "params_m": 27.46,
+      "latency_ms": 629.98,
+      "fps": 1.59,
+      "logits_shape": [
+        1,
+        150,
+        128,
+        128
+      ],
+      "nav_6class_pixel_pct": {
+        "0": 22.3,
+        "1": 0.0,
+        "2": 56.5,
+        "3": 17.2,
+        "4": 0.2,
+        "5": 3.7
+      }
+    },
+    {
+      "name": "SegFormer-B0",
+      "model_id": "nvidia/segformer-b0-finetuned-ade-512-512",
+      "status": "measured_real",
+      "device": "cpu",
+      "params_m": 3.75,
+      "latency_ms": 211.38,
+      "fps": 4.73,
+      "logits_shape": [
+        1,
+        150,
+        128,
+        128
+      ],
+      "nav_6class_pixel_pct": {
+        "0": 19.6,
+        "1": 0.0,
+        "2": 54.8,
+        "3": 21.4,
+        "4": 0.0,
+        "5": 4.2
+      }
+    }
+  ],
+  "selection_decision": "SegFormer-B2 (nvidia/segformer-b2-finetuned-ade-512-512) duoc chon lam Primary 2D Segmenter (da tai weight va do thuc te tren anh RGB Replica room0), xuat dense per-pixel logits [1,150,128,128] bat buoc cho SemCal/PSSF; SegFormer-B0 (3.7M) lam doi chung toc do cho thi nghiem E4 o S09."
+}

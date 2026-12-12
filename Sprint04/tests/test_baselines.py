@@ -1,0 +1,99 @@
+# -*- coding: utf-8 -*-
+"""
+test_baselines.py
+Unit tests kiểm chứng các thuật toán Baseline B1, B3, B4, B5 và schema Parquet của Sprint S04.
+"""
+
+import os
+import sys
+import unittest
+
+import numpy as np
+
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+if ROOT_DIR not in sys.path:
+    sys.path.insert(0, ROOT_DIR)
+
+from Sprint04.src.common import (  # noqa: E402
+    compute_spl,
+    load_s04_config,
+    load_scene_episodes,
+    CollisionGT,
+    ReplicaGSLoader,
+    UnicycleSim,
+)
+from Sprint04.src.baseline_b1_occupancy_astar import OccupancyAStarPlanner  # noqa: E402
+from Sprint04.src.baseline_b3_semantic_astar import HardSemanticAStarPlanner  # noqa: E402
+from Sprint04.src.baseline_b4_splatnav import SplatNavOrPlanBPlanner  # noqa: E402
+from Sprint04.src.baseline_b5_geometric_cbf import GeometricCBFPlanner  # noqa: E402
+
+
+class TestSprint04Baselines(unittest.TestCase):
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cfg = load_s04_config()
+        cls.loader = ReplicaGSLoader()
+        cls.gmap = cls.loader.load_scene("room0")
+        cls.col_gt = CollisionGT("room0", robot_radius=cls.cfg["robot"]["radius_m"])
+        cls.episodes = load_scene_episodes("room0", limit=3)
+
+    def _make_sim(self) -> UnicycleSim:
+        r = self.cfg["robot"]
+        return UnicycleSim(
+            dt=r["dt_s"],
+            v_max=r["v_max_mps"],
+            omega_max=r["omega_max_radps"],
+            robot_radius=r["radius_m"],
+        )
+
+    def test_01_spl_formula(self):
+        self.assertEqual(compute_spl(False, 3.0, 2.0), 0.0)
+        self.assertAlmostEqual(compute_spl(True, 4.0, 2.0), 0.5, places=6)
+        self.assertAlmostEqual(compute_spl(True, 1.8, 2.0), 1.0, places=6)
+
+    def test_02_b1_occupancy_astar_runs(self):
+        planner = OccupancyAStarPlanner(self.gmap)
+        res = planner.run_episode(self.episodes[0], self.col_gt, self._make_sim())
+        self.assertEqual(res.baseline_id, "B1")
+        self.assertGreater(res.num_steps, 1)
+        self.assertGreaterEqual(res.spl, 0.0)
+
+    def test_03_b3_hard_semantic_astar_runs(self):
+        planner = HardSemanticAStarPlanner(self.gmap)
+        res = planner.run_episode(self.episodes[0], self.col_gt, self._make_sim())
+        self.assertEqual(res.baseline_id, "B3")
+        self.assertGreater(res.num_steps, 1)
+
+    def test_04_b5_geometric_cbf_qp_runs(self):
+        planner = GeometricCBFPlanner(self.gmap)
+        res = planner.run_episode(self.episodes[0], self.col_gt, self._make_sim())
+        self.assertEqual(res.baseline_id, "B5")
+        self.assertGreater(res.num_steps, 1)
+        self.assertGreaterEqual(res.plan_latency_p50_ms, 0.0)
+
+    def test_05_b4_splatnav_or_plan_b_runs(self):
+        planner = SplatNavOrPlanBPlanner(self.gmap)
+        res = planner.run_episode(self.episodes[0], self.col_gt, self._make_sim())
+        self.assertEqual(res.baseline_id, "B4")
+        self.assertGreater(res.num_steps, 1)
+
+    def test_06_hm3d_real_scene_baselines_run(self):
+        hm3d_gmap = self.loader.load_scene("hm3d_GLAQ4DNUx5U_f0")
+        hm3d_col = CollisionGT("hm3d_GLAQ4DNUx5U_f0", robot_radius=self.cfg["robot"]["radius_m"])
+        hm3d_ep = load_scene_episodes("hm3d_GLAQ4DNUx5U_f0", limit=1)[0]
+        for cls_planner, bid in [
+            (OccupancyAStarPlanner, "B1"),
+            (HardSemanticAStarPlanner, "B3"),
+        ]:
+            planner = cls_planner(hm3d_gmap)
+            res = planner.run_episode(hm3d_ep, hm3d_col, self._make_sim())
+            self.assertEqual(res.baseline_id, bid)
+            self.assertEqual(res.scene_name, "hm3d_GLAQ4DNUx5U_f0")
+
+
+if __name__ == "__main__":
+    suite = unittest.TestLoader().loadTestsFromTestCase(TestSprint04Baselines)
+    runner = unittest.TextTestRunner(verbosity=2)
+    result = runner.run(suite)
+    sys.exit(0 if result.wasSuccessful() else 1)
