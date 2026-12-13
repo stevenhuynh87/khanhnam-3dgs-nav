@@ -150,21 +150,27 @@ def main() -> int:
     c1 = check_no_duplicates_and_imports(root_dir, s03_dir)
     c2 = check_taxonomy(docs_dir)
 
+    models_dir = os.path.join(root_dir, "models")
+    if not os.path.isdir(models_dir):
+        models_dir = os.path.join(s03_dir, "models")
     valid_8 = 0
     for sc in SCENES:
-        is_bin, nv, np_cnt = parse_ply_header(os.path.join(s03_dir, "models", f"{sc}.ply"))
+        is_bin, nv, np_cnt = parse_ply_header(os.path.join(models_dir, f"{sc}.ply"))
         if is_bin and nv >= 30000 and np_cnt == 62:
             valid_8 += 1
     valid_hm = 0
     for hs in HM3D_SCENES:
-        is_bin, nv, _ = parse_ply_header(os.path.join(s03_dir, "models", f"{hs}.ply"))
+        is_bin, nv, _ = parse_ply_header(os.path.join(models_dir, f"{hs}.ply"))
         if is_bin and nv >= 50000:
             valid_hm += 1
     metrics_ok = os.path.isfile(os.path.join(s03_dir, "logs", "replica_8scenes_metrics.json"))
-    c3 = (valid_8 == 8) and (valid_hm == 2) and metrics_ok
+    lfs_ok = os.path.isfile(os.path.join(root_dir, ".gitattributes")) and os.path.isfile(
+        os.path.join(root_dir, "scripts", "manage_ply_assets.py")
+    )
+    c3 = (valid_8 == 8) and (valid_hm == 2) and metrics_ok and lfs_ok
     print(
-        f" {'[V] PASS' if c3 else '[-] FAIL'} | 3. 8 scene .ply THAT (62p SH3) + 2 HM3D      | "
-        f"Replica62p={valid_8}/8, HM3D={valid_hm}/2, Metrics={metrics_ok}"
+        f" {'[V] PASS' if c3 else '[-] FAIL'} | 3. 8 scene .ply THAT (62p) + 2 HM3D (models/)| "
+        f"Replica62p={valid_8}/8, HM3D={valid_hm}/2, Metrics={metrics_ok}, LFS/Script={lfs_ok}"
     )
 
     ep_sum_path = os.path.join(s03_dir, "episodes", "episodes_summary.json")

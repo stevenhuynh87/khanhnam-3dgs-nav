@@ -84,7 +84,9 @@ class ReplicaGSLoader:
     def __init__(self, models_dir: Optional[str] = None, meshes_dir: Optional[str] = None):
         s03_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
         self.root_dir = os.path.abspath(os.path.join(s03_dir, ".."))
-        self.models_dir = models_dir or os.path.join(s03_dir, "models")
+        canonical_models = os.path.join(self.root_dir, "models")
+        legacy_models = os.path.join(s03_dir, "models")
+        self.models_dir = models_dir or (canonical_models if os.path.isdir(canonical_models) else legacy_models)
         self.meshes_dir = meshes_dir or os.path.join(s03_dir, "meshes_gt")
 
     def load_scene(self, scene_name: str, reassign_gt: bool = False) -> GaussianMap3D:
