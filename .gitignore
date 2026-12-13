@@ -4,7 +4,9 @@ __pycache__/
 
 # Du lieu & ket qua lon
 data/
-/results/
+/results/*
+!/results/S04/
+!/results/S04/*.parquet
 /logs/
 
 # Cache & moi truong ao

@@ -1,0 +1,2 @@
+# Track large 3DGS .ply model checkpoints with Git LFS (~172 MB across 14 files)
+*.ply filter=lfs diff=lfs merge=lfs -text

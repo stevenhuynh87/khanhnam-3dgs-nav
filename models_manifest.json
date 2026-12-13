@@ -1,0 +1,105 @@
+{
+  "num_files": 12,
+  "total_size_mb": 145.27,
+  "unique_size_mb": 145.27,
+  "duplicate_size_mb": 0.0,
+  "git_lfs_configured": true,
+  "files": [
+    {
+      "path": "models/hm3d_GLAQ4DNUx5U_f0.ply",
+      "asset_name": "models__hm3d_GLAQ4DNUx5U_f0.ply",
+      "size_bytes": 4536438,
+      "size_mb": 4.33,
+      "sha256": "54f30123cb405ea41e891b7a75341fd4cf4f3116dd5db0b69d1a0740f5a89fb6",
+      "duplicate_of": null
+    },
+    {
+      "path": "models/hm3d_GLAQ4DNUx5U_f1.ply",
+      "asset_name": "models__hm3d_GLAQ4DNUx5U_f1.ply",
+      "size_bytes": 4536438,
+      "size_mb": 4.33,
+      "sha256": "f02e4520e9e2424a23f522f8bdaf748e01b4aaf815a0bb519f813631e30878b8",
+      "duplicate_of": null
+    },
+    {
+      "path": "models/office0.ply",
+      "asset_name": "models__office0.ply",
+      "size_bytes": 9796786,
+      "size_mb": 9.34,
+      "sha256": "d5846af28e0bb5acbbcad71b7017ddd0142c7da4569a4eb3b370b2b3bf712cc7",
+      "duplicate_of": null
+    },
+    {
+      "path": "models/office0_half.ply",
+      "asset_name": "models__office0_half.ply",
+      "size_bytes": 9595162,
+      "size_mb": 9.15,
+      "sha256": "0989a81e80826d5f2320e5d0ad415d4a682628b4d4c31d47b20277e3b7bd2a87",
+      "duplicate_of": null
+    },
+    {
+      "path": "models/office1.ply",
+      "asset_name": "models__office1.ply",
+      "size_bytes": 11098786,
+      "size_mb": 10.58,
+      "sha256": "33fae66fbd038b86b7a4bff7ac687580692d4bc8c489a490875c4c4d7034acd1",
+      "duplicate_of": null
+    },
+    {
+      "path": "models/office2.ply",
+      "asset_name": "models__office2.ply",
+      "size_bytes": 17805946,
+      "size_mb": 16.98,
+      "sha256": "882611bbac9eae18273abaaa8d0494b27ab1ddd77d184e12795c2cd9827e4351",
+      "duplicate_of": null
+    },
+    {
+      "path": "models/office3.ply",
+      "asset_name": "models__office3.ply",
+      "size_bytes": 14963618,
+      "size_mb": 14.27,
+      "sha256": "46076fd1601a6ca6359293097a7fed0812755f170bf33cef32885a0d0e8e66d6",
+      "duplicate_of": null
+    },
+    {
+      "path": "models/office4.ply",
+      "asset_name": "models__office4.ply",
+      "size_bytes": 14575746,
+      "size_mb": 13.9,
+      "sha256": "99323aae0a7842663cc1cdb7ffde4f332f0b465e63161855d80dec143940f616",
+      "duplicate_of": null
+    },
+    {
+      "path": "models/room0.ply",
+      "asset_name": "models__room0.ply",
+      "size_bytes": 18194562,
+      "size_mb": 17.35,
+      "sha256": "87c706589f60873d6ae0f400a249d6855e5fb4c2b208b1b2294ccc22633f664e",
+      "duplicate_of": null
+    },
+    {
+      "path": "models/room0_half.ply",
+      "asset_name": "models__room0_half.ply",
+      "size_bytes": 13544562,
+      "size_mb": 12.92,
+      "sha256": "eb9ef47d92a788e9e53e6deb614d926c4cc89e13d87f2a7b078a6e70f47ac08e",
+      "duplicate_of": null
+    },
+    {
+      "path": "models/room1.ply",
+      "asset_name": "models__room1.ply",
+      "size_bytes": 17815370,
+      "size_mb": 16.99,
+      "sha256": "85ae8c50f19cf9823ecddbb31c92545a23c785b540f9b06f9876f699c9d91ba2",
+      "duplicate_of": null
+    },
+    {
+      "path": "models/room2.ply",
+      "asset_name": "models__room2.ply",
+      "size_bytes": 15865594,
+      "size_mb": 15.13,
+      "sha256": "8eb8860bcaf3857a9a1bb998a428d2eeb6a8cbc12481d3884fc5948d7d479340",
+      "duplicate_of": null
+    }
+  ]
+}
