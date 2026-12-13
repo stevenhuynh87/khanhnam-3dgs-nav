@@ -1,0 +1,78 @@
+{
+  "scene_name": "room0",
+  "model_tag": "SegFormer-B2",
+  "model_id": "nvidia/segformer-b2-finetuned-ade-512-512",
+  "gt_source": "replica_v1_mesh",
+  "num_frames_used": 12,
+  "frame_ids": [
+    0,
+    180,
+    1081,
+    1171,
+    1262,
+    1353,
+    1444,
+    1535,
+    1626,
+    1716,
+    1807,
+    1898
+  ],
+  "num_gaussians": 73359,
+  "observed_coverage_pct": 92.75,
+  "observed_acc_vs_v1_gt_pct": 54.55,
+  "observed_miou_vs_v1_gt_pct": 40.05,
+  "per_class_iou_pct": {
+    "0": 29.77,
+    "1": 0.0,
+    "2": 36.32,
+    "3": 70.44,
+    "4": 12.33,
+    "5": 91.45
+  },
+  "elapsed_s": 8.92,
+  "class_counts": {
+    "0": 5849,
+    "1": 37,
+    "2": 43515,
+    "3": 13489,
+    "4": 3811,
+    "5": 6658
+  },
+  "class_pct": {
+    "0": 7.97,
+    "1": 0.05,
+    "2": 59.32,
+    "3": 18.39,
+    "4": 5.19,
+    "5": 9.08
+  },
+  "comparison_vs_b0": {
+    "SegFormer-B2": {
+      "acc_vs_v1_gt_pct": 54.55,
+      "miou_vs_v1_gt_pct": 40.05,
+      "per_class_iou_pct": {
+        "0": 29.77,
+        "1": 0.0,
+        "2": 36.32,
+        "3": 70.44,
+        "4": 12.33,
+        "5": 91.45
+      },
+      "elapsed_s": 8.92
+    },
+    "SegFormer-B0": {
+      "acc_vs_v1_gt_pct": 55.37,
+      "miou_vs_v1_gt_pct": 36.23,
+      "per_class_iou_pct": {
+        "0": 31.25,
+        "1": 0.0,
+        "2": 40.24,
+        "3": 56.43,
+        "4": 21.33,
+        "5": 68.11
+      },
+      "elapsed_s": 2.1
+    }
+  }
+}

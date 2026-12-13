@@ -34,7 +34,7 @@ class TestSprint04Baselines(unittest.TestCase):
     def setUpClass(cls):
         cls.cfg = load_s04_config()
         cls.loader = ReplicaGSLoader()
-        cls.gmap = cls.loader.load_scene("room0")
+        cls.gmap = cls.loader.load_scene("room0", use_v1_semantic=True)
         cls.col_gt = CollisionGT("room0", robot_radius=cls.cfg["robot"]["radius_m"])
         cls.episodes = load_scene_episodes("room0", limit=3)
 
@@ -90,6 +90,16 @@ class TestSprint04Baselines(unittest.TestCase):
             res = planner.run_episode(hm3d_ep, hm3d_col, self._make_sim())
             self.assertEqual(res.baseline_id, bid)
             self.assertEqual(res.scene_name, "hm3d_GLAQ4DNUx5U_f0")
+
+    def test_07_replica_v1_6class_gt_and_b3_uses_semantics(self):
+        self.assertEqual(self.gmap.semantic_source, "replica_v1_mesh")
+        uniq_classes = sorted(np.unique(self.gmap.sem_labels).tolist())
+        self.assertEqual(uniq_classes, [0, 1, 2, 3, 4, 5])
+        b1 = OccupancyAStarPlanner(self.gmap)
+        b3 = HardSemanticAStarPlanner(self.gmap)
+        # B3 phải sinh trường chi phí ngữ nghĩa khác 0 quanh lớp 4 (curtain_plant) & 5 (fragile_electronic)
+        self.assertGreater(float(np.max(b3.cell_cost)), 0.0)
+        self.assertFalse(np.array_equal(b1.blocked, b3.blocked))
 
 
 if __name__ == "__main__":

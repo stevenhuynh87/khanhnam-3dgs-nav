@@ -37,14 +37,14 @@ Sprint04/
 ├── README.md                              # Tổng quan & checklist Sprint S04
 ├── baseline_log.md                        # Nhật ký thực nghiệm B1/B3/B4/B5 & Segmenter 2D
 ├── demo_s04.bat                           # Script chạy demo review 45 phút
-├── verify_s04.py                          # Kiểm chứng tự động 5 Tasks + DoD + 6 Unit Tests
+├── verify_s04.py                          # Kiểm chứng tự động 5 Tasks + DoD + 7 Unit Tests
 ├── configs/
 │   └── s04_benchmark.json                 # Cấu hình chuẩn benchmark S04
 ├── external/                              # Nơi đặt repo Splat-Nav / SAFER-Splat (nếu dùng)
-├── logs/                                  # baselines_summary.json, hm3d_baselines_summary.json, segmenter_2d_benchmark.json, room0_segformer_b2_pred.png
-├── src/                                   # common.py, baseline_b1/b3/b4/b5, run_baselines.py, benchmark_segmenter_2d.py
+├── logs/                                  # baselines_summary.json, hm3d_baselines_summary.json, replica_v1_alignment_report.json, segmenter_2d_benchmark.json, room0_segformer_b2_lifted_summary.json
+├── src/                                   # common.py, baseline_b1/b3/b4/b5, run_baselines.py, benchmark_segmenter_2d.py, align_and_label_replica_v1.py
 └── tests/
-    └── test_baselines.py                  # 6 Unit Tests (SPL, B1, B3, B4, B5, HM3D)
+    └── test_baselines.py                  # 7 Unit Tests (SPL, B1, B3, B4, B5, HM3D, Replica v1.0 6-class)
 ```
 
 ---

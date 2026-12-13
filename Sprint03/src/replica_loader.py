@@ -41,6 +41,7 @@ class GaussianMap3D:
     num_ply_properties: int = 62
     z_floor: float = 0.0
     floor_plane_abc: Optional[Tuple[float, float, float]] = None
+    semantic_source: str = "sdf_geometric"
 
     @property
     def num_gaussians(self) -> int:
@@ -70,6 +71,7 @@ class GaussianMap3D:
             num_ply_properties=self.num_ply_properties,
             z_floor=self.z_floor,
             floor_plane_abc=self.floor_plane_abc,
+            semantic_source=self.semantic_source,
         )
 
 
@@ -89,7 +91,12 @@ class ReplicaGSLoader:
         self.models_dir = models_dir or (canonical_models if os.path.isdir(canonical_models) else legacy_models)
         self.meshes_dir = meshes_dir or os.path.join(s03_dir, "meshes_gt")
 
-    def load_scene(self, scene_name: str, reassign_gt: bool = False) -> GaussianMap3D:
+    def load_scene(
+        self,
+        scene_name: str,
+        reassign_gt: bool = False,
+        use_v1_semantic: bool = False,
+    ) -> GaussianMap3D:
         ply_path = os.path.join(self.models_dir, f"{scene_name}.ply")
         if not os.path.isfile(ply_path):
             raise FileNotFoundError(f"Không tìm thấy mô hình 3DGS: {ply_path}")
@@ -146,8 +153,21 @@ class ReplicaGSLoader:
                     floor_plane_abc = tuple(float(v) for v in gt_meta["floor_plane_abc"])
 
         has_sem_class = "sem_class" in prop_names
-        if has_sem_class and not reassign_gt:
+        v1_npz_path = os.path.join(self.meshes_dir, f"{scene_name}_semantic_v1_labels.npz")
+        semantic_source = "sdf_geometric"
+        if use_v1_semantic and os.path.isfile(v1_npz_path):
+            v1_data = np.load(v1_npz_path)
+            v1_labels = v1_data["sem_labels"].astype(np.int32)
+            if len(v1_labels) == len(means):
+                sem_labels = v1_labels.copy()
+                semantic_source = "replica_v1_mesh"
+            else:
+                sem_labels = self.assign_gt_labels(
+                    means, gt_meta, z_floor=z_floor, floor_plane_abc=floor_plane_abc
+                )
+        elif has_sem_class and not reassign_gt:
             sem_labels = arr["sem_class"].astype(np.int32).copy()
+            semantic_source = "ply_sem_class"
         else:
             sem_labels = self.assign_gt_labels(
                 means, gt_meta, z_floor=z_floor, floor_plane_abc=floor_plane_abc
@@ -165,6 +185,7 @@ class ReplicaGSLoader:
             num_ply_properties=len(fields),
             z_floor=z_floor,
             floor_plane_abc=floor_plane_abc,
+            semantic_source=semantic_source,
         )
 
     def assign_gt_labels(

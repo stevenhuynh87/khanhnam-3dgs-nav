@@ -1,0 +1,226 @@
+{
+  "room0": {
+    "v1_scene_dir": "room_0",
+    "v1_taxonomy_num_classes": 101,
+    "v1_num_objects": 92,
+    "gravity_dir": [
+      0.00365,
+      0.00301,
+      -0.99999
+    ],
+    "gravity_tilt_deg": 0.27,
+    "mesh_floor_tilt_deg": 0.28,
+    "s03_ransac_tilt_deg": null,
+    "needs_alignment": false,
+    "alignment_rot_deg": 0.0,
+    "gs_to_mesh_median_m": 0.0084,
+    "gs_to_mesh_p90_m": 0.0394,
+    "gs_to_mesh_p95_m": 0.0618,
+    "gs_to_mesh_median_after_m": 0.0084,
+    "num_gaussians": 73359,
+    "class_counts": {
+      "0": 1876,
+      "1": 4195,
+      "2": 18314,
+      "3": 15915,
+      "4": 26040,
+      "5": 7019
+    }
+  },
+  "room1": {
+    "v1_scene_dir": "room_1",
+    "v1_taxonomy_num_classes": 101,
+    "v1_num_objects": 54,
+    "gravity_dir": [
+      -0.00017,
+      0.00402,
+      -0.99999
+    ],
+    "gravity_tilt_deg": 0.23,
+    "mesh_floor_tilt_deg": 0.22,
+    "s03_ransac_tilt_deg": null,
+    "needs_alignment": false,
+    "alignment_rot_deg": 0.0,
+    "gs_to_mesh_median_m": 0.0079,
+    "gs_to_mesh_p90_m": 0.0289,
+    "gs_to_mesh_p95_m": 0.0433,
+    "gs_to_mesh_median_after_m": 0.0079,
+    "num_gaussians": 71830,
+    "class_counts": {
+      "0": 2873,
+      "1": 935,
+      "2": 27646,
+      "3": 5076,
+      "4": 25682,
+      "5": 9618
+    }
+  },
+  "room2": {
+    "v1_scene_dir": "room_2",
+    "v1_taxonomy_num_classes": 101,
+    "v1_num_objects": 61,
+    "gravity_dir": [
+      -0.1496,
+      0.02506,
+      -0.98843
+    ],
+    "gravity_tilt_deg": 8.72,
+    "mesh_floor_tilt_deg": 8.72,
+    "s03_ransac_tilt_deg": null,
+    "needs_alignment": false,
+    "alignment_rot_deg": 0.0,
+    "gs_to_mesh_median_m": 0.0091,
+    "gs_to_mesh_p90_m": 0.0476,
+    "gs_to_mesh_p95_m": 0.0728,
+    "gs_to_mesh_median_after_m": 0.0091,
+    "num_gaussians": 63968,
+    "class_counts": {
+      "0": 1687,
+      "1": 1140,
+      "2": 20864,
+      "3": 10602,
+      "4": 25095,
+      "5": 4580
+    }
+  },
+  "office0": {
+    "v1_scene_dir": "office_0",
+    "v1_taxonomy_num_classes": 101,
+    "v1_num_objects": 64,
+    "gravity_dir": [
+      0.00359,
+      -0.00011,
+      -0.99999
+    ],
+    "gravity_tilt_deg": 0.21,
+    "mesh_floor_tilt_deg": 0.22,
+    "s03_ransac_tilt_deg": null,
+    "needs_alignment": false,
+    "alignment_rot_deg": 0.0,
+    "gs_to_mesh_median_m": 0.0076,
+    "gs_to_mesh_p90_m": 0.0243,
+    "gs_to_mesh_p95_m": 0.0352,
+    "gs_to_mesh_median_after_m": 0.0076,
+    "num_gaussians": 39497,
+    "class_counts": {
+      "0": 501,
+      "1": 3626,
+      "2": 19374,
+      "3": 8643,
+      "4": 1925,
+      "5": 5428
+    }
+  },
+  "office1": {
+    "v1_scene_dir": "office_1",
+    "v1_taxonomy_num_classes": 101,
+    "v1_num_objects": 48,
+    "gravity_dir": [
+      -0.00012,
+      -0.00102,
+      -1.0
+    ],
+    "gravity_tilt_deg": 0.06,
+    "mesh_floor_tilt_deg": 0.07,
+    "s03_ransac_tilt_deg": null,
+    "needs_alignment": false,
+    "alignment_rot_deg": 0.0,
+    "gs_to_mesh_median_m": 0.0069,
+    "gs_to_mesh_p90_m": 0.0196,
+    "gs_to_mesh_p95_m": 0.0269,
+    "gs_to_mesh_median_after_m": 0.0069,
+    "num_gaussians": 44747,
+    "class_counts": {
+      "0": 2788,
+      "1": 0,
+      "2": 15969,
+      "3": 14765,
+      "4": 8971,
+      "5": 2254
+    }
+  },
+  "office2": {
+    "v1_scene_dir": "office_2",
+    "v1_taxonomy_num_classes": 101,
+    "v1_num_objects": 91,
+    "gravity_dir": [
+      0.00157,
+      -0.00227,
+      -1.0
+    ],
+    "gravity_tilt_deg": 0.16,
+    "mesh_floor_tilt_deg": 0.16,
+    "s03_ransac_tilt_deg": null,
+    "needs_alignment": false,
+    "alignment_rot_deg": 0.0,
+    "gs_to_mesh_median_m": 0.0085,
+    "gs_to_mesh_p90_m": 0.0444,
+    "gs_to_mesh_p95_m": 0.0656,
+    "gs_to_mesh_median_after_m": 0.0085,
+    "num_gaussians": 71792,
+    "class_counts": {
+      "0": 4558,
+      "1": 0,
+      "2": 31408,
+      "3": 19855,
+      "4": 3231,
+      "5": 12740
+    }
+  },
+  "office3": {
+    "v1_scene_dir": "office_3",
+    "v1_taxonomy_num_classes": 101,
+    "v1_num_objects": 100,
+    "gravity_dir": [
+      -0.00076,
+      -0.00475,
+      -0.99999
+    ],
+    "gravity_tilt_deg": 0.28,
+    "mesh_floor_tilt_deg": 0.27,
+    "s03_ransac_tilt_deg": null,
+    "needs_alignment": false,
+    "alignment_rot_deg": 0.0,
+    "gs_to_mesh_median_m": 0.0083,
+    "gs_to_mesh_p90_m": 0.0382,
+    "gs_to_mesh_p95_m": 0.0593,
+    "gs_to_mesh_median_after_m": 0.0083,
+    "num_gaussians": 60331,
+    "class_counts": {
+      "0": 4694,
+      "1": 0,
+      "2": 29805,
+      "3": 17217,
+      "4": 3677,
+      "5": 4938
+    }
+  },
+  "office4": {
+    "v1_scene_dir": "office_4",
+    "v1_taxonomy_num_classes": 101,
+    "v1_num_objects": 65,
+    "gravity_dir": [
+      -0.00028,
+      -0.00673,
+      -0.99998
+    ],
+    "gravity_tilt_deg": 0.39,
+    "mesh_floor_tilt_deg": 0.39,
+    "s03_ransac_tilt_deg": null,
+    "needs_alignment": false,
+    "alignment_rot_deg": 0.0,
+    "gs_to_mesh_median_m": 0.0085,
+    "gs_to_mesh_p90_m": 0.036,
+    "gs_to_mesh_p95_m": 0.0539,
+    "gs_to_mesh_median_after_m": 0.0085,
+    "num_gaussians": 58767,
+    "class_counts": {
+      "0": 5733,
+      "1": 0,
+      "2": 30526,
+      "3": 18074,
+      "4": 0,
+      "5": 4434
+    }
+  }
+}

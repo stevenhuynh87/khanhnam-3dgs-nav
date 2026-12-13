@@ -97,17 +97,23 @@ def evaluate_baselines(
     scenes: List[str],
     episodes_per_scene: int,
     cfg: Dict,
+    use_v1_semantic: bool = True,
 ) -> pd.DataFrame:
     loader = ReplicaGSLoader()
     robot_cfg = cfg["robot"]
     rows: List[Dict] = []
 
     print("=" * 88)
-    print(f"  CHAY BENCHMARK SPRINT S04 | Baselines={baselines} | Scenes={scenes} | {episodes_per_scene} eps/scene")
+    print(
+        f"  CHAY BENCHMARK SPRINT S04 | Baselines={baselines} | Scenes={scenes} | "
+        f"{episodes_per_scene} eps/scene | v1_sem={use_v1_semantic}"
+    )
     print("=" * 88)
 
     for scene_name in scenes:
-        gmap = loader.load_scene(scene_name)
+        gmap = loader.load_scene(scene_name, use_v1_semantic=use_v1_semantic)
+        uniq_cls = sorted(np.unique(gmap.sem_labels).tolist())
+        print(f"  [Scene] {scene_name:<18} | sem_source={gmap.semantic_source:<15} | classes={uniq_cls}")
         col_gt = CollisionGT(scene_name, robot_radius=robot_cfg["radius_m"])
         episodes = load_scene_episodes(scene_name, limit=episodes_per_scene)
         sim = UnicycleSim(
@@ -171,9 +177,16 @@ def main():
     parser.add_argument("--episodes", type=int, default=cfg["episodes_per_scene"])
     parser.add_argument("--out", default=os.path.join(ROOT_DIR, cfg["outputs"]["parquet_path"]))
     parser.add_argument("--summary", default=os.path.join(ROOT_DIR, "Sprint04", "logs", "baselines_summary.json"))
+    parser.add_argument("--no-v1-semantic", action="store_true", help="Tắt nạp nhãn 6 lớp Replica-Dataset v1.0")
     args = parser.parse_args()
 
-    df = evaluate_baselines(args.baselines, args.scenes, args.episodes, cfg)
+    df = evaluate_baselines(
+        args.baselines,
+        args.scenes,
+        args.episodes,
+        cfg,
+        use_v1_semantic=not args.no_v1_semantic,
+    )
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     df.to_parquet(args.out, index=False)
 

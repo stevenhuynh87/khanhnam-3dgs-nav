@@ -11,8 +11,8 @@
     "violation_rate_pct": 11.14,
     "min_clearance_m": 0.0102,
     "avg_path_length_m": 3.7357,
-    "latency_p50_ms": 0.029,
-    "latency_p99_ms": 14.757,
+    "latency_p50_ms": 0.006,
+    "latency_p99_ms": 2.803,
     "planner_status": "ok"
   },
   {
@@ -20,15 +20,15 @@
     "baseline_name": "HardSemantic-AStar",
     "scene_name": "room0",
     "num_episodes": 50,
-    "sr_pct": 40.0,
+    "sr_pct": 44.0,
     "goal_reached_pct": 98.0,
-    "collision_free_pct": 42.0,
-    "spl": 0.3841,
-    "violation_rate_pct": 11.14,
-    "min_clearance_m": 0.0102,
-    "avg_path_length_m": 3.7357,
-    "latency_p50_ms": 0.03,
-    "latency_p99_ms": 16.056,
+    "collision_free_pct": 46.0,
+    "spl": 0.4238,
+    "violation_rate_pct": 9.49,
+    "min_clearance_m": 0.0193,
+    "avg_path_length_m": 3.7545,
+    "latency_p50_ms": 0.006,
+    "latency_p99_ms": 3.057,
     "planner_status": "ok"
   },
   {
@@ -43,8 +43,8 @@
     "violation_rate_pct": 0.0,
     "min_clearance_m": 0.1119,
     "avg_path_length_m": 1.6865,
-    "latency_p50_ms": 2.416,
-    "latency_p99_ms": 18.251,
+    "latency_p50_ms": 2.532,
+    "latency_p99_ms": 7.246,
     "planner_status": "plan_b_self_3dgs"
   },
   {
@@ -59,8 +59,8 @@
     "violation_rate_pct": 0.0,
     "min_clearance_m": 0.1361,
     "avg_path_length_m": 1.1606,
-    "latency_p50_ms": 2.2,
-    "latency_p99_ms": 4.555,
+    "latency_p50_ms": 2.498,
+    "latency_p99_ms": 4.498,
     "planner_status": "fallback_local_cbf"
   },
   {
@@ -76,7 +76,7 @@
     "min_clearance_m": -0.0395,
     "avg_path_length_m": 2.753,
     "latency_p50_ms": 0.006,
-    "latency_p99_ms": 3.775,
+    "latency_p99_ms": 3.564,
     "planner_status": "ok"
   },
   {
@@ -84,15 +84,15 @@
     "baseline_name": "HardSemantic-AStar",
     "scene_name": "office0",
     "num_episodes": 50,
-    "sr_pct": 30.0,
+    "sr_pct": 32.0,
     "goal_reached_pct": 100.0,
-    "collision_free_pct": 30.0,
-    "spl": 0.3,
-    "violation_rate_pct": 13.42,
-    "min_clearance_m": -0.0395,
-    "avg_path_length_m": 2.753,
-    "latency_p50_ms": 0.017,
-    "latency_p99_ms": 16.358,
+    "collision_free_pct": 32.0,
+    "spl": 0.32,
+    "violation_rate_pct": 12.49,
+    "min_clearance_m": -0.0334,
+    "avg_path_length_m": 2.7507,
+    "latency_p50_ms": 0.006,
+    "latency_p99_ms": 4.013,
     "planner_status": "ok"
   },
   {
@@ -107,8 +107,8 @@
     "violation_rate_pct": 0.0,
     "min_clearance_m": 0.0765,
     "avg_path_length_m": 2.2169,
-    "latency_p50_ms": 1.982,
-    "latency_p99_ms": 24.081,
+    "latency_p50_ms": 2.284,
+    "latency_p99_ms": 5.133,
     "planner_status": "plan_b_self_3dgs"
   },
   {
@@ -123,8 +123,8 @@
     "violation_rate_pct": 0.0,
     "min_clearance_m": 0.0902,
     "avg_path_length_m": 1.1323,
-    "latency_p50_ms": 2.154,
-    "latency_p99_ms": 4.953,
+    "latency_p50_ms": 2.488,
+    "latency_p99_ms": 4.243,
     "planner_status": "fallback_local_cbf"
   }
 ]
