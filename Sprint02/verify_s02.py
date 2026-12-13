@@ -116,10 +116,13 @@ def check_standard_pilot_p2(s02_dir: str) -> bool:
         print(f" [-] FAIL | 4. Pilot P2 chuan (4 cau hinh)               | Chi co {len(runs)}/4 luot")
         return False
 
+    root_dir = os.path.abspath(os.path.join(s02_dir, ".."))
     all_runs_ok = True
     details = []
     for r in runs:
-        ply_p = os.path.join(s02_dir, r["ply_rel_path"])
+        ply_name = os.path.basename(r["ply_rel_path"])
+        canonical_p = os.path.join(root_dir, "models", ply_name)
+        ply_p = canonical_p if os.path.isfile(canonical_p) else os.path.join(s02_dir, r["ply_rel_path"])
         is_bin, n_v, n_p = parse_ply_header(ply_p)
         expected_steps = 7000 if r["resolution_label"] == "half-res" else 30000
         densified = r["final_gaussians"] > r["init_gaussians"]
