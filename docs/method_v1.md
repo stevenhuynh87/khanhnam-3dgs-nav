@@ -2,7 +2,7 @@
 
 - **Đề tài**: Semantic 3DGS Real-time Path Planning
 - **Học viên**: Đỗ Hoàng Khánh Nam | **Cố vấn**: TS. Huỳnh Võ Trung Dũng
-- **Phiên bản**: `v1.0` (Sprint S05 — Gate G2 Prototype, 12/12/2026)
+- **Phiên bản**: `v1.0` (Sprint S05 — Gate G2 Prototype, cập nhật 13/12/2026 theo nhãn thật 6 lớp Replica-Dataset v1.0)
 - **Mã nguồn chuẩn**: [`Sprint05/src/`](../Sprint05/src/)
 
 ---
@@ -67,4 +67,4 @@ $$\min_{v, \omega, s \ge 0} \frac{1}{2}\Big((v - v_{\text{nom}})^2 + w_\omega(\o
 
 $$\text{s.t.}\quad \nabla_p h_{\text{PSSF}}(p_{\text{ctrl}})^\top J(\theta) \begin{bmatrix} v \\ \omega \end{bmatrix} + \gamma\, h_{\text{PSSF}}(p_{\text{ctrl}}) + s \ge 0, \quad v \in [-0.3, 1.0],\ \omega \in [-2.0, 2.0]$$
 
-Giải trực tiếp bằng `OSQP` (dự phòng `SLSQP`), đạt độ trễ **P50 = 2.34–2.88 ms** (P99 $\le 3.84\text{ ms}$), đáp ứng dư dả tần số điều khiển 20 Hz (50 ms).
+Giải trực tiếp bằng `OSQP` (dự phòng `SLSQP`), đạt độ trễ **P50 = 1.14–1.69 ms** (P99 $\le 2.34\text{ ms}$), đáp ứng dư dả tần số điều khiển 20 Hz (50 ms).

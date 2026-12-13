@@ -7,6 +7,10 @@ data/
 /results/*
 !/results/S04/
 !/results/S04/*.parquet
+!/results/S05/
+!/results/S05/*.csv
+!/results/S05/*.gif
+!/results/S05/*.png
 /logs/
 
 # Cache & moi truong ao

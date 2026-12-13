@@ -1,0 +1,22 @@
+{
+  "scene_name": "room0",
+  "episode_id": "room0_ep_008",
+  "success": true,
+  "goal_reached": true,
+  "is_collision_free": true,
+  "spl": 1.0,
+  "path_length_m": 2.323,
+  "shortest_path_m": 2.411,
+  "min_clearance_gt_m": 0.1772,
+  "violation_rate_pct": 0.0,
+  "num_steps": 70,
+  "sim_time_s": 3.5,
+  "lifting_time_ms": 206.7,
+  "lifting_acc_pct": 97.08,
+  "pssf_build_ms": 23.0,
+  "step_latency_p50_ms": 0.196,
+  "step_latency_p95_ms": 1.537,
+  "step_latency_p99_ms": 1.695,
+  "video_gif": "results/S05/episode_demo.gif",
+  "summary_png": "results/S05/episode_demo.png"
+}
