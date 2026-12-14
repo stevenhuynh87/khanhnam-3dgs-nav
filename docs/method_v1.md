@@ -37,7 +37,7 @@ Từ $\alpha_i$ với tổng bằng chứng $S_i = \sum_{c=0}^{K-1} \alpha_i^{(c
 
 $$p_i^{(k)} = \frac{\alpha_i^{(k)}}{S_i}, \qquad u_i = \frac{K}{S_i} \in (0, 1]$$
 
-*(Ở Sprint S06, mô-đun **SemCal — C2** sẽ hiệu chuẩn nhiệt độ & Dirichlet trên $P_v$ và $\alpha_i$ để hạ ECE xuống gần 0.)*
+*(Ở Sprint S06, mô-đun **SemCal v0** triển khai bộ hiệu chuẩn **MLP + Cross-Entropy (CE)** nhằm giảm ECE so với bỏ phiếu nhãn cứng hướng tới target giả định trong `RQ_v1.md`; phần hiệu chuẩn **Evidential / Dirichlet** thuộc phạm vi Sprint S07.)*
 
 ---
 
@@ -67,4 +67,4 @@ $$\min_{v, \omega, s \ge 0} \frac{1}{2}\Big((v - v_{\text{nom}})^2 + w_\omega(\o
 
 $$\text{s.t.}\quad \nabla_p h_{\text{PSSF}}(p_{\text{ctrl}})^\top J(\theta) \begin{bmatrix} v \\ \omega \end{bmatrix} + \gamma\, h_{\text{PSSF}}(p_{\text{ctrl}}) + s \ge 0, \quad v \in [-0.3, 1.0],\ \omega \in [-2.0, 2.0]$$
 
-Giải trực tiếp bằng `OSQP` (dự phòng `SLSQP`), đạt độ trễ **P50 = 1.14–1.69 ms** (P99 $\le 2.34\text{ ms}$), đáp ứng dư dả tần số điều khiển 20 Hz (50 ms).
+Giải trực tiếp bằng `OSQP` (dự phòng `SLSQP`), riêng bước `PSSF_CBF_QP_Step` đạt độ trễ **P50 = 1.14–1.69 ms** (P99 $\le 2.34\text{ ms}$, trích [`results/S05/latency.csv`](../results/S05/latency.csv) trên CPU `.venv`). Tổng độ trễ thời gian thực $T_{\text{total}} = T_{\text{semantic}} + T_{\text{3DGS}} + T_{\text{planning}}$ cho Gate G3 được đo tách từng thành phần ở Sprint S06 ([`results/S06/e6_pilot.csv`](../results/S06/e6_pilot.csv)).

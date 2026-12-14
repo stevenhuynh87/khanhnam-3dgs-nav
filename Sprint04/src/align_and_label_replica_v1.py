@@ -13,11 +13,13 @@ Pipeline S04 (hoàn thành trước S05 cho C2 — SemCal):
 """
 
 import argparse
+import csv
 import json
 import math
 import os
 import struct
 import sys
+from collections import Counter
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
@@ -41,28 +43,234 @@ REPLICA_V1_SCENE_MAP = {
 }
 
 
-def map_replica_v1_class_to_nav(class_name: str) -> int:
-    """Ánh xạ tên lớp Replica-Dataset v1.0 -> 6 lớp điều hướng chuẩn (docs/taxonomy.yaml)."""
+NAV_CLASS_NAMES: Dict[int, str] = {
+    0: "floor",
+    1: "rug",
+    2: "wall",
+    3: "furniture",
+    4: "curtain_plant",
+    5: "fragile_electronic",
+}
+
+# Bảng ánh xạ SO KHỚP CHÍNH XÁC (exact-match) đủ 101 lớp Replica-Dataset v1.0 -> 6 lớp điều hướng.
+# Không dùng so chuỗi con (tránh lỗi 'cupboard'->'cup', 'tv-stand'->'tv', 'mattress'->'mat').
+# Lưu ý:
+#   - 'stair' -> 2 (wall/structural obstacle), KHÔNG gán 0 (floor) vì robot unicycle 2D không leo cầu thang.
+#   - 'picture' -> 2 (wall/wall-mounted decor), tách khỏi lớp 5 (fragile_electronic) để không thổi phồng IoU lớp 5.
+#   - 'tv-stand', 'plant-stand', 'wall-cabinet' -> 3 (furniture).
+REPLICA_V1_EXACT_CLASS_TO_NAV: Dict[str, int] = {
+    # 0: floor (chỉ mặt sàn phẳng đi được)
+    "floor": 0,
+    # 1: rug (bề mặt mềm đi qua được)
+    "rug": 1,
+    "mat": 1,
+    # 2: wall / cấu trúc cứng / vật gắn tường không đi qua được
+    "wall": 2,
+    "ceiling": 2,
+    "door": 2,
+    "window": 2,
+    "pillar": 2,
+    "beam": 2,
+    "pipe": 2,
+    "vent": 2,
+    "panel": 2,
+    "handrail": 2,
+    "stair": 2,
+    "switch": 2,
+    "wall-plug": 2,
+    "picture": 2,
+    "logo": 2,
+    # 3: furniture (nội thất cứng & vật cản thông thường không dễ vỡ)
+    "backpack": 3,
+    "bag": 3,
+    "base-cabinet": 3,
+    "basket": 3,
+    "bathtub": 3,
+    "beanbag": 3,
+    "bed": 3,
+    "bench": 3,
+    "bike": 3,
+    "bin": 3,
+    "book": 3,
+    "box": 3,
+    "cabinet": 3,
+    "chair": 3,
+    "chopping-board": 3,
+    "coaster": 3,
+    "cooktop": 3,
+    "countertop": 3,
+    "desk": 3,
+    "desk-organizer": 3,
+    "exercise-ball": 3,
+    "faucet": 3,
+    "handbag": 3,
+    "kitchen-utensil": 3,
+    "knife-block": 3,
+    "nightstand": 3,
+    "pan": 3,
+    "paper-towel": 3,
+    "plant-stand": 3,
+    "pot": 3,
+    "rack": 3,
+    "shelf": 3,
+    "shoe": 3,
+    "shower-stall": 3,
+    "sink": 3,
+    "sofa": 3,
+    "stool": 3,
+    "table": 3,
+    "tissue-paper": 3,
+    "toilet": 3,
+    "toothbrush": 3,
+    "tv-stand": 3,
+    "umbrella": 3,
+    "utensil-holder": 3,
+    "wall-cabinet": 3,
+    "wardrobe": 3,
+    # 4: curtain_plant (vật cản mềm / vải / rèm / cây cảnh)
+    "blanket": 4,
+    "blinds": 4,
+    "cloth": 4,
+    "clothing": 4,
+    "comforter": 4,
+    "curtain": 4,
+    "cushion": 4,
+    "indoor-plant": 4,
+    "pillow": 4,
+    "scarf": 4,
+    "set-of-clothing": 4,
+    "table-runner": 4,
+    "towel": 4,
+    # 5: fragile_electronic (vật dễ vỡ & thiết bị điện tử giá trị cao; đã tách riêng 'picture')
+    "bottle": 5,
+    "bowl": 5,
+    "camera": 5,
+    "candle": 5,
+    "clock": 5,
+    "computer-keyboard": 5,
+    "cup": 5,
+    "desktop-computer": 5,
+    "hair-dryer": 5,
+    "lamp": 5,
+    "laptop": 5,
+    "major-appliance": 5,
+    "microwave": 5,
+    "monitor": 5,
+    "mouse": 5,
+    "phone": 5,
+    "plate": 5,
+    "refrigerator": 5,
+    "remote-control": 5,
+    "sculpture": 5,
+    "small-appliance": 5,
+    "tablet": 5,
+    "tv-screen": 5,
+    "vase": 5,
+}
+
+# Nhãn đặc biệt có trong metadata object của Replica v1.0 (không nằm trong 101 lớp chuẩn)
+REPLICA_V1_SPECIAL_CLASS_TO_NAV: Dict[str, int] = {
+    "undefined": 3,  # Bảo toàn an toàn: coi vùng chưa gán nhãn là vật cản cứng (furniture)
+}
+
+
+def map_replica_v1_class_to_nav(
+    class_name: str,
+    include_picture_in_fragile: bool = False,
+    strict: bool = False,
+) -> int:
+    """
+    Ánh xạ SO KHỚP CHÍNH XÁC tên lớp Replica-Dataset v1.0 -> 6 lớp điều hướng chuẩn (docs/taxonomy.yaml).
+    - Không dùng so chuỗi con.
+    - Nếu gặp lớp lạ ngoài 101 lớp + 'undefined': báo lỗi nếu strict=True, ngược lại ghi cảnh báo và
+      mặc định bảo toàn về lớp 3 (furniture/obstacle).
+    """
     s = class_name.strip().lower()
-    if any(k in s for k in ("rug", "carpet", "mat", "doormat")):
-        return 1
-    if any(k in s for k in ("floor", "ground", "stair")):
-        return 0
-    if any(k in s for k in ("curtain", "plant", "indoor-plant", "blinds", "cloth", "towel", "pillow", "cushion", "blanket", "bedding", "comforter")):
-        return 4
-    if any(k in s for k in ("tv", "screen", "monitor", "computer", "laptop", "lamp", "light", "vase", "glass", "mirror", "clock", "bottle", "cup", "bowl", "plate", "microwave", "oven", "appliance", "camera", "speaker", "picture", "painting", "tablet", "phone")):
+    if include_picture_in_fragile and s == "picture":
         return 5
-    if any(k in s for k in ("wall", "ceiling", "door", "window", "pillar", "column", "beam", "fireplace", "vent", "pipe", "railing", "panel")):
-        return 2
+    if s in REPLICA_V1_EXACT_CLASS_TO_NAV:
+        return REPLICA_V1_EXACT_CLASS_TO_NAV[s]
+    if s in REPLICA_V1_SPECIAL_CLASS_TO_NAV:
+        return REPLICA_V1_SPECIAL_CLASS_TO_NAV[s]
+    if strict:
+        raise KeyError(f"Unmapped Replica v1.0 class: {class_name!r}")
     return 3
 
 
-def load_replica_v1_semantic_mesh(scene_dir: str) -> Tuple[np.ndarray, np.ndarray]:
+def export_replica_v1_mapping_table(info_semantic_path: str, out_dir: str) -> Dict:
+    """Xuất bảng ánh xạ đầy đủ 101 lớp Replica-Dataset v1.0 -> 6 lớp điều hướng ra CSV & JSON."""
+    with open(info_semantic_path, "r", encoding="utf-8") as f:
+        info = json.load(f)
+
+    classes = sorted(info.get("classes", []), key=lambda c: int(c["id"]))
+    rows = []
+    unmapped = []
+    for c in classes:
+        cid = int(c["id"])
+        cname = str(c["name"])
+        if cname.strip().lower() not in REPLICA_V1_EXACT_CLASS_TO_NAV:
+            unmapped.append(cname)
+        nav_id = map_replica_v1_class_to_nav(cname, strict=False)
+        note = ""
+        if cname == "stair":
+            note = "Non-traversable for 2D wheeled unicycle -> class 2 (wall/structure)"
+        elif cname == "picture":
+            note = "Wall-mounted decor separated from class 5 (fragile_electronic) -> class 2"
+        elif cname in ("tv-stand", "plant-stand", "wall-cabinet"):
+            note = "Exact-match -> class 3 (furniture), prevents substring collision"
+        elif cname == "mat":
+            note = "Exact-match -> class 1 (rug), prevents 'mattress' collision"
+        rows.append({
+            "replica_class_id": cid,
+            "replica_class_name": cname,
+            "nav_class_id": nav_id,
+            "nav_class_name": NAV_CLASS_NAMES[nav_id],
+            "note": note,
+        })
+
+    os.makedirs(out_dir, exist_ok=True)
+    csv_path = os.path.join(out_dir, "replica_v1_101_to_6_mapping.csv")
+    with open(csv_path, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(
+            f, fieldnames=["replica_class_id", "replica_class_name", "nav_class_id", "nav_class_name", "note"]
+        )
+        writer.writeheader()
+        writer.writerows(rows)
+
+    summary_counts = {
+        f"{k}:{NAV_CLASS_NAMES[k]}": sum(1 for r in rows if r["nav_class_id"] == k)
+        for k in range(6)
+    }
+    payload = {
+        "total_replica_v1_classes": len(rows),
+        "unmapped_classes": unmapped,
+        "matching_mode": "exact_match",
+        "special_handling": {
+            "undefined": "3:furniture (conservative non-traversable obstacle)",
+            "stair": "2:wall (non-traversable for 2D wheeled robot)",
+            "picture": "2:wall (wall-mounted decor separated from 5:fragile_electronic)",
+        },
+        "nav_class_summary": summary_counts,
+        "mapping": rows,
+    }
+    json_path = os.path.join(out_dir, "replica_v1_101_to_6_mapping.json")
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2, ensure_ascii=False)
+    print(f"[V] Da xuat bang anh xa {len(rows)} lop -> 6 lop (unmapped={len(unmapped)}): {csv_path}")
+    return payload
+
+
+def load_replica_v1_semantic_mesh(
+    scene_dir: str,
+    include_picture_in_fragile: bool = False,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray, Dict[int, str]]:
     """
     Đọc `habitat/mesh_semantic.ply` và `habitat/info_semantic.json` của Replica-Dataset v1.0.
     Trả về:
         verts: (V, 3) float64 tọa độ đỉnh mesh
         vert_nav_labels: (V,) int32 nhãn 6 lớp điều hướng (0..5)
+        vert_oids: (V,) int32 mã object_id gốc
+        obj_id_to_raw_name: ánh xạ object_id -> tên lớp gốc Replica v1.0
     """
     ply_path = os.path.join(scene_dir, "habitat", "mesh_semantic.ply")
     info_path = os.path.join(scene_dir, "habitat", "info_semantic.json")
@@ -75,10 +283,14 @@ def load_replica_v1_semantic_mesh(scene_dir: str) -> Tuple[np.ndarray, np.ndarra
     # Xây bảng object_id -> class_name -> nav_class (0..5)
     class_id_to_name = {int(c["id"]): str(c["name"]) for c in info.get("classes", [])}
     obj_id_to_nav: Dict[int, int] = {}
+    obj_id_to_raw_name: Dict[int, str] = {}
     for obj in info.get("objects", []):
         oid = int(obj["id"])
-        cname = str(obj.get("class_name", class_id_to_name.get(int(obj.get("class_id", -1)), "furniture")))
-        obj_id_to_nav[oid] = map_replica_v1_class_to_nav(cname)
+        cname = str(obj.get("class_name", class_id_to_name.get(int(obj.get("class_id", -1)), "undefined")))
+        obj_id_to_raw_name[oid] = cname
+        obj_id_to_nav[oid] = map_replica_v1_class_to_nav(
+            cname, include_picture_in_fragile=include_picture_in_fragile
+        )
 
     # Parse header PLY (binary_little_endian)
     with open(ply_path, "rb") as f:
@@ -140,6 +352,7 @@ def load_replica_v1_semantic_mesh(scene_dir: str) -> Tuple[np.ndarray, np.ndarra
         v_arr = np.frombuffer(f.read(n_verts * v_dtype.itemsize), dtype=v_dtype, count=n_verts)
         verts = np.stack([v_arr["x"], v_arr["y"], v_arr["z"]], axis=-1).astype(np.float64)
         vert_nav = np.full(n_verts, 3, dtype=np.int32)
+        vert_oid = np.full(n_verts, -1, dtype=np.int32)
 
         # Phân tích schema của element face từ PLY header
         cnt_fmt, cnt_sz = ("B", 1)
@@ -182,7 +395,8 @@ def load_replica_v1_semantic_mesh(scene_dir: str) -> Tuple[np.ndarray, np.ndarra
                     v_idx = f_arr["idx"][:, col]
                     valid = v_idx < n_verts
                     vert_nav[v_idx[valid]] = nav_per_face[valid]
-                return verts, vert_nav
+                    vert_oid[v_idx[valid]] = oids[valid].astype(np.int32)
+                return verts, vert_nav, vert_oid, obj_id_to_raw_name
 
         # Fallback tổng quát cho polygon hỗn hợp (tam giác + tứ giác)
         for _ in range(n_faces):
@@ -199,8 +413,9 @@ def load_replica_v1_semantic_mesh(scene_dir: str) -> Tuple[np.ndarray, np.ndarra
                 for vi in v_idx:
                     if 0 <= vi < n_verts:
                         vert_nav[vi] = nav_c
+                        vert_oid[vi] = int(oid)
 
-    return verts, vert_nav
+    return verts, vert_nav, vert_oid, obj_id_to_raw_name
 
 
 def rigid_icp_align(
@@ -357,13 +572,21 @@ def process_replica_v1_root(replica_v1_dir: str) -> int:
         with open(diag_path, "r", encoding="utf-8") as f:
             s03_diag = json.load(f)
 
+    logs_dir = os.path.join(ROOT_DIR, "Sprint04", "logs")
+    exported_mapping = False
+
     for sc, v1_name in REPLICA_V1_SCENE_MAP.items():
         sc_dir = os.path.join(replica_v1_dir, v1_name)
         if not os.path.isdir(sc_dir):
             print(f" [-] Bo qua {sc}: khong tim thay {sc_dir}")
             continue
 
-        with open(os.path.join(sc_dir, "habitat", "info_semantic.json"), "r", encoding="utf-8") as f:
+        info_path = os.path.join(sc_dir, "habitat", "info_semantic.json")
+        if not exported_mapping:
+            export_replica_v1_mapping_table(info_path, logs_dir)
+            exported_mapping = True
+
+        with open(info_path, "r", encoding="utf-8") as f:
             info = json.load(f)
         g_raw = np.array(info.get("gravity_dir", [0.0, 0.0, -1.0]), dtype=np.float64)
         g_norm = g_raw / (np.linalg.norm(g_raw) + 1e-12)
@@ -371,7 +594,7 @@ def process_replica_v1_root(replica_v1_dir: str) -> int:
 
         gmap = loader.load_scene(sc)
         gs_pts = gmap.means.astype(np.float64)
-        verts, v_nav = load_replica_v1_semantic_mesh(sc_dir)
+        verts, v_nav, v_oid, oid_to_raw = load_replica_v1_semantic_mesh(sc_dir)
         mesh_tilt = estimate_mesh_floor_tilt_deg(verts, v_nav)
 
         # Kiểm tra độ khớp hệ tọa độ theo chiều 3DGS -> mesh ở tọa độ gốc
@@ -395,12 +618,15 @@ def process_replica_v1_root(replica_v1_dir: str) -> int:
             dists, nn = raw_dists, raw_nn
 
         gs_labels = v_nav[nn].astype(np.int32)
+        gs_oids = v_oid[nn].astype(np.int32)
+        is_picture = np.array([oid_to_raw.get(int(o), "") == "picture" for o in gs_oids], dtype=bool)
         med_after = float(np.median(dists))
 
         out_npz = os.path.join(ROOT_DIR, "Sprint03", "meshes_gt", f"{sc}_semantic_v1_labels.npz")
         np.savez_compressed(
             out_npz,
             sem_labels=gs_labels,
+            is_picture=is_picture,
             nn_dist_m=dists.astype(np.float32),
             R=R,
             t=t,
@@ -408,6 +634,14 @@ def process_replica_v1_root(replica_v1_dir: str) -> int:
         )
 
         cls_counts = {str(c): int(np.sum(gs_labels == c)) for c in range(6)}
+        raw_cnt = Counter(oid_to_raw.get(int(o), "undefined") for o in gs_oids)
+        top10_raw = {k: int(v) for k, v in raw_cnt.most_common(10)}
+        gs_scale_xy = np.sqrt(np.maximum(gmap.scales[:, 0], 1e-6) * np.maximum(gmap.scales[:, 1], 1e-6))
+        med_scale_by_cls = {
+            str(c): round(float(np.median(gs_scale_xy[gs_labels == c])), 5)
+            if int(np.sum(gs_labels == c)) > 0 else 0.0
+            for c in range(6)
+        }
         s03_tilt = s03_diag.get(sc, {}).get("tilt_deg", None)
         report[sc] = {
             "v1_scene_dir": v1_name,
@@ -425,6 +659,9 @@ def process_replica_v1_root(replica_v1_dir: str) -> int:
             "gs_to_mesh_median_after_m": round(med_after, 4),
             "num_gaussians": int(len(gs_labels)),
             "class_counts": cls_counts,
+            "picture_gaussians": int(np.sum(is_picture)),
+            "top10_raw_classes": top10_raw,
+            "median_gs_scale_xy_by_class_m": med_scale_by_cls,
         }
         print(
             f"[+] {sc:<8} | grav_tilt={grav_tilt_deg:4.2f}deg | mesh_tilt={mesh_tilt:4.2f}deg "

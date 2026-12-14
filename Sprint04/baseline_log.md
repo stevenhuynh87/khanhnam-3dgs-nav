@@ -3,93 +3,121 @@
 - **Đề tài**: Semantic 3DGS Real-time Path Planning
 - **Sinh viên thực hiện**: Đỗ Hoàng Khánh Nam
 - **Cố vấn hướng dẫn**: TS. Huỳnh Võ Trung Dũng (Steven Huynh)
-- **Khung thời gian**: Sprint S04 *(Cập nhật trên bộ nhãn 6 lớp thật `Replica-Dataset v1.0`: 13/12/2026)*
-- **File kết quả chuẩn**: [`results/S04/baselines.parquet`](../results/S04/baselines.parquet)
+- **Khung thời gian**: Sprint S04 *(Cập nhật sau phản hồi Issue #4: 14/12/2026)*
+- **File kết quả chuẩn**: [`results/S04/baselines.parquet`](../results/S04/baselines.parquet) (300 dòng: B1, B3, B5 × 2 scenes × 50 eps)
 - **File tóm tắt JSON**: [`Sprint04/logs/baselines_summary.json`](./logs/baselines_summary.json)
 
 ---
 
-## 1. Môi trường & Cấu hình Chung (Shared Benchmark Setup)
+## 1. Môi trường, Cấu hình Chung & Cách Tính Geodesic SPL
 
-- **Phần cứng & Môi trường**: NVIDIA GeForce RTX 4050 Laptop (6 GB VRAM, `sm_89`); benchmark mô phỏng chạy trên Python 3.12 `.venv` (`numpy`, `scipy`, `pandas`, `pyarrow`, `osqp`).
-- **Dữ liệu 3DGS & Episodes từ Sprint S03**:
-  - **Replica thật (62 thuộc tính SH bậc 3 + nhãn GT 6 lớp `Replica-Dataset v1.0`)**: `room0` (`73,359` GS, 50 eps đầu từ `Sprint03/episodes/room0_episodes.json`) và `office0` (`39,497` GS, 50 eps đầu từ `Sprint03/episodes/office0_episodes.json`). Tất cả episode đều đạt `shortest_path_m >= 2.00 m`; nhãn 6 lớp thật (`0..5`, gồm `1: rug`, `4: curtain_plant`, `5: fragile_electronic`) được nạp từ `Sprint03/meshes_gt/{scene}_semantic_v1_labels.npz` (chiếu trực tiếp từ `Replica-Dataset v1.0` `habitat/mesh_semantic.ply`, độ khớp hệ tọa độ `6.9–9.1 mm`, không cần ICP).
-  - **Mở rộng HM3D-Semantics (`00861-GLAQ4DNUx5U`)**: `hm3d_GLAQ4DNUx5U_f0` (5 lớp `0,2,3,4,5`, 50 eps) và `hm3d_GLAQ4DNUx5U_f1` (đủ 6 lớp `0..5`, 50 eps) — lưu ý 2 `.ply` HM3D là mẫu bề mặt mesh thực (18 thuộc tính SH0), không phải 3DGS huấn luyện từ RGB-D.
-- **Lát cắt 3DGS (`Sprint04/src/common.py`)**:
-  - Tính độ cao tương đối theo mặt phẳng sàn $z_{\text{rel}} = z - (ax + by + c)$ (dùng `gmap.compute_relative_height()`), cắt dải `z_rel in [0.15, 1.30] m`, `opacity > 0.20`, bán kính hình chiếu hiệu dụng $\text{clip}(\sqrt{s_x s_y}, 0.005, 0.05)\text{ m}$ (tránh các hạt anisotropic mảnh trải dọc tường trên 3DGS thật phồng thành khối vuông chặn phòng), lọc nhiễu floater đơn lẻ (`min_count = 2` trên lưới `0.05 m`).
+- **Phần cứng & Môi trường**:
+  - **Host GPU**: `NVIDIA GeForce RTX 4050 Laptop GPU` (6,141 MiB VRAM, `sm_89`, driver `621.24`), được dùng trong **Docker Linux CUDA** (`PyTorch 2.4.0 + CUDA 12.4 + gsplat==1.5.3`) để huấn luyện 3DGS ở S01–S03.
+  - **Môi trường đánh giá Windows `.venv`**: Python `3.12.13`, `torch 2.14.1+cpu` (`cuda=False`), `numpy`, `scipy`, `pandas`, `pyarrow`, `osqp`, `transformers`. Toàn bộ benchmark baseline và Segmenter 2D trong Sprint S04 chạy trên **CPU**.
 - **Robot Unicycle (`Sprint03/src/unicycle_sim.py`)**: `robot_radius = 0.25 m`, `dt = 0.05 s` (20 Hz), `v in [-0.3, 1.0] m/s`, `omega in [-2.0, 2.0] rad/s`, `max_steps = 400`, `goal_tolerance = 0.25 m`.
-- **Collision Ground-Truth (`Sprint03/src/collision_gt.py`)**: Đánh giá trên lưới Euclidean SDF 2D (`0.05 m`) tại `Sprint03/meshes_gt/{scene}_gt.json` & `{scene}_sdf.npz`; chỉ số `SPL` tính theo đường đi ngắn nhất geodesic `shortest_path_m` (*Anderson et al., 2018*).
+- **Lát cắt 3DGS (`Sprint04/src/common.py`)**: $z_{\text{rel}} = z - (ax + by + c) \in [0.15, 1.30]\text{ m}$, `opacity > 0.20`, bán kính hình chiếu 2D $\text{clip}(\sqrt{s_x s_y}, 0.005, 0.05)\text{ m}$, lọc floater `min_count = 2` trên lưới `0.05 m`.
+- **Cách tính đường đi ngắn nhất Geodesic & SPL (đã sửa theo phản hồi Issue #4)**:
+  - **Nguyên nhân lỗi trước đây**: `shortest_path_m` của S03 được đo bằng A* lưới 8 hướng từ `start` đến **tâm** `goal`. Vì robot dừng ngay khi vào vùng chấp nhận đích bán kính `0.25 m` và di chuyển liên tục (không đi theo lưới 8 hướng bị phóng đại octile), `93.62%` đường đi thành công trên Replica ngắn hơn `shortest_path_s03_grid_m` (`min = 0.8143`, `median = 0.9192`), khiến `SPL ≈ SR` (riêng `office0` thì `SPL == SR` ở mọi dòng).
+  - **Công thức mới (`compute_continuous_geodesic_to_goal_zone` trong [`Sprint04/src/common.py`](./src/common.py))**:
+    1. Chạy A* 8 hướng trên vùng tự do của SDF GT (`sdf > 0.25 m`) từ `start_xy` đến `goal_xy`.
+    2. Thực hiện rút gọn tầm nhìn thẳng (**Line-of-Sight string-pulling**) liên tục trên `CollisionGT` để loại bỏ sai số octile của lưới 8 hướng.
+    3. Cắt chính xác đoạn cuối tại **giao điểm đầu tiên với đường tròn bán kính `goal_tolerance = 0.25 m`** quanh tâm `goal_xy` (khớp điều kiện dừng của `UnicycleSim`).
+    4. Tính `SPL` theo *Anderson et al. (2018)*: $\text{SPL} = \frac{1}{N}\sum_i S_i \frac{l_i^*}{\max(p_i, l_i^*)}$. Cột `shortest_path_s03_grid_m` vẫn được giữ trong parquet để đối chiếu.
+  - **Kiểm chứng tỉ lệ `path_length_m / shortest_path_m` trên các episode thành công**:
+    - **Replica (`baselines.parquet`)**: `min = 1.0029`, `median = 1.0490`, `max = 1.6587`, **`0.0%` ngắn hơn geodesic** (so với cũ: `93.62% < 1.0`).
+    - **HM3D (`hm3d_baselines.parquet`)**: `min = 1.0031`, `median = 1.0369`, `max = 1.2723`, **`0.0%` ngắn hơn geodesic**.
 
 ---
 
-## 2. Bảng Kết Quả Tổng Hợp — Replica 3DGS Thật (2 Scenes × 50 Episodes = 400 Lượt Chạy)
+## 2. Bảng Kết Quả Tổng Hợp — Replica 3DGS Thật (3 Baselines × 2 Scenes × 50 Episodes = 300 Lượt Chạy)
 
-Số liệu trích trực tiếp từ [`results/S04/baselines.parquet`](../results/S04/baselines.parquet) và [`Sprint04/logs/baselines_summary.json`](./logs/baselines_summary.json):
+Trích trực tiếp từ [`results/S04/baselines.parquet`](../results/S04/baselines.parquet) và [`Sprint04/logs/baselines_summary.json`](./logs/baselines_summary.json) (nhãn GT 6 lớp exact-match `Replica-Dataset v1.0`, `SPL` geodesic liên tục tới biên `0.25 m`):
 
 | Baseline ID | Phương pháp | Scene | Episodes | SR (%) ↑ | Goal Reached (%) | Collision-Free (%) ↑ | SPL ↑ | Violation Rate (%) ↓ | Min Clearance (m) ↑ | Avg Path (m) | Latency P50 / P99 (ms) ↓ |
 |:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **B1** | `Occupancy-AStar` | `room0` | 50 | 40.0 | 98.0 | 42.0 | 0.3841 | 11.14 | +0.0102 | 3.7357 | 0.006 / 2.803 |
-| **B3** | `HardSemantic-AStar` | `room0` | 50 | **44.0** | 98.0 | 46.0 | **0.4238** | 9.49 | +0.0193 | 3.7545 | 0.006 / 3.057 |
-| **B4** | `B4-PlanB-3DGS-Corridor` | `room0` | 50 | 26.0 | 26.0 | **100.0** | 0.2558 | **0.00** | +0.1119 | 1.6865 | 2.532 / 7.246 |
-| **B5** | `Geom-CBF-QP` | `room0` | 50 | 26.0 | 26.0 | **100.0** | 0.2600 | **0.00** | **+0.1361** | 1.1606 | 2.498 / 4.498 |
-| **B1** | `Occupancy-AStar` | `office0` | 50 | 30.0 | 100.0 | 30.0 | 0.3000 | 13.42 | -0.0395 | 2.7530 | 0.006 / 3.564 |
-| **B3** | `HardSemantic-AStar` | `office0` | 50 | 32.0 | 100.0 | 32.0 | 0.3200 | 12.49 | -0.0334 | 2.7507 | 0.006 / 4.013 |
-| **B4** | `B4-PlanB-3DGS-Corridor` | `office0` | 50 | **68.0** | 68.0 | **100.0** | **0.6800** | **0.00** | +0.0765 | 2.2169 | 2.284 / 5.133 |
-| **B5** | `Geom-CBF-QP` | `office0` | 50 | 16.0 | 16.0 | **100.0** | 0.1600 | **0.00** | **+0.0902** | 1.1323 | 2.488 / 4.243 |
+| **B1** | `Occupancy-AStar` | `room0` | 50 | 40.0 | 98.0 | 42.0 | 0.3642 | 11.14 | +0.0102 | 3.7357 | 0.030 / 14.754 |
+| **B3** | `HardSemantic-AStar` | `room0` | 50 | **44.0** | 98.0 | 46.0 | **0.4018** | 9.87 | +0.0162 | 3.7560 | 0.029 / 15.524 |
+| **B5** | `Geom-CBF-QP` *(3DGS baseline)* | `room0` | 50 | 26.0 | 26.0 | **100.0** | 0.2490 | **0.00** | **+0.1361** | 1.1606 | 5.989 / 182.028 |
+| **B1** | `Occupancy-AStar` | `office0` | 50 | 30.0 | 100.0 | 30.0 | 0.2868 | 13.42 | -0.0395 | 2.7530 | 0.006 / 3.799 |
+| **B3** | `HardSemantic-AStar` | `office0` | 50 | **32.0** | 100.0 | 32.0 | **0.3062** | 12.49 | -0.0334 | 2.7507 | 0.006 / 5.118 |
+| **B5** | `Geom-CBF-QP` *(3DGS baseline)* | `office0` | 50 | 16.0 | 16.0 | **100.0** | 0.1481 | **0.00** | **+0.0902** | 1.1323 | 11.967 / 21.221 |
+
+> **Ghi chú B4 (Splat-Nav / SAFER-Splat)**: Không khả dụng sau kiểm tra Pilot P3 (xem Mục 3.4 và [`Sprint04/logs/pilot_p3_splatnav_attempt.json`](./logs/pilot_p3_splatnav_attempt.json)). Theo đúng quy tắc Issue #4, dùng **B5 (`Geom-CBF-QP`)** làm baseline 3DGS và **không đặt tên B4 cho planner tự cài mới**.
 
 ### 2.1. Benchmark Mở Rộng trên Dữ Liệu Thực HM3D-Semantics (`00861-GLAQ4DNUx5U`, 2 Tầng × 50 Episodes)
 
-Nguồn kết quả: [`results/S04/hm3d_baselines.parquet`](../results/S04/hm3d_baselines.parquet) và [`Sprint04/logs/hm3d_baselines_summary.json`](./logs/hm3d_baselines_summary.json):
+Nguồn kết quả: [`results/S04/hm3d_baselines.parquet`](../results/S04/hm3d_baselines.parquet) và [`Sprint04/logs/hm3d_baselines_summary.json`](./logs/hm3d_baselines_summary.json) *(lưu ý: 2 file `.ply` HM3D là mẫu bề mặt mesh thực 18p SH0, không phải 3DGS huấn luyện từ RGB-D)*:
 
 | Baseline ID | Phương pháp | Tầng HM3D | Episodes | SR (%) ↑ | Goal Reached (%) | Collision-Free (%) ↑ | SPL ↑ | Violation Rate (%) ↓ | Min Clearance (m) ↑ | Avg Path (m) | Latency P50 / P99 (ms) ↓ |
 |:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **B1** | `Occupancy-AStar` | `hm3d_GLAQ4DNUx5U_f0` | 50 | 36.0 | 96.0 | 38.0 | 0.3173 | 6.77 | -0.0493 | 8.6435 | 0.006 / 2.407 |
-| **B3** | `HardSemantic-AStar` | `hm3d_GLAQ4DNUx5U_f0` | 50 | **40.0** | 98.0 | 40.0 | **0.3529** | 6.41 | -0.0530 | 8.8094 | 0.006 / 2.063 |
-| **B4** | `B4-PlanB-3DGS-Corridor` | `hm3d_GLAQ4DNUx5U_f0` | 50 | 30.0 | 30.0 | **100.0** | 0.2698 | **0.00** | **+0.2187** | 2.0658 | 0.000 / 4.213 |
-| **B5** | `Geom-CBF-QP` | `hm3d_GLAQ4DNUx5U_f0` | 50 | 24.0 | 24.0 | **100.0** | 0.2221 | **0.00** | +0.1375 | 2.4858 | 2.924 / 19.991 |
-| **B1** | `Occupancy-AStar` | `hm3d_GLAQ4DNUx5U_f1` | 50 | 38.0 | 100.0 | 38.0 | 0.2691 | 5.61 | -0.0487 | 8.9631 | 0.028 / 13.619 |
-| **B3** | `HardSemantic-AStar` | `hm3d_GLAQ4DNUx5U_f1` | 50 | **48.0** | 100.0 | 48.0 | **0.3604** | 4.83 | -0.0373 | 8.9632 | 0.006 / 5.279 |
-| **B4** | `B4-PlanB-3DGS-Corridor` | `hm3d_GLAQ4DNUx5U_f1` | 50 | 32.0 | 32.0 | **100.0** | 0.2794 | **0.00** | **+0.2305** | 2.2155 | 0.000 / 4.156 |
-| **B5** | `Geom-CBF-QP` | `hm3d_GLAQ4DNUx5U_f1` | 50 | 22.0 | 22.0 | **100.0** | 0.1899 | **0.00** | +0.1052 | 2.4842 | 2.567 / 18.149 |
+| **B1** | `Occupancy-AStar` | `hm3d_GLAQ4DNUx5U_f0` | 50 | 36.0 | 96.0 | 38.0 | 0.3425 | 6.77 | -0.0493 | 8.6435 | 0.030 / 13.196 |
+| **B3** | `HardSemantic-AStar` | `hm3d_GLAQ4DNUx5U_f0` | 50 | **40.0** | 98.0 | 40.0 | **0.3799** | 6.41 | -0.0530 | 8.8094 | 0.006 / 2.052 |
+| **B5** | `Geom-CBF-QP` | `hm3d_GLAQ4DNUx5U_f0` | 50 | 24.0 | 24.0 | **100.0** | 0.2255 | **0.00** | **+0.1375** | 2.4858 | 2.633 / 23.609 |
+| **B1** | `Occupancy-AStar` | `hm3d_GLAQ4DNUx5U_f1` | 50 | 38.0 | 100.0 | 38.0 | 0.3681 | 5.61 | -0.0487 | 8.9631 | 0.006 / 3.221 |
+| **B3** | `HardSemantic-AStar` | `hm3d_GLAQ4DNUx5U_f1` | 50 | **48.0** | 100.0 | 48.0 | **0.4648** | 4.83 | -0.0373 | 8.9632 | 0.006 / 3.527 |
+| **B5** | `Geom-CBF-QP` | `hm3d_GLAQ4DNUx5U_f1` | 50 | 22.0 | 22.0 | **100.0** | 0.2089 | **0.00** | **+0.1052** | 2.4842 | 2.627 / 22.219 |
 
 ---
 
-## 3. Nhật Ký Chi Tiết Từng Baseline
+## 3. Nhật Ký Chi Tiết Từng Baseline & Pilot P3
 
-### 3.1. Baseline B1 — `A* trên occupancy` (`Occupancy-AStar`)
-- **Tham số**: `resolution = 0.05 m`, lát cắt $z_{\text{rel}} \in [0.15, 1.30]\text{ m}$, `opacity > 0.20`, `min_count = 2`, nở vật cản `0.25 + 0.05 = 0.30 m`. Không dùng `sem_labels`.
-- **Quan sát**: Đạt `98%–100%` `goal_reached` với độ trễ cực thấp (`P50 = 0.006–0.031 ms`). Tuy nhiên, do bám đường rút gọn Line-of-Sight mà không có bộ lọc an toàn động học liên tục (CBF), robot quẹt mép vật cản ở góc hẹp: tỷ lệ vi phạm `11.14%–13.42%` trên Replica và `5.61%–6.77%` trên HM3D, kéo `SR` xuống `30%–40%`.
+### 3.1. Baseline B1 — `Occupancy-AStar`
+- **Tham số**: `resolution = 0.05 m`, $z_{\text{rel}} \in [0.15, 1.30]\text{ m}$, `opacity > 0.20`, `min_count = 2`, nở vật cản `0.30 m`. Không dùng `sem_labels`.
+- **Quan sát**: Đạt `96%–100%` `goal_reached` với độ trễ rất thấp (`P50 = 0.006–0.030 ms`), nhưng thiếu CBF ở cấp điều khiển nên quẹt mép vật cản ở lối hẹp (`Viol = 11.14%–13.42%` trên Replica, `5.61%–6.77%` trên HM3D).
 
-### 3.2. Baseline B3 — `A* lưới ngữ nghĩa nhãn cứng` (`HardSemantic-AStar`)
-- **Tham số**: Dùng `sem_labels` rời rạc (`0: floor`, `1: rug`, `2: wall`, `3: furniture`, `4: curtain_plant`, `5: fragile_electronic`), vùng đệm chi phí `soft_halo = 1.5` (class 4) và `fragile_halo = 4.0` (class 5).
-- **Quan sát**:
-  - Trên **Replica (`room0`, `office0`) với nhãn GT 6 lớp thật `Replica-Dataset v1.0`**: B3 **vượt nhất quán B1 trên cả 2 scene** nhờ loại bỏ vật cản giả trên thảm (`1: rug` đi được) và né vùng đệm quanh `4: curtain_plant` & `5: fragile_electronic`: `room0` tăng `SR 40.0% -> 44.0%`, `SPL 0.3841 -> 0.4238`, giảm `Viol 11.14% -> 9.49%`; `office0` tăng `SR 30.0% -> 32.0%`, `SPL 0.3000 -> 0.3200`, giảm `Viol 13.42% -> 12.49%`.
-  - Trên **HM3D-Semantics** (có nhãn ngữ nghĩa thật 5–6 lớp): B3 tiếp tục cải thiện rõ rệt so với B1 ở cả hai tầng (`f0`: `SR 36.0% -> 40.0%`, `SPL 0.3173 -> 0.3529`, `Viol 6.77% -> 6.41%`; `f1`: `SR 38.0% -> 48.0%`, `SPL 0.2691 -> 0.3604`, `Viol 5.61% -> 4.83%`). Tuy vậy, thiếu CBF ở cấp điều khiển vẫn để sót `4.83%–12.49%` vi phạm.
+### 3.2. Baseline B3 — `HardSemantic-AStar`
+- **Tham số**: Dùng `sem_labels` rời rạc exact-match 6 lớp (`0..5`), vùng đệm chi phí `soft_halo = 1.5` (class 4) và `fragile_halo = 4.0` (class 5).
+- **Quan sát**: Vượt nhất quán B1 trên cả 4/4 scene (`room0`: SR `40% -> 44%`, SPL `0.3642 -> 0.4018`, Viol `11.14% -> 9.87%`; `office0`: SR `30% -> 32%`, SPL `0.2868 -> 0.3062`, Viol `13.42% -> 12.49%`; `HM3D f0/f1`: SR `36%/38% -> 40%/48%`). Tuy nhiên vẫn còn `4.83%–12.49%` Violation Rate do không có bộ lọc an toàn liên tục.
 
-### 3.3. Baseline B5 — `CBF hình học` (`Geom-CBF-QP`)
-- **Tham số**: $\gamma = 1.5$, $l_{\text{offset}} = 0.05\text{ m}$, Top-$K = 16$ Gaussian gần nhất (`cKDTree`), `safety_margin = 0.01 m`, hộp điều khiển $v \in [-0.3, 1.0]\text{ m/s}$, solver `OSQP`.
-- **Quan sát**: Bảo đảm tuyệt đối **0.00% Violation Rate** (`100%` không va chạm, `Min Clearance` luôn dương `+0.090 m` đến `+0.138 m`) trên cả 4 scene Replica & HM3D. Hạn chế: do áp dụng rào cản hình học đồng nhất quanh mọi hạt Gaussian, robot hay bị dừng bảo toàn trước lối hẹp (`SR = 16%–26%`, `P50 = 2.48–14.93 ms` khi OSQP phải kích hoạt liên tục).
+### 3.3. Baseline B5 — `Geom-CBF-QP` (Baseline 3DGS chính)
+- **Tham số**: $\gamma = 1.5$, $l_{\text{offset}} = 0.05\text{ m}$, Top-$K = 16$ Gaussian (`cKDTree`), `safety_margin = 0.01 m`, $v \in [-0.3, 1.0]\text{ m/s}$, solver `OSQP`.
+- **Quan sát**: Giữ tuyệt đối **`0.00%` Violation Rate** (`100%` collision-free, `Min Clearance` dương `+0.0902 m` đến `+0.1375 m`) trên cả 4/4 scene. Hạn chế: bảo toàn hình học đồng nhất gây kẹt cục bộ trước lối hẹp (`SR = 16%–26%`, `SPL = 0.1481–0.2490`), tạo động lực trực tiếp cho **PSSF (C1)** và **SemCal (C2)** ở S05–S07.
 
-### 3.4. Baseline B4 — Pilot P3: `Splat-Nav` và Plan B
-- **Trạng thái Pilot P3**:
-  - Đã áp dụng nhánh **Plan B (`plan_b_self_3dgs`)**: `B4-PlanB-3DGS-Corridor` (hành lang ellipsoid hai tầng lề `r + 0.08 = 0.33 m` / dự phòng phòng hẹp `r + 0.04 = 0.29 m` + làm mượt Chaikin + CBF hình học cục bộ $\gamma = 1.8$), ghi rõ trong cột `planner_status`.
-  - **Lý do kỹ thuật**: Môi trường `.venv` Windows hiện dùng PyTorch CPU (không có CUDA runtime ngoài Docker) và chưa biên dịch repo ngoài `Splat-Nav` / `SAFER-Splat` trong `Sprint04/external/`. Theo đúng quy tắc rủi ro Issue #4 (*Splat-Nav lỗi → SAFER-Splat → tự cài baseline 3DGS và ghi rõ*), nhóm sử dụng `B4-PlanB-3DGS-Corridor` làm baseline 3DGS tự cài.
-  - **Quan sát**: Duy trì **0.00% Violation Rate** trên cả 4 scene; đạt **SR cao nhất trên `office0` (`68.0%`, SPL `0.6800`, P50 `2.284 ms`)**, `26.0%` trên `room0` và `30%–32%` trên HM3D.
+### 3.4. Pilot P3 — Đánh giá `Splat-Nav` & `SAFER-Splat` (Quy tắc Fallback sang B5)
+- **Log chẩn đoán**: [`Sprint04/logs/pilot_p3_splatnav_attempt.json`](./logs/pilot_p3_splatnav_attempt.json) (sinh tự động bởi [`Sprint04/src/baseline_b4_splatnav.py`](./src/baseline_b4_splatnav.py)).
+- **Giải thích chênh lệch RTX 4050 vs PyTorch CPU**: Máy host có `NVIDIA GeForce RTX 4050 Laptop GPU` (6,141 MiB VRAM, driver `621.24`), được sử dụng trong Docker Linux CUDA cho huấn luyện `gsplat` ở S01–S03. Tuy nhiên, môi trường mô phỏng Windows `.venv` (Python `3.12.13`) cài bản PyPI mặc định **`torch 2.14.1+cpu` (`cuda=False`)**.
+- **Các lỗi / rào cản cụ thể của `Splat-Nav` & `SAFER-Splat`**:
+  1. Thiếu các thư viện phụ thuộc bắt buộc trong `.venv`: `nerfstudio=False`, `cvxpy=False`, `polytope=False` (Splat-Nav), `casadi=False` (SAFER-Splat), `torch.cuda.is_available()=False`.
+  2. Không tương thích định dạng bản đồ: cả `StanfordMSL/SplatNav` và `StanfordMSL/SAFER-Splat` đều yêu cầu checkpoint `nerfstudio` (`splatfacto` + `config.yml`), trong khi 8 bản đồ 3DGS của dự án là file `.ply` độc lập 62 thuộc tính SH3 tại `models/`.
+  3. Repo ngoài chưa cài trong `Sprint04/external/`.
+- **Quyết định theo đúng quy tắc Issue #4**: Không gán nhãn `B4` cho một planner tự cài mới; sử dụng **B5 (`Geom-CBF-QP`)** làm baseline 3DGS chính trong `results/S04/baselines.parquet` và `docs/reports/S04.md`.
 
 ---
 
-## 4. Khảo sát & Benchmark Thật Segmenter 2D (Task 5)
+## 4. Ánh Xạ Chính Xác 101→6 Lớp `Replica-Dataset v1.0` & Phân Tích Mật Độ Gaussian
 
-Báo cáo đo thực tế trên ảnh RGB thật `data/Replica/room0/color/0.jpg` (`512×512`) lưu tại [`Sprint04/logs/segmenter_2d_benchmark.json`](./logs/segmenter_2d_benchmark.json) kèm ảnh phân đoạn 6 lớp trực quan tại [`Sprint04/logs/room0_segformer_b2_pred.png`](./logs/room0_segformer_b2_pred.png).
+- **Đổi sang so khớp chính xác (exact-match)**: Hàm `map_replica_v1_class_to_nav` trong [`Sprint04/src/align_and_label_replica_v1.py`](./src/align_and_label_replica_v1.py) đã bỏ hoàn toàn so chuỗi con, thay bằng từ điển exact-match đủ **101/101 lớp** (`unmapped = 0`). Bảng đầy đủ xuất tại [`Sprint04/logs/replica_v1_101_to_6_mapping.csv`](./logs/replica_v1_101_to_6_mapping.csv) và [`Sprint04/logs/replica_v1_101_to_6_mapping.json`](./logs/replica_v1_101_to_6_mapping.json):
+  - **Sửa lỗi chuỗi con**: `tv-stand`, `plant-stand`, `wall-cabinet` → `3 (furniture)`; `cupboard`/`mattress` không bị khớp nhầm `cup`/`mat`.
+  - **`stair` → `2 (wall/structural obstacle)`** (không còn là sàn đi được `0` vì robot unicycle 2D không leo cầu thang).
+  - **`picture` → `2 (wall/wall-mounted decor)`** (tách khỏi lớp `5: fragile_electronic`).
+  - **`undefined`** (nhãn đặc biệt trong metadata Replica v1.0): gán tường minh về `3 (furniture)` theo nguyên tắc bảo toàn an toàn (không âm thầm rơi vào nhánh mặc định).
+- **Giải thích vì sao lớp `4 (curtain_plant)` chiếm ~35% Gaussian mỗi phòng trong khi `floor` ở `room0` chỉ có `1,876` hạt** (trích từ [`Sprint04/logs/replica_v1_alignment_report.json`](./logs/replica_v1_alignment_report.json)):
+  - Trong `room0` (`73,359` GS): **`blinds` (mành rèm sọc) chiếm tới `22,066` GS (`30.1%`)**, cộng thêm `cushion` (`3,178`), `blanket` (`548`), `indoor-plant` (`196`) tạo thành `25,991` GS (`35.4%`) của lớp 4.
+  - **Nguyên nhân vật lý trong 3DGS Adaptive Densification**: Các bề mặt có tần số không gian và độ tương phản cao như mành rèm (`blinds`) kích hoạt `split/clone` rất mạnh tạo ra hàng chục nghìn hạt cực nhỏ — **bán kính 2D trung vị $\sqrt{s_x s_y}$ của lớp 4 chỉ là `1.11 mm` (`0.00111 m`)**. Ngược lại, sàn phẳng đơn sắc (`floor`) chỉ cần rất ít hạt lớn để phủ kín bề mặt — **bán kính trung vị của lớp 0 là `35.80 mm` (`0.03580 m`), lớn gấp `32.2×` về bán kính (~1,000× về diện tích!)** so với lớp 4; đồng thời phần lớn diện tích sàn `room0` bị thảm (`rug`: `4,195` GS, bán kính trung vị `24.88 mm`) che phủ, nên số hạt `floor` lộ ra chỉ là **`1,876` GS (`2.56%`)**.
 
-| Ứng viên Mô hình | Checkpoint HuggingFace | Tham số | Xuất Logits từng pixel | Độ trễ đo thật (CPU `.venv`) | FPS (CPU) | Ghi chú chọn cho S05–S09 |
-|:---|:---|:---:|:---:|:---:|:---:|:---|
-| **SegFormer-B2** *(Được chọn)* | `nvidia/segformer-b2-finetuned-ade-512-512` | 27.46M | Có (`[1, 150, 128, 128]`) | **629.98 ms** | **1.59** | Tách sắc nét vật dễ vỡ (`lamp`, `vase`, `painting`: `3.7%` pixel), xuất dense logits cho SemCal/PSSF |
-| **SegFormer-B0** *(Đối chứng nhẹ)* | `nvidia/segformer-b0-finetuned-ade-512-512` | 3.75M | Có (`[1, 150, 128, 128]`) | **211.38 ms** | **4.73** | Nhanh hơn 3×, dùng làm đối chứng tốc độ/chất lượng cho thí nghiệm E4 ở S09 |
-| **Mask2Former-Swin-Small** | `facebook/mask2former-swin-small-ade-semantic` | 69.0M | Có | Chưa tải (nặng 2.5× B2) | — | Dự phòng nếu cần biên vật nhỏ sắc nét hơn |
+---
 
-- **Đối chiếu định lượng Lifting 3D trên nhãn GT 6 lớp thật `Replica-Dataset v1.0` (`room0`, 12 khung RGB-D thật, phủ `92.75%` số Gaussian, [`Sprint04/logs/room0_segformer_b2_lifted_summary.json`](./logs/room0_segformer_b2_lifted_summary.json))**:
-  - **SegFormer-B2**: `mIoU = 40.05%` (`+3.82%` so với B0), nổi bật ở lớp `3 (furniture): 70.44%` IoU (`+14.01%`) và đặc biệt lớp rủi ro cao **`5 (fragile_electronic): 91.45%` IoU** (`+23.34%` so với B0).
-  - **SegFormer-B0**: `mIoU = 36.23%`, `3 (furniture): 56.43%`, `5 (fragile_electronic): 68.11%` (nhanh hơn 4.2×: `2.10 s` vs `8.92 s` cho 12 khung CPU).
-  - Cả hai mô hình zero-shot ADE20K đều có `IoU(1: rug) = 0.0%` do lệch domain → khẳng định sự cần thiết của **SemCal (C2)** ở S06–S07.
-- **Kết luận Task 5**: Chốt **SegFormer-B2** (`nvidia/segformer-b2-finetuned-ade-512-512`) làm Segmenter 2D chính cho Sprint S05 (`lift.py`) và S09 (`E4`); giữ **SegFormer-B0** làm đối chứng tốc độ cho thí nghiệm E4.
+## 5. Benchmark Segmenter 2D (CPU) & Ablation Tách Riêng Tranh Treo Tường (`picture`/`painting`)
+
+### 5.1. Benchmark Tốc Độ Đơn Khung trên CPU (`data/Replica/room0/color/0.jpg`, `512×512`)
+Nguồn: [`Sprint04/logs/segmenter_2d_benchmark.json`](./logs/segmenter_2d_benchmark.json) (chạy trên **CPU**, `torch 2.14.1+cpu`, `cuda_available = false`):
+
+| Mô hình | Checkpoint HuggingFace | Tham số | Thiết bị đo | Độ trễ (ms) | FPS | Logits |
+|:---|:---|:---:|:---:|:---:|:---:|:---:|
+| **SegFormer-B2** *(Chọn cho S05)* | `nvidia/segformer-b2-finetuned-ade-512-512` | 27.46M | **CPU** | **590.19 ms** | **1.69** | `[1, 150, 128, 128]` |
+| **SegFormer-B0** *(Đối chứng E4)* | `nvidia/segformer-b0-finetuned-ade-512-512` | 3.75M | **CPU** | **131.73 ms** | **7.59** | `[1, 150, 128, 128]` |
+
+### 5.2. Lifting 3D 12 Khung `room0` vs GT `Replica-Dataset v1.0` (Tách Riêng vs Gộp Tranh Treo Tường)
+Nguồn: [`Sprint04/logs/room0_segformer_b2_lifted_summary.json`](./logs/room0_segformer_b2_lifted_summary.json) (độ phủ quan sát `92.75%`, chạy trên **CPU**):
+
+| Mô hình | Cấu hình ánh xạ `picture`/`painting` | Thiết bị | Accuracy (%) | mIoU (%) | IoU 0 (`floor`) | IoU 1 (`rug`) | IoU 2 (`wall`) | IoU 3 (`furn`) | IoU 4 (`curt`) | **IoU 5 (`fragile`)** |
+|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **SegFormer-B2** | **Tách riêng → lớp 2 `wall` (Chuẩn)** | CPU | 55.06 | **37.02** | 29.77 | 0.00 | 44.37 | **70.84** | 12.35 | **64.80** |
+| **SegFormer-B0** | **Tách riêng → lớp 2 `wall` (Chuẩn)** | CPU | **57.01** | 32.81 | 31.26 | 0.00 | 48.02 | 57.33 | 21.37 | **38.86** |
+| *SegFormer-B2* | *Gộp vào lớp 5 (Đối chứng cũ)* | CPU | *54.64* | *40.11* | *29.77* | *0.00* | *36.34* | *70.86* | *12.35* | ***91.33*** |
+| *SegFormer-B0* | *Gộp vào lớp 5 (Đối chứng cũ)* | CPU | *55.44* | *36.24* | *31.25* | *0.00* | *40.26* | *56.69* | *21.37* | ***67.84*** |
+
+- **3 nhận xét quan trọng**:
+  1. **Ảnh hưởng của tranh treo tường (`picture`: `5,997` GS trong `room0`)**: Khi tách riêng tranh treo tường sang lớp `2 (wall)`, IoU lớp `5 (fragile_electronic)` của **SegFormer-B2 giảm mạnh `-26.53%`** (từ `91.33%` xuống **`64.80%`**), và của **B0 giảm `-28.98%`** (từ `67.84%` xuống **`38.86%`**). Con số `91.45%` trước đây quả thật bị thổi phồng do tranh treo tường diện tích lớn dễ phân đoạn. Tuy vậy, trên nhóm vật dễ vỡ thật (`lamp`, `vase`, `plate`, `candle`), **B2 vẫn vượt B0 tới `+25.94%`** (`64.80%` vs `38.86%`) và vượt `+13.51%` ở lớp `3 (furniture)`.
+  2. **Accuracy tổng của B0 cao hơn B2**: Ở cả hai cấu hình, **SegFormer-B0 đạt Accuracy tổng cao hơn B2** (`57.01%` vs `55.06%` khi tách tranh; `55.44%` vs `54.64%` khi gộp tranh) do B0 dự đoán tốt hơn ở các lớp nền chiếm nhiều Gaussian (`wall` `48.02%` vs `44.37%`, `curtain/blinds` `21.37%` vs `12.35%`). Tuy nhiên, B2 vượt trội về `mIoU` (`37.02%` vs `32.81%`) và đặc biệt ở các lớp vật cản rủi ro cao (`furniture`, `fragile_electronic`) — yếu tố quyết định cho SSV/PSSF.
+  3. **Benchmark đang chạy trên CPU**: Toàn bộ độ trễ `590.19 ms` (B2) và `131.73 ms` (B0) là đo trên CPU (`.venv` PyTorch CPU), chưa phải tốc độ suy luận GPU RTX 4050 (sẽ chạy trong Docker CUDA ở S05–S06). Cả hai mô hình đều bị `IoU(1: rug) = 0.0%` zero-shot → khẳng định vai trò bắt buộc của **SemCal (C2)** ở S06–S07.

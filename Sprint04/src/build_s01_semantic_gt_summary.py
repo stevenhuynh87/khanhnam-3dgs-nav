@@ -95,14 +95,17 @@ def lift_replica_room0_with_real_segformer(
     num_frames: int = 12,
     model_id: str = "nvidia/segformer-b2-finetuned-ade-512-512",
     model_tag: str = "SegFormer-B2",
+    include_picture_in_fragile: bool = False,
 ) -> Dict:
     """Chạy SegFormer thật trên num_frames khung RGB-D của data/Replica/room0/ và đối chiếu với GT 6 lớp Replica v1.0."""
     import torch
     import torch.nn.functional as F
     from transformers import AutoImageProcessor, AutoModelForSemanticSegmentation
 
+    mode_str = "WITH_PICTURE_IN_CLASS5" if include_picture_in_fragile else "PICTURE_SEPARATED_TO_WALL"
+    device_str = "cuda" if torch.cuda.is_available() else "cpu"
     print("\n" + "=" * 94)
-    print(f"  2. LIFTING NGU NGHIA 6 LOP THAT ({model_tag}) TREN {num_frames} KHUNG RGB-D room0 vs REPLICA v1.0 GT")
+    print(f"  2. LIFTING NGU NGHIA 6 LOP ({model_tag}, {device_str}, {mode_str}) TREN {num_frames} KHUNG room0")
     print("=" * 94)
 
     data_root = os.path.join(ROOT_DIR, "data", "Replica")
@@ -127,7 +130,7 @@ def lift_replica_room0_with_real_segformer(
     # Ma trận ánh xạ 150 lớp ADE20K -> 6 lớp điều hướng (150, 6)
     ade_to_nav = np.zeros((len(id2label), NUM_CLASSES), dtype=np.float32)
     for i in range(len(id2label)):
-        ade_to_nav[i, map_ade20k_label_to_nav(id2label[i])] = 1.0
+        ade_to_nav[i, map_ade20k_label_to_nav(id2label[i], include_picture_in_fragile=include_picture_in_fragile)] = 1.0
 
     # Resize về 300x170 để chiếu nhanh và đồng bộ với intrinsic đã chia tỉ lệ
     W_s, H_s = 300, 170
@@ -177,14 +180,21 @@ def lift_replica_room0_with_real_segformer(
 
     loader = ReplicaGSLoader()
     gmap = loader.load_scene("room0", use_v1_semantic=True)
+    gt_full = gmap.sem_labels.copy()
+    if include_picture_in_fragile:
+        v1_npz_path = os.path.join(ROOT_DIR, "Sprint03", "meshes_gt", "room0_semantic_v1_labels.npz")
+        v1_npz = np.load(v1_npz_path)
+        if "is_picture" in v1_npz:
+            gt_full[v1_npz["is_picture"].astype(bool)] = 5
+
     lifted = lift_multiview_semantics(
         gmap.means, gmap.opacities, views, mode="soft_dirichlet",
-        alpha_prior=0.05, depth_tol_m=0.25, fallback_labels=gmap.sem_labels,
+        alpha_prior=0.05, depth_tol_m=0.25, fallback_labels=gt_full,
     )
     elapsed_s = time.perf_counter() - t0
 
     obs = lifted.view_counts > 0
-    gt = gmap.sem_labels[obs]
+    gt = gt_full[obs]
     pred = lifted.pred_labels[obs]
     obs_acc = round(100.0 * float(np.mean(pred == gt)), 2) if int(np.sum(obs)) > 0 else 0.0
     per_cls_iou: Dict[str, float] = {}
@@ -206,6 +216,8 @@ def lift_replica_room0_with_real_segformer(
         "scene_name": "room0",
         "model_tag": model_tag,
         "model_id": model_id,
+        "device": device_str,
+        "include_picture_in_fragile": include_picture_in_fragile,
         "gt_source": gmap.semantic_source,
         "num_frames_used": num_frames,
         "frame_ids": pick_ids,
@@ -229,31 +241,67 @@ def lift_replica_room0_with_real_segformer(
 
 if __name__ == "__main__":
     summarize_hm3d_5scenes_gt()
-    b2_res = lift_replica_room0_with_real_segformer(
+    # 1. Đánh giá chuẩn: tách riêng tranh treo tường (picture/painting -> class 2 wall)
+    b2_clean = lift_replica_room0_with_real_segformer(
         num_frames=12,
         model_id="nvidia/segformer-b2-finetuned-ade-512-512",
         model_tag="SegFormer-B2",
+        include_picture_in_fragile=False,
     )
-    b0_res = lift_replica_room0_with_real_segformer(
+    b0_clean = lift_replica_room0_with_real_segformer(
         num_frames=12,
         model_id="nvidia/segformer-b0-finetuned-ade-512-512",
         model_tag="SegFormer-B0",
+        include_picture_in_fragile=False,
+    )
+    # 2. Đối chứng ablation: gộp picture/painting vào class 5 (để đối chiếu ảnh hưởng đến IoU lớp 5)
+    b2_with_pic = lift_replica_room0_with_real_segformer(
+        num_frames=12,
+        model_id="nvidia/segformer-b2-finetuned-ade-512-512",
+        model_tag="SegFormer-B2",
+        include_picture_in_fragile=True,
+    )
+    b0_with_pic = lift_replica_room0_with_real_segformer(
+        num_frames=12,
+        model_id="nvidia/segformer-b0-finetuned-ade-512-512",
+        model_tag="SegFormer-B0",
+        include_picture_in_fragile=True,
     )
     out_json = os.path.join(ROOT_DIR, "Sprint04", "logs", "room0_segformer_b2_lifted_summary.json")
     combined = {
-        **b2_res,
+        **b2_clean,
         "comparison_vs_b0": {
             "SegFormer-B2": {
-                "acc_vs_v1_gt_pct": b2_res["observed_acc_vs_v1_gt_pct"],
-                "miou_vs_v1_gt_pct": b2_res["observed_miou_vs_v1_gt_pct"],
-                "per_class_iou_pct": b2_res["per_class_iou_pct"],
-                "elapsed_s": b2_res["elapsed_s"],
+                "device": b2_clean["device"],
+                "acc_vs_v1_gt_pct": b2_clean["observed_acc_vs_v1_gt_pct"],
+                "miou_vs_v1_gt_pct": b2_clean["observed_miou_vs_v1_gt_pct"],
+                "per_class_iou_pct": b2_clean["per_class_iou_pct"],
+                "elapsed_s": b2_clean["elapsed_s"],
             },
             "SegFormer-B0": {
-                "acc_vs_v1_gt_pct": b0_res["observed_acc_vs_v1_gt_pct"],
-                "miou_vs_v1_gt_pct": b0_res["observed_miou_vs_v1_gt_pct"],
-                "per_class_iou_pct": b0_res["per_class_iou_pct"],
-                "elapsed_s": b0_res["elapsed_s"],
+                "device": b0_clean["device"],
+                "acc_vs_v1_gt_pct": b0_clean["observed_acc_vs_v1_gt_pct"],
+                "miou_vs_v1_gt_pct": b0_clean["observed_miou_vs_v1_gt_pct"],
+                "per_class_iou_pct": b0_clean["per_class_iou_pct"],
+                "elapsed_s": b0_clean["elapsed_s"],
+            },
+        },
+        "ablation_picture_in_class5": {
+            "SegFormer-B2": {
+                "acc_vs_v1_gt_pct": b2_with_pic["observed_acc_vs_v1_gt_pct"],
+                "miou_vs_v1_gt_pct": b2_with_pic["observed_miou_vs_v1_gt_pct"],
+                "per_class_iou_pct": b2_with_pic["per_class_iou_pct"],
+                "class5_iou_drop_when_picture_separated_pct": round(
+                    b2_with_pic["per_class_iou_pct"]["5"] - b2_clean["per_class_iou_pct"]["5"], 2
+                ),
+            },
+            "SegFormer-B0": {
+                "acc_vs_v1_gt_pct": b0_with_pic["observed_acc_vs_v1_gt_pct"],
+                "miou_vs_v1_gt_pct": b0_with_pic["observed_miou_vs_v1_gt_pct"],
+                "per_class_iou_pct": b0_with_pic["per_class_iou_pct"],
+                "class5_iou_drop_when_picture_separated_pct": round(
+                    b0_with_pic["per_class_iou_pct"]["5"] - b0_clean["per_class_iou_pct"]["5"], 2
+                ),
             },
         },
     }

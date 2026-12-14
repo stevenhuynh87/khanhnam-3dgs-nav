@@ -26,9 +26,18 @@ if errorlevel 1 (
 )
 
 echo.
-echo [2/4] BUOC 2: CHAY DEMO BENCHMARK NHANH TREN ROOM0 & OFFICE0...
+echo [2/4] BUOC 2: DEMO BENCHMARK BASELINE (B1, B3, B5)...
 echo ----------------------------------------------------------------------
-"%PY_BIN%" -c "import pandas as pd; df = pd.read_parquet('results/S04/baselines.parquet'); print(df.groupby(['baseline_id','baseline_name','scene_name'])[['success','spl','violation_rate_pct','min_clearance_m','plan_latency_p50_ms','plan_latency_p99_ms']].mean().round(4))"
+echo   [1] Doc bang tong hop tu results\S04\baselines.parquet (nhanh)
+echo   [2] Chay truc tiep lai 1 scene x 5 episode (room0) de demo live
+set "DEMO_OPT=1"
+set /p "DEMO_OPT=Chon che do [1/2, mac dinh 1]: "
+if "%DEMO_OPT%"=="2" (
+    echo [+] Dang chay live benchmark 1 scene x 5 episode tren room0...
+    "%PY_BIN%" "%ROOT_DIR%\src\run_baselines.py" --scenes room0 --episodes 5 --out "%ROOT_DIR%\logs\demo_live_room0_5ep.parquet" --summary "%ROOT_DIR%\logs\demo_live_room0_5ep.json"
+) else (
+    "%PY_BIN%" -c "import pandas as pd; df = pd.read_parquet('results/S04/baselines.parquet'); print(df.groupby(['baseline_id','baseline_name','scene_name'])[['success','spl','violation_rate_pct','min_clearance_m','plan_latency_p50_ms','plan_latency_p99_ms']].mean().round(4))"
+)
 
 echo.
 echo [3/4] BUOC 3: KIEM TRA KET QUA CHON SEGMENTER 2D...

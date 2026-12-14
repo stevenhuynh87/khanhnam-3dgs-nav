@@ -2,12 +2,13 @@
 """
 verify_s04.py
 Script kiểm chứng tự động các Tasks và Output kiểm chứng (Definition of Done) của Sprint 04:
-1. 5 module Task (B1, B3, B4, B5, Segmenter 2D) & không còn bản trùng S04.md ở gốc repo
-2. Bảng baseline >= 2 scene x 50 episode tại results/S04/baselines.parquet (đủ B1, B3, B4, B5)
+1. 5 module Task (B1, B3, B4 Pilot P3 audit / fallback B5, B5, Segmenter 2D) & không còn bản trùng S04.md ở gốc repo
+2. Bảng baseline >= 2 scene x 50 episode tại results/S04/baselines.parquet (đủ B1, B3, B5; thêm B4 nếu external khả dụng)
 3. Nhật ký thực nghiệm Sprint04/baseline_log.md (đã điền số đo thật, không còn _TBD_)
-4. Báo cáo duy nhất docs/reports/S04.md (0 link hỏng, 0 đường dẫn cứng ổ đĩa)
-5. Kịch bản demo review 45 phút Sprint04/demo_s04.bat
-6. Unit Tests Sprint04/tests/test_baselines.py (6/6 PASS)
+4. Bảng ánh xạ đầy đủ 101->6 lớp (Sprint04/logs/replica_v1_101_to_6_mapping.csv) & log Pilot P3
+5. Báo cáo duy nhất docs/reports/S04.md (0 link hỏng, 0 đường dẫn cứng ổ đĩa)
+6. Kịch bản demo review 45 phút Sprint04/demo_s04.bat
+7. Unit Tests Sprint04/tests/test_baselines.py (8/8 PASS)
 (Lưu ý: không kiểm tra git tag s04 vì tag do Cố vấn tạo sau buổi review 45 phút.)
 """
 
@@ -68,7 +69,7 @@ def check_parquet(path: str) -> bool:
     scenes = sorted(df["scene_name"].unique().tolist())
     ok_scenes = len(scenes) >= 2
     ok_eps = (counts >= 50).all() and len(counts) > 0
-    ok_baselines = {"B1", "B3", "B4", "B5"}.issubset(set(baselines))
+    ok_baselines = {"B1", "B3", "B5"}.issubset(set(baselines))
     ok = ok_scenes and ok_eps and ok_baselines
     print(
         f" {'[V] PASS' if ok else '[-] FAIL'} | DoD 1: Bang baseline >= 2 scene x 50 eps       | "
@@ -164,6 +165,14 @@ def main() -> int:
         (os.path.join(S04_DIR, "README.md"), "Sprint04/README.md"),
     ])
     dod4 = check_file(os.path.join(S04_DIR, "demo_s04.bat"), "DoD 4: demo_s04.bat (Review 45 phut)")
+    dod4b = check_file(
+        os.path.join(S04_DIR, "logs", "replica_v1_101_to_6_mapping.csv"),
+        "DoD 4b: Bang anh xa 101->6 lop Replica v1.0",
+    )
+    dod4c = check_file(
+        os.path.join(S04_DIR, "logs", "pilot_p3_splatnav_attempt.json"),
+        "DoD 4c: Log thu nghiem Pilot P3 (Splat-Nav)",
+    )
 
     test_res = subprocess.run(
         [sys.executable, os.path.join(S04_DIR, "tests", "test_baselines.py")],
@@ -173,13 +182,13 @@ def main() -> int:
     )
     m_ran = re.search(r"Ran\s+(\d+)\s+tests", test_res.stderr + test_res.stdout)
     n_tests = int(m_ran.group(1)) if m_ran else 0
-    dod5 = (test_res.returncode == 0) and (n_tests >= 6)
-    print(f" {'[V] PASS' if dod5 else '[-] FAIL'} | DoD 5: Unit Tests (B1, B3, B4, B5, HM3D, SPL)  | {n_tests}/{n_tests} tests PASS")
+    dod5 = (test_res.returncode == 0) and (n_tests >= 8)
+    print(f" {'[V] PASS' if dod5 else '[-] FAIL'} | DoD 5: Unit Tests (8/8 tests)                  | {n_tests}/{n_tests} tests PASS")
     if not dod5:
         print((test_res.stderr or test_res.stdout)[-500:])
 
     print("\n" + "=" * 86)
-    all_pass = t1 and t2 and t3 and t4 and t5 and t6 and dod1 and dod2 and dod3 and dod4 and dod5
+    all_pass = t1 and t2 and t3 and t4 and t5 and t6 and dod1 and dod2 and dod3 and dod4 and dod4b and dod4c and dod5
     if all_pass:
         print("[V] TAT CA 5 TASKS VA CAC HANG MUC KIEM CHUNG SPRINT S04 PASS 100%!")
         print("    (Git tag 's04' se do Co van tao sau buoi review 45 phut.)")

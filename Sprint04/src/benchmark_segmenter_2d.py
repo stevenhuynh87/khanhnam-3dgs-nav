@@ -41,17 +41,24 @@ NAV_PALETTE = np.array([
 ], dtype=np.uint8)
 
 
-def map_ade20k_label_to_nav(label_name: str) -> int:
+def map_ade20k_label_to_nav(label_name: str, include_picture_in_fragile: bool = False) -> int:
     s = label_name.lower()
     if any(k in s for k in ("rug", "carpet", "mat")):
         return 1
-    if any(k in s for k in ("floor", "ground", "stair")):
+    if any(k in s for k in ("floor", "ground")):
         return 0
     if any(k in s for k in ("curtain", "plant", "flower", "tree", "palm", "blind", "towel", "pillow", "cushion", "blanket")):
         return 4
-    if any(k in s for k in ("tv", "television", "monitor", "screen", "computer", "crt", "lamp", "light", "chandelier", "vase", "glass", "mirror", "clock", "bottle", "microwave", "oven", "dishwasher", "refrigerator", "washer", "painting", "picture")):
+    fragile_keys = (
+        "tv", "television", "monitor", "screen", "computer", "crt", "lamp", "light",
+        "chandelier", "vase", "glass", "mirror", "clock", "bottle", "microwave",
+        "oven", "dishwasher", "refrigerator", "washer",
+    )
+    if include_picture_in_fragile:
+        fragile_keys = fragile_keys + ("painting", "picture")
+    if any(k in s for k in fragile_keys):
         return 5
-    if any(k in s for k in ("wall", "ceiling", "door", "window", "column", "pillar", "fireplace", "railing")):
+    if any(k in s for k in ("wall", "ceiling", "door", "window", "column", "pillar", "fireplace", "railing", "stair", "painting", "picture")):
         return 2
     return 3
 

@@ -51,8 +51,156 @@ def compute_spl(success: bool, path_length_m: float, shortest_path_m: float) -> 
     """Tính Success weighted by Path Length (Anderson et al., 2018)."""
     if not success:
         return 0.0
+    if shortest_path_m <= 1e-6:
+        return 1.0
     denom = max(float(path_length_m), float(shortest_path_m), 1e-6)
     return float(shortest_path_m) / denom
+
+
+def _trim_polyline_to_goal_circle(
+    pts: List[Tuple[float, float]],
+    goal_xy: Tuple[float, float],
+    goal_tolerance_m: float,
+) -> float:
+    """Tính độ dài liên tục của đường gấp khúc từ pts[0] đến điểm đầu tiên chạm vùng goal (bán kính goal_tolerance_m)."""
+    gx, gy = float(goal_xy[0]), float(goal_xy[1])
+    r = max(0.0, float(goal_tolerance_m))
+    if not pts:
+        return 0.0
+    if math.hypot(pts[0][0] - gx, pts[0][1] - gy) <= r:
+        return 0.0
+
+    total_len = 0.0
+    for i in range(len(pts) - 1):
+        x0, y0 = pts[i]
+        x1, y1 = pts[i + 1]
+        dx, dy = x1 - x0, y1 - y0
+        seg_len = math.hypot(dx, dy)
+        if seg_len < 1e-9:
+            continue
+
+        # Giải phương trình |(p0 + t*d) - g|^2 = r^2 cho t in [0, 1]
+        fx, fy = x0 - gx, y0 - gy
+        a = dx * dx + dy * dy
+        b = 2.0 * (fx * dx + fy * dy)
+        c = fx * fx + fy * fy - r * r
+        disc = b * b - 4.0 * a * c
+        if disc >= 0.0:
+            sqrt_d = math.sqrt(disc)
+            t1 = (-b - sqrt_d) / (2.0 * a)
+            t2 = (-b + sqrt_d) / (2.0 * a)
+            for t in (t1, t2):
+                if 0.0 <= t <= 1.0:
+                    return total_len + t * seg_len
+
+        if math.hypot(x1 - gx, y1 - gy) <= r:
+            return total_len + seg_len
+        total_len += seg_len
+
+    return max(0.0, total_len - r)
+
+
+def compute_continuous_geodesic_to_goal_zone(
+    col_gt: CollisionGT,
+    start_xy: Tuple[float, float],
+    goal_xy: Tuple[float, float],
+    robot_radius: float = 0.25,
+    goal_tolerance_m: float = 0.25,
+) -> float:
+    """
+    Tính đường đi ngắn nhất geodesic liên tục (mét) trên không gian tự do của SDF GT (sdf > robot_radius)
+    từ tâm start_xy tới biên vùng chấp nhận đích (bán kính goal_tolerance_m quanh goal_xy):
+      1. Chạy A* 8 hướng trên lưới free-space (sdf > robot_radius) nối start -> goal.
+      2. Rút gọn tầm nhìn thẳng (Line-of-Sight string-pulling) trực tiếp trên CollisionGT liên tục
+         để loại bỏ sai số phóng đại octile của lưới 8 hướng.
+      3. Cắt chính xác tại giao điểm đầu tiên với hình tròn goal_tolerance_m quanh goal_xy để khớp
+         điều kiện dừng của UnicycleSim (tránh path_length_m < shortest_path_m và SPL == SR giả).
+    """
+    sx, sy = float(start_xy[0]), float(start_xy[1])
+    gx, gy = float(goal_xy[0]), float(goal_xy[1])
+    euclid = math.hypot(gx - sx, gy - sy)
+    if euclid <= goal_tolerance_m:
+        return 0.0
+
+    # Nếu đoạn thẳng start -> goal hoàn toàn tự do trên CollisionGT liên tục
+    n_los = max(25, int(math.ceil(euclid / 0.02)) + 2)
+    if not col_gt.check_segment_collision((sx, sy), (gx, gy), radius=robot_radius, num_samples=n_los):
+        return max(0.0, euclid - goal_tolerance_m)
+
+    if col_gt.gt_mode != "sdf_grid":
+        return max(0.0, euclid - goal_tolerance_m)
+
+    sdf = col_gt._sdf_grid
+    res = float(col_gt._sdf_res)
+    ox, oy = float(col_gt._sdf_origin[0]), float(col_gt._sdf_origin[1])
+    h, w = sdf.shape
+    free = sdf > robot_radius
+
+    s_ix = int(np.clip(round((sx - ox) / res - 0.5), 0, w - 1))
+    s_iy = int(np.clip(round((sy - oy) / res - 0.5), 0, h - 1))
+    g_ix = int(np.clip(round((gx - ox) / res - 0.5), 0, w - 1))
+    g_iy = int(np.clip(round((gy - oy) / res - 0.5), 0, h - 1))
+
+    if not free[s_iy, s_ix] or not free[g_iy, g_ix]:
+        return max(0.0, euclid - goal_tolerance_m)
+
+    nbrs = [
+        (1, 0, res), (-1, 0, res), (0, 1, res), (0, -1, res),
+        (1, 1, res * math.sqrt(2.0)), (1, -1, res * math.sqrt(2.0)),
+        (-1, 1, res * math.sqrt(2.0)), (-1, -1, res * math.sqrt(2.0)),
+    ]
+    g_score = {(s_ix, s_iy): 0.0}
+    came_from: Dict[Tuple[int, int], Tuple[int, int]] = {}
+    pq = [(math.hypot(g_ix - s_ix, g_iy - s_iy) * res, 0.0, s_ix, s_iy)]
+    visited = set()
+
+    found = False
+    while pq:
+        _, g_val, cx, cy = heapq.heappop(pq)
+        if (cx, cy) in visited:
+            continue
+        visited.add((cx, cy))
+        if cx == g_ix and cy == g_iy:
+            found = True
+            break
+        for dx, dy, step_cost in nbrs:
+            nx, ny = cx + dx, cy + dy
+            if 0 <= nx < w and 0 <= ny < h and free[ny, nx] and (nx, ny) not in visited:
+                ng = g_val + step_cost
+                if ng < g_score.get((nx, ny), 1e9):
+                    g_score[(nx, ny)] = ng
+                    came_from[(nx, ny)] = (cx, cy)
+                    heapq.heappush(pq, (ng + math.hypot(g_ix - nx, g_iy - ny) * res, ng, nx, ny))
+
+    if not found:
+        return max(0.0, euclid - goal_tolerance_m)
+
+    cells = [(g_ix, g_iy)]
+    cur = (g_ix, g_iy)
+    while cur in came_from:
+        cur = came_from[cur]
+        cells.append(cur)
+    cells.reverse()
+
+    pts = [(ox + (ix + 0.5) * res, oy + (iy + 0.5) * res) for ix, iy in cells]
+    pts[0] = (sx, sy)
+    pts[-1] = (gx, gy)
+
+    # Line-of-Sight string-pulling trực tiếp trên CollisionGT liên tục
+    pulled = [pts[0]]
+    i = 0
+    while i < len(pts) - 1:
+        j = len(pts) - 1
+        while j > i + 1:
+            seg_d = math.hypot(pts[j][0] - pts[i][0], pts[j][1] - pts[i][1])
+            n_s = max(12, int(math.ceil(seg_d / 0.025)) + 2)
+            if not col_gt.check_segment_collision(pts[i], pts[j], radius=robot_radius, num_samples=n_s):
+                break
+            j -= 1
+        pulled.append(pts[j])
+        i = j
+
+    return _trim_polyline_to_goal_circle(pulled, (gx, gy), goal_tolerance_m)
 
 
 @dataclass
@@ -67,6 +215,7 @@ class EpisodeResult:
     spl: float
     path_length_m: float
     shortest_path_m: float
+    shortest_path_s03_grid_m: float
     collision_steps: int
     violation_rate_pct: float
     min_clearance_m: float
@@ -340,7 +489,15 @@ def run_closed_loop_episode(
     gx, gy = episode["goal"]
     max_steps = int(episode.get("max_steps", 400))
     goal_tol = float(episode.get("goal_tolerance_m", 0.25))
-    shortest_path_m = float(episode.get("shortest_path_m", episode["euclidean_dist_m"]))
+    shortest_path_s03_grid_m = float(episode.get("shortest_path_m", episode["euclidean_dist_m"]))
+    # Tính lại geodesic liên tục (string-pulled trên SDF GT) tới biên vùng goal_tolerance_m
+    shortest_path_m = compute_continuous_geodesic_to_goal_zone(
+        col_gt,
+        (float(sx), float(sy)),
+        (float(gx), float(gy)),
+        robot_radius=sim.robot_radius,
+        goal_tolerance_m=goal_tol,
+    )
 
     sim.reset(sx, sy, stheta)
     step_latencies_ms: List[float] = []
@@ -390,6 +547,7 @@ def run_closed_loop_episode(
         spl=round(spl, 4),
         path_length_m=round(path_length_m, 4),
         shortest_path_m=round(shortest_path_m, 4),
+        shortest_path_s03_grid_m=round(shortest_path_s03_grid_m, 4),
         collision_steps=int(eval_metrics["collision_steps"]),
         violation_rate_pct=float(eval_metrics["violation_rate_pct"]),
         min_clearance_m=float(eval_metrics["min_clearance_m"]),

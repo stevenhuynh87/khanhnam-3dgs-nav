@@ -31,7 +31,7 @@ from Sprint04.src.common import (  # noqa: E402
 )
 from Sprint04.src.baseline_b1_occupancy_astar import OccupancyAStarPlanner  # noqa: E402
 from Sprint04.src.baseline_b3_semantic_astar import HardSemanticAStarPlanner  # noqa: E402
-from Sprint04.src.baseline_b4_splatnav import SplatNavOrPlanBPlanner  # noqa: E402
+from Sprint04.src.baseline_b4_splatnav import SplatNavOrPlanBPlanner, detect_external_b4_backend, run_pilot_p3_audit  # noqa: E402
 from Sprint04.src.baseline_b5_geometric_cbf import GeometricCBFPlanner  # noqa: E402
 
 
@@ -171,14 +171,24 @@ def summarize_dataframe(df: pd.DataFrame) -> List[Dict]:
 
 def main():
     cfg = load_s04_config()
-    parser = argparse.ArgumentParser(description="Chạy Baseline B1, B3, B4, B5 cho Sprint S04")
-    parser.add_argument("--baselines", nargs="+", default=["B1", "B3", "B4", "B5"], choices=["B1", "B3", "B4", "B5"])
+    b4_mode, b4_name = detect_external_b4_backend()
+    run_pilot_p3_audit(save_log=True)
+    default_baselines = ["B1", "B3", "B4", "B5"] if b4_mode.startswith("external_") else ["B1", "B3", "B5"]
+
+    parser = argparse.ArgumentParser(description="Chạy Baseline B1, B3, (B4 nếu khả dụng), B5 cho Sprint S04")
+    parser.add_argument("--baselines", nargs="+", default=default_baselines, choices=["B1", "B3", "B4", "B5"])
     parser.add_argument("--scenes", nargs="+", default=cfg["benchmark_scenes"])
     parser.add_argument("--episodes", type=int, default=cfg["episodes_per_scene"])
     parser.add_argument("--out", default=os.path.join(ROOT_DIR, cfg["outputs"]["parquet_path"]))
     parser.add_argument("--summary", default=os.path.join(ROOT_DIR, "Sprint04", "logs", "baselines_summary.json"))
     parser.add_argument("--no-v1-semantic", action="store_true", help="Tắt nạp nhãn 6 lớp Replica-Dataset v1.0")
     args = parser.parse_args()
+
+    if "B4" not in args.baselines and not b4_mode.startswith("external_"):
+        print(
+            f"[INFO] Pilot P3 (B4 Splat-Nav/SAFER-Splat): {b4_mode} -> "
+            "Theo quy tac Issue #4, dung B5 (Geom-CBF-QP) lam baseline 3DGS, khong dat ten B4 cho planner moi."
+        )
 
     df = evaluate_baselines(
         args.baselines,

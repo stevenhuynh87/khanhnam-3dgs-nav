@@ -15,6 +15,7 @@ if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
 from Sprint04.src.common import (  # noqa: E402
+    compute_continuous_geodesic_to_goal_zone,
     compute_spl,
     load_s04_config,
     load_scene_episodes,
@@ -22,6 +23,7 @@ from Sprint04.src.common import (  # noqa: E402
     ReplicaGSLoader,
     UnicycleSim,
 )
+from Sprint04.src.align_and_label_replica_v1 import map_replica_v1_class_to_nav  # noqa: E402
 from Sprint04.src.baseline_b1_occupancy_astar import OccupancyAStarPlanner  # noqa: E402
 from Sprint04.src.baseline_b3_semantic_astar import HardSemanticAStarPlanner  # noqa: E402
 from Sprint04.src.baseline_b4_splatnav import SplatNavOrPlanBPlanner  # noqa: E402
@@ -75,7 +77,11 @@ class TestSprint04Baselines(unittest.TestCase):
     def test_05_b4_splatnav_or_plan_b_runs(self):
         planner = SplatNavOrPlanBPlanner(self.gmap)
         res = planner.run_episode(self.episodes[0], self.col_gt, self._make_sim())
-        self.assertEqual(res.baseline_id, "B4")
+        if planner.external_available:
+            self.assertEqual(res.baseline_id, "B4")
+        else:
+            self.assertEqual(res.baseline_id, "B5")
+            self.assertEqual(res.planner_status, "b4_unavailable_fallback_to_b5")
         self.assertGreater(res.num_steps, 1)
 
     def test_06_hm3d_real_scene_baselines_run(self):
@@ -100,6 +106,26 @@ class TestSprint04Baselines(unittest.TestCase):
         # B3 phải sinh trường chi phí ngữ nghĩa khác 0 quanh lớp 4 (curtain_plant) & 5 (fragile_electronic)
         self.assertGreater(float(np.max(b3.cell_cost)), 0.0)
         self.assertFalse(np.array_equal(b1.blocked, b3.blocked))
+
+    def test_08_exact_101_mapping_and_continuous_geodesic(self):
+        # Kiểm tra so khớp chính xác (không bị lỗi chuỗi con)
+        self.assertEqual(map_replica_v1_class_to_nav("tv-stand"), 3)
+        self.assertEqual(map_replica_v1_class_to_nav("cupboard"), 3)
+        self.assertEqual(map_replica_v1_class_to_nav("mattress"), 3)
+        self.assertEqual(map_replica_v1_class_to_nav("stair"), 2)
+        self.assertEqual(map_replica_v1_class_to_nav("picture"), 2)
+        self.assertEqual(map_replica_v1_class_to_nav("picture", include_picture_in_fragile=True), 5)
+        self.assertEqual(map_replica_v1_class_to_nav("mat"), 1)
+        self.assertEqual(map_replica_v1_class_to_nav("cup"), 5)
+        # Kiểm tra geodesic liên tục tới biên vùng goal 0.25m nhỏ hơn lưới 8-hướng tới tâm
+        ep = self.episodes[0]
+        sx, sy, _ = ep["start"]
+        gx, gy = ep["goal"]
+        geo_zone = compute_continuous_geodesic_to_goal_zone(
+            self.col_gt, (sx, sy), (gx, gy), robot_radius=0.25, goal_tolerance_m=0.25
+        )
+        self.assertGreater(geo_zone, 0.5)
+        self.assertLess(geo_zone, float(ep["shortest_path_m"]))
 
 
 if __name__ == "__main__":

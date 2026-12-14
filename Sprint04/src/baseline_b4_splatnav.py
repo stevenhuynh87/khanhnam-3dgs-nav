@@ -1,159 +1,185 @@
 # -*- coding: utf-8 -*-
 """
 baseline_b4_splatnav.py
-Task 4 — Baseline B4: Splat-Nav (Pilot P3) và cơ chế Plan B.
-Quy tắc rủi ro theo GitHub Issue S04:
+Task 4 — Pilot P3: Kiểm tra khả năng chạy Splat-Nav / SAFER-Splat ngoài.
+Quy tắc rủi ro theo GitHub Issue #4 (đã thống nhất với Cố vấn):
   - Ưu tiên chạy Splat-Nav tại Sprint04/external/splat_nav (nếu khả dụng)
   - Nếu Splat-Nav lỗi -> chuyển SAFER-Splat tại Sprint04/external/safer_splat
-  - Nếu cả hai đều chưa chạy được -> tự cài Plan B (3DGS Ellipsoid Corridor + Geometric CBF)
-    và ghi rõ trạng thái trong planner_status & baseline_log.md.
+  - Nếu cả hai đều không chạy được sau time-box Pilot P3 -> dùng B5 (Geom-CBF-QP) làm baseline 3DGS
+    và ghi rõ nguyên nhân lỗi; KHÔNG đặt tên B4 cho một planner tự cài mới.
 """
 
+import importlib.util
+import json
 import os
-import math
-import time
-from typing import Dict, List, Optional, Tuple
+import subprocess
+import sys
+from typing import Dict, List, Tuple
 
-import numpy as np
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+if ROOT_DIR not in sys.path:
+    sys.path.insert(0, ROOT_DIR)
 
-from Sprint04.src.common import (
+from Sprint04.src.common import (  # noqa: E402
     EpisodeResult,
-    Grid2D,
     S04_DIR,
     CollisionGT,
     UnicycleSim,
-    WaypointTracker,
-    rasterize_gaussians_to_mask,
-    run_closed_loop_episode,
-    slice_gaussians_for_navigation,
 )
-from Sprint04.src.baseline_b5_geometric_cbf import GeometricCBFPlanner
-from Sprint03.src.replica_loader import GaussianMap3D
+from Sprint04.src.baseline_b5_geometric_cbf import GeometricCBFPlanner  # noqa: E402
+from Sprint03.src.replica_loader import GaussianMap3D  # noqa: E402
 
 
-def detect_external_b4_backend() -> Tuple[str, str]:
-    """Kiểm tra xem Splat-Nav hoặc SAFER-Splat ngoài đã được cài trong Sprint04/external chưa."""
+def _check_pkg(name: str) -> bool:
+    return importlib.util.find_spec(name) is not None
+
+
+def run_pilot_p3_audit(save_log: bool = True) -> Dict:
+    """
+    Kiểm tra môi trường & điều kiện chạy thực tế cho Pilot P3 (Splat-Nav / SAFER-Splat)
+    và lưu log chẩn đoán vào Sprint04/logs/pilot_p3_splatnav_attempt.json.
+    """
     splat_nav_dir = os.path.join(S04_DIR, "external", "splat_nav")
     safer_splat_dir = os.path.join(S04_DIR, "external", "safer_splat")
 
-    if os.path.isfile(os.path.join(splat_nav_dir, "setup.py")) or os.path.isfile(
+    gpu_info = "unknown"
+    try:
+        r = subprocess.run(
+            ["nvidia-smi", "--query-gpu=name,driver_version,memory.total", "--format=csv,noheader"],
+            capture_output=True, text=True, timeout=5,
+        )
+        if r.returncode == 0 and r.stdout.strip():
+            gpu_info = r.stdout.strip()
+    except Exception:
+        pass
+
+    torch_version = "not_installed"
+    cuda_available = False
+    if _check_pkg("torch"):
+        import torch
+        torch_version = str(torch.__version__)
+        cuda_available = bool(torch.cuda.is_available())
+
+    deps = {
+        "torch": _check_pkg("torch"),
+        "torch_cuda_available": cuda_available,
+        "nerfstudio": _check_pkg("nerfstudio"),
+        "gsplat": _check_pkg("gsplat"),
+        "cvxpy": _check_pkg("cvxpy"),
+        "casadi": _check_pkg("casadi"),
+        "polytope": _check_pkg("polytope"),
+        "osqp": _check_pkg("osqp"),
+    }
+
+    splat_nav_repo = os.path.isfile(os.path.join(splat_nav_dir, "setup.py")) or os.path.isfile(
         os.path.join(splat_nav_dir, "pyproject.toml")
-    ):
-        return "external_splat_nav", "SplatNav"
-    if os.path.isfile(os.path.join(safer_splat_dir, "setup.py")) or os.path.isfile(
+    )
+    safer_splat_repo = os.path.isfile(os.path.join(safer_splat_dir, "setup.py")) or os.path.isfile(
         os.path.join(safer_splat_dir, "pyproject.toml")
-    ):
+    )
+
+    splat_nav_blockers: List[str] = []
+    if not splat_nav_repo:
+        splat_nav_blockers.append("Repo StanfordMSL/SplatNav chua co trong Sprint04/external/splat_nav")
+    if not cuda_available:
+        splat_nav_blockers.append(
+            f"Windows .venv cai PyTorch CPU ({torch_version}, cuda=False) du host co GPU ({gpu_info}); "
+            "S01/S02 train gsplat trong Docker Linux CUDA"
+        )
+    for req in ("nerfstudio", "cvxpy", "polytope"):
+        if not deps[req]:
+            splat_nav_blockers.append(f"Thieu dependency '{req}' (Splat-Nav yeu cau nerfstudio splatfacto checkpoint + cvxpy/polytope)")
+
+    safer_splat_blockers: List[str] = []
+    if not safer_splat_repo:
+        safer_splat_blockers.append("Repo StanfordMSL/SAFER-Splat chua co trong Sprint04/external/safer_splat")
+    if not cuda_available:
+        safer_splat_blockers.append(f"Windows .venv dang dung PyTorch CPU ({torch_version}, cuda=False)")
+    for req in ("nerfstudio", "cvxpy", "casadi"):
+        if not deps[req]:
+            safer_splat_blockers.append(f"Thieu dependency '{req}' (SAFER-Splat yeu cau nerfstudio + cvxpy/casadi)")
+
+    audit = {
+        "pilot": "P3 (Splat-Nav / SAFER-Splat)",
+        "host_gpu": gpu_info,
+        "venv_python": sys.version.split()[0],
+        "venv_torch_version": torch_version,
+        "venv_cuda_available": cuda_available,
+        "dependencies": deps,
+        "splat_nav": {
+            "repo_present": splat_nav_repo,
+            "runnable": splat_nav_repo and cuda_available and deps["nerfstudio"] and deps["cvxpy"],
+            "blockers": splat_nav_blockers,
+        },
+        "safer_splat": {
+            "repo_present": safer_splat_repo,
+            "runnable": safer_splat_repo and cuda_available and deps["nerfstudio"] and deps["cvxpy"],
+            "blockers": safer_splat_blockers,
+        },
+        "decision": (
+            "Splat-Nav va SAFER-Splat deu khong kha dung trong moi truong Windows .venv hien tai "
+            "(thieu nerfstudio/cvxpy/casadi/polytope, .venv cai PyTorch CPU, va map 3DGS cua du an la file .ply "
+            "doc lap thay vi checkpoint splatfacto cua nerfstudio). Theo dung quy tac Issue #4: "
+            "dung B5 (Geom-CBF-QP) lam baseline 3DGS va KHONG dat ten B4 cho planner tu cai moi."
+        ),
+    }
+
+    if save_log:
+        out_path = os.path.join(S04_DIR, "logs", "pilot_p3_splatnav_attempt.json")
+        os.makedirs(os.path.dirname(out_path), exist_ok=True)
+        with open(out_path, "w", encoding="utf-8") as f:
+            json.dump(audit, f, indent=2, ensure_ascii=False)
+    return audit
+
+
+def detect_external_b4_backend() -> Tuple[str, str]:
+    """
+    Kiểm tra xem Splat-Nav hoặc SAFER-Splat ngoài có thực sự khả dụng (đủ repo + dependency) hay không.
+    Nếu không khả dụng -> trả về fallback sang B5 (Geom-CBF-QP) theo đúng quy tắc Issue #4.
+    """
+    audit = run_pilot_p3_audit(save_log=False)
+    if audit["splat_nav"]["runnable"]:
+        return "external_splat_nav", "SplatNav"
+    if audit["safer_splat"]["runnable"]:
         return "external_safer_splat", "SAFER-Splat"
-    return "plan_b_self_3dgs", "B4-PlanB-3DGS-Corridor"
+    return "b4_unavailable_fallback_to_b5", "Geom-CBF-QP"
 
 
 class SplatNavOrPlanBPlanner:
     """
-    Baseline B4: Tự động phát hiện repo Splat-Nav / SAFER-Splat tại Sprint04/external/.
-    Khi chưa có môi trường CUDA/solver của repo ngoài, chạy cơ chế Plan B tự cài
-    (xây dựng hành lang an toàn dựa trên phân rã ellipsoid 3DGS + bộ lọc CBF hình học)
-    và đánh dấu rõ planner_status để báo cáo trung thực.
+    Wrapper kiểm tra Pilot P3 (Splat-Nav / SAFER-Splat).
+    Nếu backend ngoài không khả dụng, ủy quyền trực tiếp cho B5 (GeometricCBFPlanner) với
+    baseline_id='B5' và planner_status='b4_unavailable_fallback_to_b5' (KHÔNG mạo danh B4).
     """
-
-    baseline_id = "B4"
 
     def __init__(
         self,
         gmap: GaussianMap3D,
         robot_radius: float = 0.25,
         resolution: float = 0.05,
-        z_min: float = 0.05,
+        z_min: float = 0.15,
         z_max: float = 1.30,
-        opacity_threshold: float = 0.05,
+        opacity_threshold: float = 0.20,
     ):
         self.status_mode, self.baseline_name = detect_external_b4_backend()
-        self.robot_radius = float(robot_radius)
-
-        # Chuẩn bị bản đồ ellipsoid 2D từ hiệp phương sai xoay (rotation + scale) của các hạt Gaussian
-        self.grid = Grid2D(gmap.bounds, resolution=resolution)
-        xy, radii, _ = slice_gaussians_for_navigation(
-            gmap, z_min=z_min, z_max=z_max, opacity_threshold=opacity_threshold
-        )
-
-        # Nở theo biên ellipsoid cộng lề hành lang an toàn (thử 0.08m trước, hạ về 0.04m trên phòng hẹp như office0)
-        raw_occ = rasterize_gaussians_to_mask(self.grid, xy, radii)
-        self.corridor_blocked = self.grid.inflate_mask(raw_occ, radius_m=robot_radius + 0.08)
-        self.corridor_blocked_tight = self.grid.inflate_mask(raw_occ, radius_m=robot_radius + 0.04)
-
-        # Kết hợp lớp bảo vệ hình học cục bộ của B5 để bám hành lang trơn tru
-        self.cbf_helper = GeometricCBFPlanner(
+        self.external_available = self.status_mode in ("external_splat_nav", "external_safer_splat")
+        self.baseline_id = "B4" if self.external_available else "B5"
+        self.b5_fallback = GeometricCBFPlanner(
             gmap,
             robot_radius=robot_radius,
             z_min=z_min,
             z_max=z_max,
             opacity_threshold=opacity_threshold,
-            gamma=1.8,
-            lookahead_offset=0.05,
-            top_k=16,
-            safety_margin=0.01,
-            use_global_guide=False,
         )
-
-    @staticmethod
-    def _smooth_corridor_waypoints(waypoints: List[Tuple[float, float]]) -> List[Tuple[float, float]]:
-        """Làm mượt các góc ngoặt hành lang bằng nội suy trung điểm (Chaikin corner cutting 1 bước)."""
-        if len(waypoints) <= 2:
-            return waypoints
-        smoothed = [waypoints[0]]
-        for i in range(len(waypoints) - 1):
-            p0 = waypoints[i]
-            p1 = waypoints[i + 1]
-            q = (0.75 * p0[0] + 0.25 * p1[0], 0.75 * p0[1] + 0.25 * p1[1])
-            r = (0.25 * p0[0] + 0.75 * p1[0], 0.25 * p0[1] + 0.75 * p1[1])
-            smoothed.extend([q, r])
-        smoothed.append(waypoints[-1])
-        return smoothed
 
     def run_episode(self, episode: Dict, col_gt: CollisionGT, sim: UnicycleSim) -> EpisodeResult:
-        sx, sy, _ = episode["start"]
-        gx, gy = episode["goal"]
+        res = self.b5_fallback.run_episode(episode, col_gt, sim)
+        res.baseline_id = self.baseline_id
+        res.baseline_name = self.baseline_name
+        res.planner_status = self.status_mode
+        return res
 
-        t0 = time.perf_counter()
-        waypoints = self.grid.astar_search(self.corridor_blocked, (sx, sy), (gx, gy))
-        if waypoints is None:
-            waypoints = self.grid.astar_search(self.corridor_blocked_tight, (sx, sy), (gx, gy))
-        if waypoints is not None:
-            waypoints = self._smooth_corridor_waypoints(waypoints)
-        setup_ms = (time.perf_counter() - t0) * 1000.0
 
-        if waypoints is None:
-            return run_closed_loop_episode(
-                self.baseline_id,
-                self.baseline_name,
-                episode,
-                col_gt,
-                sim,
-                control_fn=lambda _s, _step: (0.0, 0.0),
-                setup_time_ms=setup_ms,
-                planner_status=f"{self.status_mode}_no_path",
-            )
-
-        tracker = WaypointTracker(waypoints, lookahead_m=0.38)
-
-        def control_fn(s: UnicycleSim, _step: int) -> Tuple[float, float]:
-            u_nom = tracker.get_target_and_control(s)
-            return self.cbf_helper._solve_cbf_qp(
-                s.state.x,
-                s.state.y,
-                s.state.theta,
-                u_nom,
-                v_max=s.v_max,
-                omega_max=s.omega_max,
-                v_min=s.v_min,
-            )
-
-        return run_closed_loop_episode(
-            self.baseline_id,
-            self.baseline_name,
-            episode,
-            col_gt,
-            sim,
-            control_fn=control_fn,
-            setup_time_ms=setup_ms,
-            planner_status=self.status_mode,
-        )
+if __name__ == "__main__":
+    audit = run_pilot_p3_audit(save_log=True)
+    print(json.dumps(audit, indent=2, ensure_ascii=False))
