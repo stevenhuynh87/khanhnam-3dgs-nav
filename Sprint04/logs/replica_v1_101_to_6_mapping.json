@@ -3,6 +3,10 @@
   "unmapped_classes": [],
   "matching_mode": "exact_match",
   "special_handling": {
+    "anonymize_picture": "2:wall (blurred wall-mounted picture)",
+    "anonymize_text": "2:wall (blurred wall-mounted text/sign)",
+    "other-leaf": "3:furniture (miscellaneous solid object)",
+    "non-plane": "3:furniture (non-planar miscellaneous obstacle)",
     "undefined": "3:furniture (conservative non-traversable obstacle)",
     "stair": "2:wall (non-traversable for 2D wheeled robot)",
     "picture": "2:wall (wall-mounted decor separated from 5:fragile_electronic)"

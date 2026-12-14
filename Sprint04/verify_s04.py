@@ -150,7 +150,7 @@ def main() -> int:
     t1 = check_file(os.path.join(S04_DIR, "src", "baseline_b1_occupancy_astar.py"), "Task 1 (B1): A* tren occupancy")
     t2 = check_file(os.path.join(S04_DIR, "src", "baseline_b3_semantic_astar.py"), "Task 2 (B3): A* luoi ngu nghia nhan cung")
     t3 = check_file(os.path.join(S04_DIR, "src", "baseline_b5_geometric_cbf.py"), "Task 3 (B5): CBF hinh hoc tren 3DGS")
-    t4 = check_file(os.path.join(S04_DIR, "src", "baseline_b4_splatnav.py"), "Task 4 (B4): Splat-Nav (Pilot P3 / Plan B)")
+    t4 = check_file(os.path.join(S04_DIR, "src", "baseline_b4_splatnav.py"), "Task 4 (B4): Pilot P3 audit (fallback B5)")
     t5 = check_file(os.path.join(S04_DIR, "src", "benchmark_segmenter_2d.py"), "Task 5: Chon & benchmark segmenter 2D")
     dup_root = os.path.exists(os.path.join(ROOT_DIR, "S04.md"))
     t6 = not dup_root

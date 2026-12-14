@@ -18,14 +18,15 @@
 - [x] **Task 1 — `A* trên occupancy` (B1)**: [`src/baseline_b1_occupancy_astar.py`](./src/baseline_b1_occupancy_astar.py) — lưới `0.05 m`, lát cắt $z_{\text{rel}} \in [0.15, 1.30]\text{ m}$, không dùng nhãn ngữ nghĩa.
 - [x] **Task 2 — `A* lưới ngữ nghĩa nhãn cứng` (B3)**: [`src/baseline_b3_semantic_astar.py`](./src/baseline_b3_semantic_astar.py) — dùng `sem_labels` rời rạc (`0..5`) + vùng đệm chi phí lớp `4, 5`.
 - [x] **Task 3 — `CBF hình học` (B5)**: [`src/baseline_b5_geometric_cbf.py`](./src/baseline_b5_geometric_cbf.py) — Geometric CBF-QP trên 3DGS (`cKDTree` Top-16, `OSQP`, $v \in [-0.3, 1.0]\text{ m/s}$).
-- [x] **Task 4 — `Splat-Nav (pilot P3) / Plan B` (B4)**: [`src/baseline_b4_splatnav.py`](./src/baseline_b4_splatnav.py) — kích hoạt Plan B (`plan_b_self_3dgs`: hành lang ellipsoid 2 tầng lề + Chaikin + CBF cục bộ), ghi rõ trong `baseline_log.md`.
-- [x] **Task 5 — `Chọn segmenter 2D`**: [`src/benchmark_segmenter_2d.py`](./src/benchmark_segmenter_2d.py) — đã tải & đo thực tế **SegFormer-B2** (`27.46M`, `629.98 ms` CPU) và **SegFormer-B0** (`3.75M`, `211.38 ms` CPU) trên ảnh thật `Replica/room0`, chốt **SegFormer-B2**.
+- [x] **Task 4 — `Splat-Nav / SAFER-Splat (Pilot P3)` (B4 → Fallback B5)**: [`src/baseline_b4_splatnav.py`](./src/baseline_b4_splatnav.py) — kiểm tra Pilot P3 tại [`logs/pilot_p3_splatnav_attempt.json`](./logs/pilot_p3_splatnav_attempt.json); theo đúng quy tắc Issue #4 dùng **B5 (`Geom-CBF-QP`)** làm baseline 3DGS và không đặt tên B4 cho planner mới.
+- [x] **Task 5 — `Chọn segmenter 2D`**: [`src/benchmark_segmenter_2d.py`](./src/benchmark_segmenter_2d.py) — đo thực tế trên **CPU** (`torch 2.14.1+cpu`): **SegFormer-B2** (`27.46M`, `590.19 ms / 1.69 FPS`) và **SegFormer-B0** (`3.75M`, `131.73 ms / 7.59 FPS`) trên ảnh thật `Replica/room0`, chốt **SegFormer-B2**.
 
 ### 1.2. Output kiểm chứng (Definition of Done)
-- [x] **Bảng baseline 2 scene × 50 episode**: [`../results/S04/baselines.parquet`](../results/S04/baselines.parquet) (400 dòng: `B1, B3, B4, B5` × `room0, office0` × 50 eps) + mở rộng HM3D [`../results/S04/hm3d_baselines.parquet`](../results/S04/hm3d_baselines.parquet).
+- [x] **Bảng baseline 2 scene × 50 episode**: [`../results/S04/baselines.parquet`](../results/S04/baselines.parquet) (300 dòng: `B1, B3, B5` × `room0, office0` × 50 eps, SPL geodesic liên tục tới biên `0.25 m`) + mở rộng HM3D [`../results/S04/hm3d_baselines.parquet`](../results/S04/hm3d_baselines.parquet).
 - [x] **`baseline_log.md`**: [`./baseline_log.md`](./baseline_log.md) đã cập nhật đầy đủ số đo thật (0 `_TBD_`).
+- [x] **Bảng ánh xạ exact-match 101→6 lớp**: [`./logs/replica_v1_101_to_6_mapping.csv`](./logs/replica_v1_101_to_6_mapping.csv) (`unmapped = 0`).
 - [x] **Report `docs/reports/S04.md` (1–2 trang)**: [`../docs/reports/S04.md`](../docs/reports/S04.md) (1 bản duy nhất, 0 link hỏng).
-- [ ] **Buổi review 45 phút với cố vấn (demo chạy thật)**: Chạy trực tiếp [`./demo_s04.bat`](./demo_s04.bat).
+- [ ] **Buổi review 45 phút với cố vấn (demo chạy thật)**: Chạy trực tiếp [`./demo_s04.bat`](./demo_s04.bat) (có tùy chọn `[2]` chạy demo live 1 scene × 5 episode).
 - [ ] **Git tag `s04`**: Do Cố vấn tạo sau buổi review.
 
 ---
@@ -37,14 +38,14 @@ Sprint04/
 ├── README.md                              # Tổng quan & checklist Sprint S04
 ├── baseline_log.md                        # Nhật ký thực nghiệm B1/B3/B4/B5 & Segmenter 2D
 ├── demo_s04.bat                           # Script chạy demo review 45 phút
-├── verify_s04.py                          # Kiểm chứng tự động 5 Tasks + DoD + 7 Unit Tests
+├── verify_s04.py                          # Kiểm chứng tự động 5 Tasks + DoD + 8 Unit Tests
 ├── configs/
 │   └── s04_benchmark.json                 # Cấu hình chuẩn benchmark S04
 ├── external/                              # Nơi đặt repo Splat-Nav / SAFER-Splat (nếu dùng)
-├── logs/                                  # baselines_summary.json, hm3d_baselines_summary.json, replica_v1_alignment_report.json, segmenter_2d_benchmark.json, room0_segformer_b2_lifted_summary.json
+├── logs/                                  # baselines_summary.json, replica_v1_101_to_6_mapping.csv, pilot_p3_splatnav_attempt.json, segmenter_2d_benchmark.json, room0_segformer_b2_lifted_summary.json
 ├── src/                                   # common.py, baseline_b1/b3/b4/b5, run_baselines.py, benchmark_segmenter_2d.py, align_and_label_replica_v1.py
 └── tests/
-    └── test_baselines.py                  # 7 Unit Tests (SPL, B1, B3, B4, B5, HM3D, Replica v1.0 6-class)
+    └── test_baselines.py                  # 8 Unit Tests (SPL, B1, B3, B4 fallback B5, B5, HM3D, Replica v1.0 6-class, Exact 101->6 & Geodesic)
 ```
 
 ---

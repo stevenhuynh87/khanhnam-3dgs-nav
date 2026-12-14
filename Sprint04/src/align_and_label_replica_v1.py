@@ -168,9 +168,13 @@ REPLICA_V1_EXACT_CLASS_TO_NAV: Dict[str, int] = {
     "vase": 5,
 }
 
-# Nhãn đặc biệt có trong metadata object của Replica v1.0 (không nằm trong 101 lớp chuẩn)
+# 5 nhãn đặc biệt xuất hiện trong metadata object của 8 scene Replica v1.0 (ngoài 101 lớp chuẩn)
 REPLICA_V1_SPECIAL_CLASS_TO_NAV: Dict[str, int] = {
-    "undefined": 3,  # Bảo toàn an toàn: coi vùng chưa gán nhãn là vật cản cứng (furniture)
+    "anonymize_picture": 2,  # Tranh/ảnh gắn tường đã làm mờ -> wall
+    "anonymize_text": 2,     # Bảng chữ/nhãn gắn tường đã làm mờ -> wall
+    "other-leaf": 3,         # Vật thể phụ không phân loại -> furniture (bảo toàn vật cản)
+    "non-plane": 3,          # Bề mặt không phẳng -> furniture (bảo toàn vật cản)
+    "undefined": 3,          # Vùng chưa gán nhãn -> furniture (bảo toàn an toàn)
 }
 
 
@@ -246,6 +250,10 @@ def export_replica_v1_mapping_table(info_semantic_path: str, out_dir: str) -> Di
         "unmapped_classes": unmapped,
         "matching_mode": "exact_match",
         "special_handling": {
+            "anonymize_picture": "2:wall (blurred wall-mounted picture)",
+            "anonymize_text": "2:wall (blurred wall-mounted text/sign)",
+            "other-leaf": "3:furniture (miscellaneous solid object)",
+            "non-plane": "3:furniture (non-planar miscellaneous obstacle)",
             "undefined": "3:furniture (conservative non-traversable obstacle)",
             "stair": "2:wall (non-traversable for 2D wheeled robot)",
             "picture": "2:wall (wall-mounted decor separated from 5:fragile_electronic)",
