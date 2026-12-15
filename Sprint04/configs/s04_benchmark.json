@@ -24,7 +24,7 @@
     "1": {"name": "rug", "traversable": true, "hard_cost": 0.05},
     "2": {"name": "wall", "traversable": false, "hard_cost": 100.0},
     "3": {"name": "furniture", "traversable": false, "hard_cost": 100.0},
-    "4": {"name": "curtain_plant", "traversable": false, "hard_cost": 35.0},
+    "4": {"name": "soft_obstacle", "legacy_alias": "curtain_plant", "traversable": false, "hard_cost": 35.0},
     "5": {"name": "fragile_electronic", "traversable": false, "hard_cost": 100.0}
   },
   "cbf_geometric": {

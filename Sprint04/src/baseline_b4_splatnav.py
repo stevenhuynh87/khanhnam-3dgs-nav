@@ -99,8 +99,26 @@ def run_pilot_p3_audit(save_log: bool = True) -> Dict:
         if not deps[req]:
             safer_splat_blockers.append(f"Thieu dependency '{req}' (SAFER-Splat yeu cau nerfstudio + cvxpy/casadi)")
 
+    docker_log_path = os.path.join(S04_DIR, "logs", "pilot_p3_docker_attempt.log")
+    docker_attempted = os.path.isfile(docker_log_path) and os.path.getsize(docker_log_path) > 0
+
     audit = {
         "pilot": "P3 (Splat-Nav / SAFER-Splat)",
+        "attempt_status": "docker_probe_failed_keep_b5_for_g2" if docker_attempted else "not_attempted_env_audit_only",
+        "docker_cuda_attempted": docker_attempted,
+        "docker_cuda_probe": {
+            "image": "gsplat-sim:latest (PyTorch 2.4.0 + CUDA 12.4 + Python 3.11.9 + gsplat 1.5.3, RTX 4050)",
+            "official_repos_cloned": {
+                "splat_nav": "https://github.com/chengine/splatnav (commit e996e22)",
+                "safer_splat": "https://github.com/chengine/safer-splat (commit adfeba2)",
+            },
+            "log_file": "Sprint04/logs/pilot_p3_docker_attempt.log",
+            "observed_blockers": [
+                "pip install --dry-run nerfstudio==1.1.5 buoc ha cap gsplat==1.5.3 -> gsplat==1.4.0 va keo >140 goi (open3d, viser==0.2.7, nuscenes-devkit, nerfacc==0.5.2, jupyterlab), xung dot moi truong gsplat 1.5.3 cua du an",
+                "pip install nerfstudio==1.1.5 bi timeout sau 180s (RC=124) khi tai cac goi nang (opencv-python-headless 49.9 MB, av 36.6 MB, open3d); import splat.splat_utils.GSplatLoader loi truc tiep ModuleNotFoundError: No module named 'open3d'",
+                "Ca splatnav/splat/splat_utils.py va safer-splat/splat/gsplat_utils.py chi nhan file config.yml (nerfstudio splatfacto) hoac .json rieng, KHONG ho tro nap truc tiep .ply (models/room0.ply); Splat-Nav con yeu cau them Clarabel, dijkstra3d, polytope, cvxopt, cvxpy, unfoldNd, LightGlue",
+            ],
+        } if docker_attempted else None,
         "host_gpu": gpu_info,
         "venv_python": sys.version.split()[0],
         "venv_torch_version": torch_version,
@@ -117,10 +135,11 @@ def run_pilot_p3_audit(save_log: bool = True) -> Dict:
             "blockers": safer_splat_blockers,
         },
         "decision": (
-            "Splat-Nav va SAFER-Splat deu khong kha dung trong moi truong Windows .venv hien tai "
-            "(thieu nerfstudio/cvxpy/casadi/polytope, .venv cai PyTorch CPU, va map 3DGS cua du an la file .ply "
-            "doc lap thay vi checkpoint splatfacto cua nerfstudio). Theo dung quy tac Issue #4: "
-            "dung B5 (Geom-CBF-QP) lam baseline 3DGS va KHONG dat ten B4 cho planner tu cai moi."
+            "Da thu clone va kiem tra cai dat chengine/splatnav (e996e22) & chengine/safer-splat (adfeba2) "
+            "trong Docker Linux CUDA (gsplat-sim:latest, RTX 4050, xem Sprint04/logs/pilot_p3_docker_attempt.log), "
+            "nhung gap xung dot phien ban nerfstudio==1.1.5 ha cap gsplat 1.5.3->1.4.0, timeout cai dat, loi thieu open3d/nerfstudio "
+            "va khong ho tro nap truc tiep file .ply. Theo thong nhat Issue #4: giu nguyen phuong an dung B5 (Geom-CBF-QP) "
+            "lam baseline 3DGS cho Gate G2 (khong chay benchmark Splat-Nav/SAFER-Splat va KHONG dat ten B4 cho planner tu cai moi)."
         ),
     }
 

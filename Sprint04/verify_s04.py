@@ -161,6 +161,7 @@ def main() -> int:
     dod2 = check_baseline_log(os.path.join(S04_DIR, "baseline_log.md"))
     dod3 = check_markdown_links([
         (os.path.join(DOCS_DIR, "reports", "S04.md"), "docs/reports/S04.md"),
+        (os.path.join(DOCS_DIR, "taxonomy_criteria.md"), "docs/taxonomy_criteria.md"),
         (os.path.join(S04_DIR, "baseline_log.md"), "Sprint04/baseline_log.md"),
         (os.path.join(S04_DIR, "README.md"), "Sprint04/README.md"),
     ])
@@ -173,6 +174,10 @@ def main() -> int:
         os.path.join(S04_DIR, "logs", "pilot_p3_splatnav_attempt.json"),
         "DoD 4c: Log thu nghiem Pilot P3 (Splat-Nav)",
     )
+    dod4d = check_file(
+        os.path.join(S04_DIR, "logs", "b1_b3_collision_analysis.json"),
+        "DoD 4d: Phan tich va cham B1/B3 (room0/office0)",
+    )
 
     test_res = subprocess.run(
         [sys.executable, os.path.join(S04_DIR, "tests", "test_baselines.py")],
@@ -182,13 +187,13 @@ def main() -> int:
     )
     m_ran = re.search(r"Ran\s+(\d+)\s+tests", test_res.stderr + test_res.stdout)
     n_tests = int(m_ran.group(1)) if m_ran else 0
-    dod5 = (test_res.returncode == 0) and (n_tests >= 8)
-    print(f" {'[V] PASS' if dod5 else '[-] FAIL'} | DoD 5: Unit Tests (8/8 tests)                  | {n_tests}/{n_tests} tests PASS")
+    dod5 = (test_res.returncode == 0) and (n_tests >= 9)
+    print(f" {'[V] PASS' if dod5 else '[-] FAIL'} | DoD 5: Unit Tests (9/9 tests)                  | {n_tests}/{n_tests} tests PASS")
     if not dod5:
         print((test_res.stderr or test_res.stdout)[-500:])
 
     print("\n" + "=" * 86)
-    all_pass = t1 and t2 and t3 and t4 and t5 and t6 and dod1 and dod2 and dod3 and dod4 and dod4b and dod4c and dod5
+    all_pass = t1 and t2 and t3 and t4 and t5 and t6 and dod1 and dod2 and dod3 and dod4 and dod4b and dod4c and dod4d and dod5
     if all_pass:
         print("[V] TAT CA 5 TASKS VA CAC HANG MUC KIEM CHUNG SPRINT S04 PASS 100%!")
         print("    (Git tag 's04' se do Co van tao sau buoi review 45 phut.)")

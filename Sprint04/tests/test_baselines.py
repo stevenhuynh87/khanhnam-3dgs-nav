@@ -117,6 +117,8 @@ class TestSprint04Baselines(unittest.TestCase):
         self.assertEqual(map_replica_v1_class_to_nav("picture", include_picture_in_fragile=True), 5)
         self.assertEqual(map_replica_v1_class_to_nav("mat"), 1)
         self.assertEqual(map_replica_v1_class_to_nav("cup"), 5)
+        self.assertEqual(map_replica_v1_class_to_nav("refrigerator"), 3)
+        self.assertEqual(map_replica_v1_class_to_nav("major-appliance"), 3)
         # Kiểm tra geodesic liên tục tới biên vùng goal 0.25m nhỏ hơn lưới 8-hướng tới tâm
         ep = self.episodes[0]
         sx, sy, _ = ep["start"]
@@ -126,6 +128,38 @@ class TestSprint04Baselines(unittest.TestCase):
         )
         self.assertGreater(geo_zone, 0.5)
         self.assertLess(geo_zone, float(ep["shortest_path_m"]))
+
+    def test_09_empty_room_geodesic_equals_euclid_minus_goal_tol(self):
+        """Test phòng trống, đi thẳng: geodesic tới biên vùng đích phải bằng khoảng cách Euclid trừ 0.25 m."""
+        empty_gt = CollisionGT.__new__(CollisionGT)
+        empty_gt.scene_name = "synthetic_empty_room"
+        empty_gt.robot_radius = 0.25
+        empty_gt.gt_mode = "sdf_grid"
+        empty_gt.bounds = (-5.0, 10.0, -5.0, 10.0)
+        empty_gt._sdf_res = 0.05
+        empty_gt._sdf_origin = np.array([-5.0, -5.0], dtype=np.float32)
+        empty_gt._sdf_grid = np.full((300, 300), 5.0, dtype=np.float32)
+        empty_gt._sdf_nearest_class = np.zeros((300, 300), dtype=np.int32)
+        empty_gt._sdf_nearest_cat = np.zeros((300, 300), dtype=np.int32)
+        empty_gt._sdf_cat_names = ["floor"]
+
+        # Đường chéo 3-4-5: Euclid = 5.00 m -> geodesic = 5.00 - 0.25 = 4.75 m
+        d_diag = compute_continuous_geodesic_to_goal_zone(
+            empty_gt, (0.0, 0.0), (3.0, 4.0), robot_radius=0.25, goal_tolerance_m=0.25
+        )
+        self.assertAlmostEqual(d_diag, 5.0 - 0.25, places=6)
+
+        # Đường thẳng ngang: Euclid = 2.50 m -> geodesic = 2.50 - 0.25 = 2.25 m
+        d_horiz = compute_continuous_geodesic_to_goal_zone(
+            empty_gt, (1.0, 1.0), (3.5, 1.0), robot_radius=0.25, goal_tolerance_m=0.25
+        )
+        self.assertAlmostEqual(d_horiz, 2.5 - 0.25, places=6)
+
+        # Đã nằm trong vùng chấp nhận đích (<= 0.25 m) -> geodesic = 0.0 m
+        d_inside = compute_continuous_geodesic_to_goal_zone(
+            empty_gt, (0.0, 0.0), (0.20, 0.0), robot_radius=0.25, goal_tolerance_m=0.25
+        )
+        self.assertAlmostEqual(d_inside, 0.0, places=6)
 
 
 if __name__ == "__main__":

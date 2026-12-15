@@ -52,7 +52,6 @@ def map_ade20k_label_to_nav(label_name: str, include_picture_in_fragile: bool = 
     fragile_keys = (
         "tv", "television", "monitor", "screen", "computer", "crt", "lamp", "light",
         "chandelier", "vase", "glass", "mirror", "clock", "bottle", "microwave",
-        "oven", "dishwasher", "refrigerator", "washer",
     )
     if include_picture_in_fragile:
         fragile_keys = fragile_keys + ("painting", "picture")

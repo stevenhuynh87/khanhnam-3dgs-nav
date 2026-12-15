@@ -39,6 +39,7 @@
       "ceiling": 3112,
       "chair": 2398
     },
+    "gs_scale_xy_formula": "sqrt(max(exp(scale_0), 1e-6) * max(exp(scale_1), 1e-6)) in meters (scales decoded via np.exp in ReplicaGSLoader)",
     "median_gs_scale_xy_by_class_m": {
       "0": 0.0358,
       "1": 0.02488,
@@ -88,6 +89,7 @@
       "pillow": 2598,
       "bed": 2452
     },
+    "gs_scale_xy_formula": "sqrt(max(exp(scale_0), 1e-6) * max(exp(scale_1), 1e-6)) in meters (scales decoded via np.exp in ReplicaGSLoader)",
     "median_gs_scale_xy_by_class_m": {
       "0": 0.02703,
       "1": 0.0217,
@@ -137,6 +139,7 @@
       "shelf": 705,
       "plate": 689
     },
+    "gs_scale_xy_formula": "sqrt(max(exp(scale_0), 1e-6) * max(exp(scale_1), 1e-6)) in meters (scales decoded via np.exp in ReplicaGSLoader)",
     "median_gs_scale_xy_by_class_m": {
       "0": 0.02617,
       "1": 0.02019,
@@ -186,6 +189,7 @@
       "blinds": 1374,
       "ceiling": 1119
     },
+    "gs_scale_xy_formula": "sqrt(max(exp(scale_0), 1e-6) * max(exp(scale_1), 1e-6)) in meters (scales decoded via np.exp in ReplicaGSLoader)",
     "median_gs_scale_xy_by_class_m": {
       "0": 0.02525,
       "1": 0.02261,
@@ -235,6 +239,7 @@
       "panel": 1007,
       "pillar": 1002
     },
+    "gs_scale_xy_formula": "sqrt(max(exp(scale_0), 1e-6) * max(exp(scale_1), 1e-6)) in meters (scales decoded via np.exp in ReplicaGSLoader)",
     "median_gs_scale_xy_by_class_m": {
       "0": 0.01641,
       "1": 0.0,
@@ -284,6 +289,7 @@
       "ceiling": 2595,
       "stool": 2215
     },
+    "gs_scale_xy_formula": "sqrt(max(exp(scale_0), 1e-6) * max(exp(scale_1), 1e-6)) in meters (scales decoded via np.exp in ReplicaGSLoader)",
     "median_gs_scale_xy_by_class_m": {
       "0": 0.02409,
       "1": 0.0,
@@ -333,6 +339,7 @@
       "tv-stand": 2444,
       "cushion": 1952
     },
+    "gs_scale_xy_formula": "sqrt(max(exp(scale_0), 1e-6) * max(exp(scale_1), 1e-6)) in meters (scales decoded via np.exp in ReplicaGSLoader)",
     "median_gs_scale_xy_by_class_m": {
       "0": 0.02701,
       "1": 0.0,
@@ -382,6 +389,7 @@
       "bench": 1151,
       "door": 1092
     },
+    "gs_scale_xy_formula": "sqrt(max(exp(scale_0), 1e-6) * max(exp(scale_1), 1e-6)) in meters (scales decoded via np.exp in ReplicaGSLoader)",
     "median_gs_scale_xy_by_class_m": {
       "0": 0.02675,
       "1": 0.0,

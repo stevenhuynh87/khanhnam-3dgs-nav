@@ -15,9 +15,9 @@
     "0:floor": 1,
     "1:rug": 2,
     "2:wall": 15,
-    "3:furniture": 46,
-    "4:curtain_plant": 13,
-    "5:fragile_electronic": 24
+    "3:furniture": 48,
+    "4:soft_obstacle": 13,
+    "5:fragile_electronic": 22
   },
   "mapping": [
     {
@@ -94,14 +94,14 @@
       "replica_class_id": 11,
       "replica_class_name": "blanket",
       "nav_class_id": 4,
-      "nav_class_name": "curtain_plant",
+      "nav_class_name": "soft_obstacle",
       "note": ""
     },
     {
       "replica_class_id": 12,
       "replica_class_name": "blinds",
       "nav_class_id": 4,
-      "nav_class_name": "curtain_plant",
+      "nav_class_name": "soft_obstacle",
       "note": ""
     },
     {
@@ -178,14 +178,14 @@
       "replica_class_id": 23,
       "replica_class_name": "cloth",
       "nav_class_id": 4,
-      "nav_class_name": "curtain_plant",
+      "nav_class_name": "soft_obstacle",
       "note": ""
     },
     {
       "replica_class_id": 24,
       "replica_class_name": "clothing",
       "nav_class_id": 4,
-      "nav_class_name": "curtain_plant",
+      "nav_class_name": "soft_obstacle",
       "note": ""
     },
     {
@@ -199,7 +199,7 @@
       "replica_class_id": 26,
       "replica_class_name": "comforter",
       "nav_class_id": 4,
-      "nav_class_name": "curtain_plant",
+      "nav_class_name": "soft_obstacle",
       "note": ""
     },
     {
@@ -220,14 +220,14 @@
       "replica_class_id": 29,
       "replica_class_name": "cushion",
       "nav_class_id": 4,
-      "nav_class_name": "curtain_plant",
+      "nav_class_name": "soft_obstacle",
       "note": ""
     },
     {
       "replica_class_id": 30,
       "replica_class_name": "curtain",
       "nav_class_id": 4,
-      "nav_class_name": "curtain_plant",
+      "nav_class_name": "soft_obstacle",
       "note": ""
     },
     {
@@ -325,7 +325,7 @@
       "replica_class_id": 44,
       "replica_class_name": "indoor-plant",
       "nav_class_id": 4,
-      "nav_class_name": "curtain_plant",
+      "nav_class_name": "soft_obstacle",
       "note": ""
     },
     {
@@ -359,9 +359,9 @@
     {
       "replica_class_id": 49,
       "replica_class_name": "major-appliance",
-      "nav_class_id": 5,
-      "nav_class_name": "fragile_electronic",
-      "note": ""
+      "nav_class_id": 3,
+      "nav_class_name": "furniture",
+      "note": "Heavy rigid appliance (non-fragile) -> class 3 (furniture) per docs/taxonomy_criteria.md"
     },
     {
       "replica_class_id": 50,
@@ -444,7 +444,7 @@
       "replica_class_id": 61,
       "replica_class_name": "pillow",
       "nav_class_id": 4,
-      "nav_class_name": "curtain_plant",
+      "nav_class_name": "soft_obstacle",
       "note": ""
     },
     {
@@ -485,9 +485,9 @@
     {
       "replica_class_id": 67,
       "replica_class_name": "refrigerator",
-      "nav_class_id": 5,
-      "nav_class_name": "fragile_electronic",
-      "note": ""
+      "nav_class_id": 3,
+      "nav_class_name": "furniture",
+      "note": "Heavy rigid appliance (non-fragile) -> class 3 (furniture) per docs/taxonomy_criteria.md"
     },
     {
       "replica_class_id": 68,
@@ -500,7 +500,7 @@
       "replica_class_id": 69,
       "replica_class_name": "scarf",
       "nav_class_id": 4,
-      "nav_class_name": "curtain_plant",
+      "nav_class_name": "soft_obstacle",
       "note": ""
     },
     {
@@ -584,7 +584,7 @@
       "replica_class_id": 81,
       "replica_class_name": "table-runner",
       "nav_class_id": 4,
-      "nav_class_name": "curtain_plant",
+      "nav_class_name": "soft_obstacle",
       "note": ""
     },
     {
@@ -619,7 +619,7 @@
       "replica_class_id": 86,
       "replica_class_name": "towel",
       "nav_class_id": 4,
-      "nav_class_name": "curtain_plant",
+      "nav_class_name": "soft_obstacle",
       "note": ""
     },
     {
@@ -724,7 +724,7 @@
       "replica_class_id": 101,
       "replica_class_name": "set-of-clothing",
       "nav_class_id": 4,
-      "nav_class_name": "curtain_plant",
+      "nav_class_name": "soft_obstacle",
       "note": ""
     }
   ]

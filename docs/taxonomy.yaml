@@ -3,7 +3,11 @@
 # Học viên: Đỗ Hoàng Khánh Nam | Cố vấn: TS. Huỳnh Võ Trung Dũng
 # Tham chiếu: Brief Roadmap 12 tháng (S03 deliverables: docs/taxonomy.yaml)
 
-version: "1.0"
+version: "1.1"
+# Tiêu chí xếp lớp: chi phí va chạm & hậu quả vật lý cho robot Unicycle 2D (xem chi tiết tại docs/taxonomy_criteria.md)
+#   - Khả năng đi qua (0: sàn cứng, 1: bề mặt mềm đi qua được)
+#   - Độ cứng & biến dạng (2: cấu trúc cố định/gắn tường, 3: nội thất cứng & thiết bị nặng, 4: vật cản mềm/vải/cây)
+#   - Độ dễ vỡ / rủi ro thiệt hại cao (5: vật dễ vỡ & thiết bị điện tử nhạy cảm)
 robot:
   model: "unicycle"
   radius_m: 0.25
@@ -23,8 +27,8 @@ classes:
     collision_obstacle: false
     risk_weight: 0.0
     safety_margin_m: 0.00
-    description: "Sàn nhà đi được (vùng di chuyển tự do)"
-    hm3d_keywords: ["floor", "flooring", "ground", "stair"]
+    description: "Sàn nhà phẳng đi được (vùng di chuyển tự do; không gồm cầu thang)"
+    hm3d_keywords: ["floor", "flooring", "ground"]
   1:
     name: "rug"
     traversable: true
@@ -39,31 +43,32 @@ classes:
     collision_obstacle: true
     risk_weight: 1.0
     safety_margin_m: 0.15
-    description: "Tường, cột, cửa đóng, cấu trúc cứng không thể xuyên qua"
-    hm3d_keywords: ["wall", "column", "pillar", "door", "window", "doorframe", "beam", "fireplace"]
+    description: "Tường, cột, cửa, cầu thang, vật gắn tường (tranh) — cấu trúc cứng không thể đi qua"
+    hm3d_keywords: ["wall", "column", "pillar", "door", "window", "doorframe", "beam", "fireplace", "stair", "handrail", "panel", "picture", "frame"]
   3:
     name: "furniture"
     traversable: false
     collision_obstacle: true
     risk_weight: 0.85
     safety_margin_m: 0.12
-    description: "Nội thất cứng (bàn, ghế, sofa, giường, tủ, kệ)"
-    hm3d_keywords: ["chair", "table", "desk", "sofa", "couch", "bed", "cabinet", "shelf", "bookshelf", "bench", "stool", "dresser", "counter", "wardrobe", "ottoman", "nightstand", "armchair"]
+    description: "Nội thất cứng & thiết bị gia dụng lớn không dễ vỡ (bàn, ghế, sofa, giường, tủ, kệ, tủ lạnh)"
+    hm3d_keywords: ["chair", "table", "desk", "sofa", "couch", "bed", "cabinet", "shelf", "bookshelf", "bench", "stool", "dresser", "counter", "wardrobe", "ottoman", "nightstand", "armchair", "refrigerator", "major-appliance", "dishwasher", "washer", "oven"]
   4:
-    name: "curtain_plant"
+    name: "soft_obstacle"
+    legacy_alias: "curtain_plant"
     traversable: false
     collision_obstacle: true
     risk_weight: 0.55
     safety_margin_m: 0.10
-    description: "Vật cản mềm/bán cứng hoặc dễ biến dạng (rèm cửa, cây cảnh, đồ vải)"
-    hm3d_keywords: ["curtain", "plant", "potted", "blinds", "drape", "cloth", "towel", "pillow", "cushion", "blanket"]
+    description: "Vật cản mềm/dễ biến dạng (rèm cửa, mành sọc, cây cảnh, chăn, gối, khăn, quần áo) — chi phí va quẹt thấp hơn nội thất cứng"
+    hm3d_keywords: ["curtain", "plant", "potted", "blinds", "drape", "cloth", "clothing", "towel", "pillow", "cushion", "blanket", "comforter", "scarf"]
   5:
     name: "fragile_electronic"
     traversable: false
     collision_obstacle: true
     risk_weight: 1.5
     safety_margin_m: 0.25
-    description: "Vật dễ vỡ hoặc thiết bị điện tử giá trị cao — ưu tiên biên an toàn lớn nhất (SSV)"
-    hm3d_keywords: ["tv", "monitor", "screen", "laptop", "computer", "lamp", "vase", "glass", "mirror", "bottle", "cup", "microwave", "oven", "appliance", "printer", "speaker", "clock", "picture", "frame"]
+    description: "Vật dễ vỡ (thủy tinh, gốm, đèn) hoặc thiết bị điện tử nhỏ-trung nhạy cảm/giá trị cao — ưu tiên biên an toàn lớn nhất (SSV)"
+    hm3d_keywords: ["tv", "monitor", "screen", "laptop", "computer", "lamp", "vase", "glass", "mirror", "bottle", "cup", "bowl", "plate", "candle", "microwave", "small-appliance", "printer", "speaker", "clock", "camera", "phone", "tablet", "sculpture"]
 
 default_unknown_class: 3

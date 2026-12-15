@@ -1,0 +1,344 @@
+{
+  "description": "Phan tich dinh luong cac diem va cham cua B1 (Occupancy-AStar) va B3 (HardSemantic-AStar) tren Replica room0 & office0 (50 episodes/scene), tra loi Muc 1 [High] Issue #4.",
+  "violation_evaluation_definition": {
+    "source": "CollisionGT (Sprint03/src/collision_gt.py) tren luoi Euclidean SDF 0.05m duoc dung tu RGB-D depth fusion (334 khung/scene), KHONG tinh theo hat 3DGS.",
+    "collision_condition": "clearance = sdf_m(x, y) - robot_radius <= 0.0 (robot_radius = 0.25 m)",
+    "planner_occupancy_source": "3DGS slice (z_rel in [0.15, 1.30] m, opacity > 0.20, min_count = 2) no dia 0.30 m (0.25 m + 0.05 m margin)."
+  },
+  "scenes": {
+    "room0": {
+      "scene_name": "room0",
+      "collision_gt_source": "replica_rgbd_depth_fusion (data/Replica/room0, frame_stride=3, pixel_stride=4)",
+      "collision_gt_mode": "sdf_grid",
+      "collision_gt_robot_radius_m": 0.25,
+      "planner_inflation_radius_m": 0.3,
+      "grid_false_free_cells": {
+        "total_gt_blocked_cells": 11264,
+        "false_free_cells_min_count_2": 253,
+        "false_free_cells_min_count_1": 122,
+        "false_free_cells_min_count_1_no_opacity_thresh": 122,
+        "cells_recovered_by_min_count_1": 131
+      },
+      "baselines": {
+        "B1": {
+          "total_episodes": 50,
+          "episodes_with_collision": 29,
+          "collision_free_pct": 42.0,
+          "total_sim_steps": 6384,
+          "total_collision_steps": 655,
+          "min_clearance_global_m": -0.2459,
+          "cause_breakdown_steps": {
+            "tracker_overshoot_inside_planner_blocked": 612,
+            "missing_in_3dgs_slice_vs_rgbd_sdf": 22,
+            "filtered_by_min_count_2": 21
+          },
+          "cause_breakdown_pct": {
+            "tracker_overshoot_inside_planner_blocked": 93.44,
+            "missing_in_3dgs_slice_vs_rgbd_sdf": 3.36,
+            "filtered_by_min_count_2": 3.21
+          },
+          "gt_sdf_class_breakdown_steps": {
+            "3:furniture": 655
+          },
+          "v1_mesh_nav_class_all_col_steps": {
+            "3:furniture": 630,
+            "4:soft_obstacle": 25
+          },
+          "v1_mesh_raw_class_top10_all_col_steps": {
+            "stool": 404,
+            "table": 109,
+            "cabinet": 86,
+            "sofa": 31,
+            "blanket": 25
+          },
+          "v1_mesh_nav_class_map_mismatch_steps": {
+            "3:furniture": 43
+          },
+          "v1_mesh_raw_class_top10_map_mismatch_steps": {
+            "stool": 43
+          },
+          "first_collision_per_episode_raw_class": {
+            "stool": 16,
+            "table": 6,
+            "cabinet": 4,
+            "blanket": 2,
+            "sofa": 1
+          },
+          "worst_collision": {
+            "episode_id": "room0_ep_018",
+            "step_idx": 31,
+            "xy": [
+              -0.2701,
+              1.1204
+            ],
+            "clearance_m": -0.2459,
+            "cause": "tracker_overshoot_inside_planner_blocked",
+            "in_planner_blocked": true,
+            "gt_sdf_class": "3:furniture",
+            "v1_mesh_nav_class": "3:furniture",
+            "v1_mesh_raw_class": "cabinet",
+            "v1_mesh_dist_m": 0.0398
+          }
+        },
+        "B3": {
+          "total_episodes": 50,
+          "episodes_with_collision": 27,
+          "collision_free_pct": 46.0,
+          "total_sim_steps": 6815,
+          "total_collision_steps": 614,
+          "min_clearance_global_m": -0.3148,
+          "cause_breakdown_steps": {
+            "tracker_overshoot_inside_planner_blocked": 565,
+            "missing_in_3dgs_slice_vs_rgbd_sdf": 19,
+            "filtered_by_min_count_2": 30
+          },
+          "cause_breakdown_pct": {
+            "tracker_overshoot_inside_planner_blocked": 92.02,
+            "missing_in_3dgs_slice_vs_rgbd_sdf": 3.09,
+            "filtered_by_min_count_2": 4.89
+          },
+          "gt_sdf_class_breakdown_steps": {
+            "3:furniture": 614
+          },
+          "v1_mesh_nav_class_all_col_steps": {
+            "3:furniture": 614
+          },
+          "v1_mesh_raw_class_top10_all_col_steps": {
+            "stool": 384,
+            "table": 110,
+            "cabinet": 95,
+            "sofa": 25
+          },
+          "v1_mesh_nav_class_map_mismatch_steps": {
+            "3:furniture": 49
+          },
+          "v1_mesh_raw_class_top10_map_mismatch_steps": {
+            "stool": 49
+          },
+          "first_collision_per_episode_raw_class": {
+            "stool": 16,
+            "table": 6,
+            "cabinet": 4,
+            "sofa": 1
+          },
+          "worst_collision": {
+            "episode_id": "room0_ep_002",
+            "step_idx": 36,
+            "xy": [
+              -0.3529,
+              0.5502
+            ],
+            "clearance_m": -0.3148,
+            "cause": "tracker_overshoot_inside_planner_blocked",
+            "in_planner_blocked": true,
+            "gt_sdf_class": "3:furniture",
+            "v1_mesh_nav_class": "3:furniture",
+            "v1_mesh_raw_class": "cabinet",
+            "v1_mesh_dist_m": 0.0065
+          }
+        }
+      },
+      "min_count_ablation": {
+        "B1": {
+          "min_count_2": {
+            "sr_pct": 40.0,
+            "goal_reached_pct": 98.0,
+            "collision_free_pct": 42.0,
+            "spl": 0.3642,
+            "violation_rate_pct": 11.14,
+            "min_clearance_mean_m": 0.0102,
+            "min_clearance_global_m": -0.2459
+          },
+          "min_count_1": {
+            "sr_pct": 44.0,
+            "goal_reached_pct": 94.0,
+            "collision_free_pct": 50.0,
+            "spl": 0.3983,
+            "violation_rate_pct": 8.01,
+            "min_clearance_mean_m": 0.0351,
+            "min_clearance_global_m": -0.227
+          }
+        },
+        "B3": {
+          "min_count_2": {
+            "sr_pct": 44.0,
+            "goal_reached_pct": 98.0,
+            "collision_free_pct": 46.0,
+            "spl": 0.4018,
+            "violation_rate_pct": 9.87,
+            "min_clearance_mean_m": 0.0162,
+            "min_clearance_global_m": -0.3148
+          },
+          "min_count_1": {
+            "sr_pct": 48.0,
+            "goal_reached_pct": 96.0,
+            "collision_free_pct": 52.0,
+            "spl": 0.4385,
+            "violation_rate_pct": 7.81,
+            "min_clearance_mean_m": 0.0291,
+            "min_clearance_global_m": -0.227
+          }
+        }
+      }
+    },
+    "office0": {
+      "scene_name": "office0",
+      "collision_gt_source": "replica_rgbd_depth_fusion (data/Replica/office0, frame_stride=3, pixel_stride=4)",
+      "collision_gt_mode": "sdf_grid",
+      "collision_gt_robot_radius_m": 0.25,
+      "planner_inflation_radius_m": 0.3,
+      "grid_false_free_cells": {
+        "total_gt_blocked_cells": 7865,
+        "false_free_cells_min_count_2": 1422,
+        "false_free_cells_min_count_1": 1273,
+        "false_free_cells_min_count_1_no_opacity_thresh": 1272,
+        "cells_recovered_by_min_count_1": 149
+      },
+      "baselines": {
+        "B1": {
+          "total_episodes": 50,
+          "episodes_with_collision": 35,
+          "collision_free_pct": 30.0,
+          "total_sim_steps": 4287,
+          "total_collision_steps": 574,
+          "min_clearance_global_m": -0.2276,
+          "cause_breakdown_steps": {
+            "tracker_overshoot_inside_planner_blocked": 574
+          },
+          "cause_breakdown_pct": {
+            "tracker_overshoot_inside_planner_blocked": 100.0
+          },
+          "gt_sdf_class_breakdown_steps": {
+            "3:furniture": 559,
+            "2:wall": 15
+          },
+          "v1_mesh_nav_class_all_col_steps": {
+            "3:furniture": 559,
+            "5:fragile_electronic": 9,
+            "2:wall": 6
+          },
+          "v1_mesh_raw_class_top10_all_col_steps": {
+            "chair": 365,
+            "undefined": 114,
+            "table": 80,
+            "tv-screen": 9,
+            "wall": 5,
+            "anonymize_picture": 1
+          },
+          "v1_mesh_nav_class_map_mismatch_steps": {},
+          "v1_mesh_raw_class_top10_map_mismatch_steps": {},
+          "first_collision_per_episode_raw_class": {
+            "chair": 23,
+            "undefined": 6,
+            "table": 5,
+            "wall": 1
+          },
+          "worst_collision": {
+            "episode_id": "office0_ep_038",
+            "step_idx": 25,
+            "xy": [
+              1.5402,
+              -0.4352
+            ],
+            "clearance_m": -0.2276,
+            "cause": "tracker_overshoot_inside_planner_blocked",
+            "in_planner_blocked": true,
+            "gt_sdf_class": "3:furniture",
+            "v1_mesh_nav_class": "3:furniture",
+            "v1_mesh_raw_class": "table",
+            "v1_mesh_dist_m": 0.0362
+          }
+        },
+        "B3": {
+          "total_episodes": 50,
+          "episodes_with_collision": 34,
+          "collision_free_pct": 32.0,
+          "total_sim_steps": 4312,
+          "total_collision_steps": 531,
+          "min_clearance_global_m": -0.2276,
+          "cause_breakdown_steps": {
+            "tracker_overshoot_inside_planner_blocked": 531
+          },
+          "cause_breakdown_pct": {
+            "tracker_overshoot_inside_planner_blocked": 100.0
+          },
+          "gt_sdf_class_breakdown_steps": {
+            "3:furniture": 531
+          },
+          "v1_mesh_nav_class_all_col_steps": {
+            "3:furniture": 531
+          },
+          "v1_mesh_raw_class_top10_all_col_steps": {
+            "chair": 351,
+            "undefined": 118,
+            "table": 62
+          },
+          "v1_mesh_nav_class_map_mismatch_steps": {},
+          "v1_mesh_raw_class_top10_map_mismatch_steps": {},
+          "first_collision_per_episode_raw_class": {
+            "chair": 23,
+            "undefined": 6,
+            "table": 5
+          },
+          "worst_collision": {
+            "episode_id": "office0_ep_038",
+            "step_idx": 25,
+            "xy": [
+              1.5402,
+              -0.4352
+            ],
+            "clearance_m": -0.2276,
+            "cause": "tracker_overshoot_inside_planner_blocked",
+            "in_planner_blocked": true,
+            "gt_sdf_class": "3:furniture",
+            "v1_mesh_nav_class": "3:furniture",
+            "v1_mesh_raw_class": "table",
+            "v1_mesh_dist_m": 0.0362
+          }
+        }
+      },
+      "min_count_ablation": {
+        "B1": {
+          "min_count_2": {
+            "sr_pct": 30.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 30.0,
+            "spl": 0.2868,
+            "violation_rate_pct": 13.42,
+            "min_clearance_mean_m": -0.0395,
+            "min_clearance_global_m": -0.2276
+          },
+          "min_count_1": {
+            "sr_pct": 32.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 32.0,
+            "spl": 0.305,
+            "violation_rate_pct": 13.34,
+            "min_clearance_mean_m": -0.0386,
+            "min_clearance_global_m": -0.2276
+          }
+        },
+        "B3": {
+          "min_count_2": {
+            "sr_pct": 32.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 32.0,
+            "spl": 0.3062,
+            "violation_rate_pct": 12.49,
+            "min_clearance_mean_m": -0.0334,
+            "min_clearance_global_m": -0.2276
+          },
+          "min_count_1": {
+            "sr_pct": 34.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 34.0,
+            "spl": 0.3242,
+            "violation_rate_pct": 11.96,
+            "min_clearance_mean_m": -0.0301,
+            "min_clearance_global_m": -0.2276
+          }
+        }
+      }
+    }
+  }
+}

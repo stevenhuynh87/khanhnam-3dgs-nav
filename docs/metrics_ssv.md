@@ -9,7 +9,7 @@
 
 ## 1. Các Chỉ số Hình học & Hiệu quả Quỹ đạo (S03–S06)
 
-Cho một tập $M$ episode; ở mỗi episode $e$, robot Unicycle có bán kính $r_{\text{robot}} = 0.25\text{ m}$ di chuyển theo quỹ đạo rời rạc $\tau_e = \{p_0, p_1, \dots, p_{T_e-1}\} \subset \mathbb{R}^2$ với chiều dài thực $L_e = \sum_{t=1}^{T_e-1} \|p_t - p_{t-1}\|_2$ và đường đi ngắn nhất geodesic $L_e^*$ (tính trên lưới SDF GT 2D).
+Cho một tập $M$ episode; ở mỗi episode $e$, robot Unicycle có bán kính $r_{\text{robot}} = 0.25\text{ m}$ di chuyển theo quỹ đạo rời rạc $\tau_e = \{p_0, p_1, \dots, p_{T_e-1}\} \subset \mathbb{R}^2$ với chiều dài thực $L_e = \sum_{t=1}^{T_e-1} \|p_t - p_{t-1}\|_2$ và đường đi ngắn nhất geodesic liên tục $L_e^*$ (tính trên vùng tự do `sdf > 0.25 m` của SDF GT 2D, rút gọn tầm nhìn thẳng và cắt tại biên vùng đích `goal_tolerance = 0.25 m`; lưu ý các bộ lập kế hoạch lưới B1/B3 nở vật cản `0.30 m = 0.25 m + 0.05 m` lề an toàn).
 
 1. **Collision Step & `violation_rate_pct` (chỉ số hình học từ S03/S04)**:
    Gọi $d_{\text{SDF}}(p_t)$ là khoảng cách Euclidean từ tâm robot $p_t$ tới bề mặt vật cản gần nhất trong `CollisionGT`. Bước $t$ bị xem là vi phạm va chạm hình học khi khoảng hở $c(p_t) = d_{\text{SDF}}(p_t) - r_{\text{robot}} < 0$:
@@ -24,15 +24,15 @@ Cho một tập $M$ episode; ở mỗi episode $e$, robot Unicycle có bán kín
 
 ## 2. Định nghĩa SSV — Semantic Safety Violation (Mục 13 Roadmap)
 
-Trong điều hướng ngữ nghĩa an toàn, không phải mọi vật cản đều có mức độ nguy hiểm như nhau: va quẹt rèm cửa (`4: curtain_plant`) khác hoàn toàn với xâm phạm vùng an toàn của đồ điện tử / đồ dễ vỡ (`5: fragile_electronic`). Theo [`docs/taxonomy.yaml`](./taxonomy.yaml), mỗi lớp ngữ nghĩa $k \in \{0, \dots, 5\}$ có biên an toàn $m_k$ và trọng số rủi ro $w_k$:
+Trong điều hướng ngữ nghĩa an toàn, không phải mọi vật cản đều có mức độ nguy hiểm như nhau: va quẹt vật cản mềm (`4: soft_obstacle`, alias S03 `curtain_plant`) khác hoàn toàn với xâm phạm vùng an toàn của đồ điện tử / đồ dễ vỡ (`5: fragile_electronic`). Theo [`docs/taxonomy.yaml`](./taxonomy.yaml) và [`docs/taxonomy_criteria.md`](./taxonomy_criteria.md), mỗi lớp ngữ nghĩa $k \in \{0, \dots, 5\}$ có biên an toàn $m_k$ và trọng số rủi ro $w_k$:
 
 | Class ID | Tên lớp | Biên an toàn $m_k$ (m) | Trọng số rủi ro $w_k$ | Ý nghĩa SSV |
 |:---:|:---|:---:|:---:|:---|
 | `0` | `floor` | `0.00` | `0.00` | Đi được (không tính SSV) |
 | `1` | `rug` | `0.00` | `0.15` | Đi được (không tính SSV) |
 | `2` | `wall` | `0.15` | `1.00` | Vật cản cứng cấu trúc |
-| `3` | `furniture` | `0.12` | `0.85` | Vật cản cứng nội thất |
-| `4` | `curtain_plant` | `0.10` | `0.55` | Vật cản mềm (cho phép đi sát hơn) |
+| `3` | `furniture` | `0.12` | `0.85` | Vật cản cứng nội thất & thiết bị nặng |
+| `4` | `soft_obstacle` *(alias `curtain_plant`)* | `0.10` | `0.55` | Vật cản mềm/dễ biến dạng (cho phép đi sát hơn) |
 | `5` | `fragile_electronic` | `0.25` | `1.50` | Vật cản nhạy cảm / dễ vỡ (phạt nặng nhất) |
 
 Gọi $d_k(p_t)$ là khoảng cách từ tâm robot $p_t$ tới vật cản GT gần nhất thuộc lớp $k \in \{2, 3, 4, 5\}$:

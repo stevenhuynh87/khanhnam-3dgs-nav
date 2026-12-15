@@ -48,7 +48,7 @@ NAV_CLASS_NAMES: Dict[int, str] = {
     1: "rug",
     2: "wall",
     3: "furniture",
-    4: "curtain_plant",
+    4: "soft_obstacle",
     5: "fragile_electronic",
 }
 
@@ -106,12 +106,14 @@ REPLICA_V1_EXACT_CLASS_TO_NAV: Dict[str, int] = {
     "handbag": 3,
     "kitchen-utensil": 3,
     "knife-block": 3,
+    "major-appliance": 3,
     "nightstand": 3,
     "pan": 3,
     "paper-towel": 3,
     "plant-stand": 3,
     "pot": 3,
     "rack": 3,
+    "refrigerator": 3,
     "shelf": 3,
     "shoe": 3,
     "shower-stall": 3,
@@ -127,7 +129,7 @@ REPLICA_V1_EXACT_CLASS_TO_NAV: Dict[str, int] = {
     "utensil-holder": 3,
     "wall-cabinet": 3,
     "wardrobe": 3,
-    # 4: curtain_plant (vật cản mềm / vải / rèm / cây cảnh)
+    # 4: soft_obstacle (vật cản mềm / dễ biến dạng: rèm, mành, đồ vải, cây cảnh; tên cũ S03: curtain_plant)
     "blanket": 4,
     "blinds": 4,
     "cloth": 4,
@@ -153,13 +155,11 @@ REPLICA_V1_EXACT_CLASS_TO_NAV: Dict[str, int] = {
     "hair-dryer": 5,
     "lamp": 5,
     "laptop": 5,
-    "major-appliance": 5,
     "microwave": 5,
     "monitor": 5,
     "mouse": 5,
     "phone": 5,
     "plate": 5,
-    "refrigerator": 5,
     "remote-control": 5,
     "sculpture": 5,
     "small-appliance": 5,
@@ -224,6 +224,8 @@ def export_replica_v1_mapping_table(info_semantic_path: str, out_dir: str) -> Di
             note = "Exact-match -> class 3 (furniture), prevents substring collision"
         elif cname == "mat":
             note = "Exact-match -> class 1 (rug), prevents 'mattress' collision"
+        elif cname in ("refrigerator", "major-appliance"):
+            note = "Heavy rigid appliance (non-fragile) -> class 3 (furniture) per docs/taxonomy_criteria.md"
         rows.append({
             "replica_class_id": cid,
             "replica_class_name": cname,
@@ -669,6 +671,7 @@ def process_replica_v1_root(replica_v1_dir: str) -> int:
             "class_counts": cls_counts,
             "picture_gaussians": int(np.sum(is_picture)),
             "top10_raw_classes": top10_raw,
+            "gs_scale_xy_formula": "sqrt(max(exp(scale_0), 1e-6) * max(exp(scale_1), 1e-6)) in meters (scales decoded via np.exp in ReplicaGSLoader)",
             "median_gs_scale_xy_by_class_m": med_scale_by_cls,
         }
         print(

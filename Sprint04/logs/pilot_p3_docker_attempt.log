@@ -1,0 +1,301 @@
+==================================================================
+  PILOT P3 REAL ATTEMPT IN DOCKER LINUX CUDA (gsplat-sim:latest)
+  Date: 2026-12-15 05:12:29 UTC
+==================================================================
+
+[1] Container & GPU Environment
+Linux 65adbe2f0940 6.6.114.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Mon Dec  1 20:46:23 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+Python 3.11.9
+torch: 2.4.0 cuda: True gpu: NVIDIA GeForce RTX 4050 Laptop GPU
+gsplat: 1.5.3
+
+[2] Clone chengine/splatnav & chengine/safer-splat
+Cloning into 'splatnav'...
+splatnav_commit=e996e22
+Cloning into 'safer-splat'...
+safer_splat_commit=adfeba2
+
+[3] Inspect Splat-Nav map loader & dependencies
+--- splatnav/README.md (Installation & Dependencies) ---
+49:## Dependencies
+50:This repository is built off of [Nerfstudio](https://github.com/nerfstudio-project/nerfstudio/tree/main). Please first follow the installation instructions there before installing any of the dependencies specifically for this repository. Once you have Nerfstudio installed in your Conda environment, install the following dependencies in that environment.
+51-
+52-* [Clarabel](https://github.com/oxfordcontrol/Clarabel.rs). This library is for solving the quadratic program.
+53-* [dijkstra3d](https://github.com/seung-lab/dijkstra3d). This library is for solving A* for path initialization.
+54-* [polytope](https://github.com/tulip-control/polytope/tree/main). This library is for performing certain operations with polytopes.
+55-* [cvxopt](https://cvxopt.org/). Generic convex solver.
+56-* [cvxpy](https://www.cvxpy.org/). Generic convex solver.
+57-* [unfoldNd](https://github.com/f-dangel/unfoldNd). Necessary to perform Maxpool3D operation over masked kernel for producing voxel grid.
+58-* [LightGlue](https://github.com/cvg/LightGlue). Feature matching for Splat-Loc.
+59-* [viser](https://github.com/nerfstudio-project/viser). Web-based 3D interactive visualizer. This already comes with Nerfstudio, however the latest version is needed to render Gaussian Splats.
+60-
+61-## Datasets
+62-Our datasets, trained models, and trajectories are hosted on a [Google Drive](https://drive.google.com/drive/folders/1K0zfpuAti43YIBK5APFd-Yv73CvljgMC?usp=sharing). The scenes used in the paper are `flightgate` (`flight`), `statues`,  `stonehenge`, `adirondacks` (which is also named `old union`). The training data and model is in the `training` folder, while the trajectories are in `traj` (simulated) and `ros` (hardware). You can drag and drop these folders into your working directory.
+63-
+64-Here's an example:
+65-```
+66-Splat-Nav
+67-├── data                                                                                                       
+68-│   └── flight
+69-│       └── images
+70-│       └── transforms.json                                                                                  
+71-│                                                                                               
+72-├──outputs                                                                                                                                                      
+73-│   └── flight                                                                                                  
+74-│       └── splatfacto                                                                                                                             
+75-│           └── 2024-09-12_172434                                                                               
+76-│               └── nerfstudio_models
+77-|               └── config.yml
+78-|               └── dataparser_transforms.json # This file contains the transform that transforms from "Data" frame to "Nerfstudio" frame (which is typically a unit box)
+79-├── run.py
+80-```
+81-
+82-## Running Splat-Nav
+83-
+84-### Splat-Plan
+85:After the dependencies, data, and model is set up, run
+86-```
+87-python run_splatplan.py
+88-```
+89-to execute Splat-Plan on simulated scenes. The most important thing is to ensure that the path in GSplatLoader is pointing to the right model location. Many parameters can be tuned in this file. The trajectory data will be saved in the `trajs` folder.
+90-
+91-#### Baselines
+92-Within `run.py`, there is also the option to run our Python implementation of the Safe Flight Corridor baseline (https://ieeexplore.ieee.org/document/7839930). The RRT* baseline can be executed through `run_rrt.py`.
+93-
+94-### Splat-Loc
+95-Similarly, run
+96-```
+97-python run_splatloc.py
+98-```
+99-to execute Splat-Loc on specified trained models and datasets. 
+100-
+101-### Visualizing the paths
+102-Data visualization is done through viser (https://github.com/nerfstudio-project/viser). It is a web-based 3D interactive visualizer that supports meshes and Gaussian Splatting. Viser also supports programmatic view rendering, which was used to generate many of the visuals in our videos. To visualize the trajectories in viser, run
+103-```
+104-python visualize.py
+105-```
+106-. The latest version of viser should be used, as that supports Gaussian Splatting rendering.
+107-
+108-## Generating your own scenes
+--- splatnav/splat/splat_utils.py (first 80 lines) ---
+import json
+import torch
+from pathlib import Path
+import open3d as o3d
+import time
+
+from ellipsoids.mesh_utils import create_gs_mesh
+from ellipsoids.covariance_utils import quaternion_to_rotation_matrix
+from ellipsoids.covariance_utils import compute_cov
+from ns_utils.nerfstudio_utils import GaussianSplat, SH2RGB
+
+class GSplatLoader():
+    def __init__(self, gsplat_location, device):
+        self.device = device
+
+        if isinstance(gsplat_location, str):
+            self.load_gsplat_from_json(gsplat_location)
+        elif isinstance(gsplat_location, Path):
+            self.load_gsplat_from_nerfstudio(gsplat_location)
+        else:
+            raise ValueError('GSplat file must be either a .json or .yml file.')
+        
+    def load_gsplat_from_nerfstudio(self, gsplat_location):
+
+        self.splat = GaussianSplat(gsplat_location,
+                    test_mode= "inference",
+                    dataset_mode = 'train',
+                    device = self.device)
+
+        self.means = self.splat.pipeline.model.means.detach().clone()
+        self.rots = self.splat.pipeline.model.quats.detach().clone()
+        self.scales = self.splat.pipeline.model.scales.detach().clone()
+        self.scales = torch.exp(self.scales)
+
+        self.covs_inv = compute_cov(self.rots, 1 / self.scales)
+        self.covs = compute_cov(self.rots, self.scales)
+
+        self.colors = SH2RGB(self.splat.pipeline.model.features_dc.detach().clone())
+
+        self.opacities = torch.sigmoid(self.splat.pipeline.model.opacities.detach().clone())
+
+        print(f'There are {self.means.shape[0]} Gaussians in the GSplat model')
+
+        return
+
+    def load_gsplat_from_json(self, gsplat_location):
+
+        with open(gsplat_location, 'r') as f:
+            data = json.load(f)
+        
+        keys = ['means', 'rotations', 'colors', 'opacities', 'scalings']
+        tensors = {}
+
+        # Measure time for loading tensors
+        start_time = time.time()
+        for key in keys:
+            tensors[key] = torch.tensor(data[key]).to(dtype=torch.float32, device=self.device)
+        print(f"Loading tensors took {time.time() - start_time:.4f} seconds")
+        
+        # Measure time for setting attributes
+        start_time = time.time()
+        self.means = tensors['means']
+        self.rots = tensors['rotations']
+        self.colors = tensors['colors']
+        self.opacities = tensors['opacities']
+        self.scales = tensors['scalings']
+
+        print(f"Setting attributes took {time.time() - start_time:.4f} seconds")
+
+        # Print tensor sizes
+        print(f"Opacities tensor size: {self.opacities.size()}")
+        print(f"Scales tensor size: {self.scales.size()}")
+
+        # Measure time for normalization
+        self.opacities = torch.sigmoid(self.opacities)
+        self.scales = torch.exp(self.scales)
+
+        # Measure time for computing Sigma inverse
+        self.covs_inv = compute_cov(self.rots, 1. / self.scales)
+        self.covs = compute_cov(self.rots, self.scales)
+--- safer-splat/requirements.txt ---
+numpy==1.26.4
+clarabel==0.10.0
+viser==0.2.23
+
+[4] Attempt pip install nerfstudio (required by both Splat-Nav & SAFER-Splat) with dry-run & real install
+--- pip install --dry-run nerfstudio==1.1.5 ---
+Collecting mapbox_earcut>=1.0.2 (from trimesh[easy]>=3.11.2->yourdfpy>=0.0.53->viser==0.2.7->nerfstudio==1.1.5)
+  Downloading mapbox_earcut-2.1.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (2.5 kB)
+Requirement already satisfied: soupsieve>1.2 in /opt/conda/lib/python3.11/site-packages (from beautifulsoup4->gdown>=4.6.0->nerfstudio==1.1.5) (2.5)
+Collecting termcolor (from fire->nuscenes-devkit>=1.1.1->nerfstudio==1.1.5)
+  Downloading termcolor-3.4.0-py3-none-any.whl.metadata (8.1 kB)
+Collecting pybind11>=2.6 (from fpsample->nerfstudio==1.1.5)
+  Using cached pybind11-3.1.0-py3-none-any.whl.metadata (10 kB)
+Collecting httpcore==1.* (from httpx->trimesh[easy]>=3.11.2->yourdfpy>=0.0.53->viser==0.2.7->nerfstudio==1.1.5)
+  Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Collecting zipp>=3.20 (from importlib-metadata->dash>=2.6.0->open3d>=0.16.0->nerfstudio==1.1.5)
+  Downloading zipp-4.1.2-py3-none-any.whl.metadata (3.6 kB)
+Collecting lazy-importer>=0.1 (from importlib-metadata->dash>=2.6.0->open3d>=0.16.0->nerfstudio==1.1.5)
+  Downloading lazy_importer-0.1.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting arrow>=0.15.0 (from isoduration->jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.11.0->jupyter-server<3,>=2.19.0->jupyterlab>=3.3.4->nerfstudio==1.1.5)
+  Downloading arrow-1.4.0-py3-none-any.whl.metadata (7.7 kB)
+Collecting ppft>=1.7.8 (from pathos->nerfstudio==1.1.5)
+  Downloading ppft-1.7.8-py3-none-any.whl.metadata (12 kB)
+Collecting dill>=0.4.1 (from pathos->nerfstudio==1.1.5)
+  Downloading dill-0.4.1-py3-none-any.whl.metadata (10 kB)
+Collecting pox>=0.3.7 (from pathos->nerfstudio==1.1.5)
+  Downloading pox-0.3.7-py3-none-any.whl.metadata (8.0 kB)
+Collecting multiprocess>=0.70.19 (from pathos->nerfstudio==1.1.5)
+  Downloading multiprocess-0.70.19-py311-none-any.whl.metadata (7.5 kB)
+Requirement already satisfied: PySocks!=1.5.7,>=1.5.6 in /opt/conda/lib/python3.11/site-packages (from requests[socks]->gdown>=4.6.0->nerfstudio==1.1.5) (1.7.1)
+Requirement already satisfied: joblib>=1.4.0 in /opt/conda/lib/python3.11/site-packages (from scikit-learn->nuscenes-devkit>=1.1.1->nerfstudio==1.1.5) (1.6.0)
+Requirement already satisfied: threadpoolctl>=3.5.0 in /opt/conda/lib/python3.11/site-packages (from scikit-learn->nuscenes-devkit>=1.1.1->nerfstudio==1.1.5) (3.8.0)
+Requirement already satisfied: cloudpickle>=3.0 in /opt/conda/lib/python3.11/site-packages (from joblib>=1.4.0->scikit-learn->nuscenes-devkit>=1.1.1->nerfstudio==1.1.5) (3.1.2)
+Requirement already satisfied: executing in /opt/conda/lib/python3.11/site-packages (from stack-data->ipython>=6.1.0->ipywidgets>=7.6->nerfstudio==1.1.5) (0.8.3)
+Requirement already satisfied: asttokens in /opt/conda/lib/python3.11/site-packages (from stack-data->ipython>=6.1.0->ipywidgets>=7.6->nerfstudio==1.1.5) (2.0.5)
+Requirement already satisfied: pure-eval in /opt/conda/lib/python3.11/site-packages (from stack-data->ipython>=6.1.0->ipywidgets>=7.6->nerfstudio==1.1.5) (0.2.2)
+Requirement already satisfied: mpmath>=0.19 in /opt/conda/lib/python3.11/site-packages (from sympy->torch>=1.13.1->nerfstudio==1.1.5) (1.3.0)
+Would install ConfigArgParse-1.10.2 Flask-3.1.3 GitPython-3.2.1 Markdown-3.11.4 PyYAML-6.0.5 Send2Trash-2.2.0 Werkzeug-3.1.9 absl-py-2.5.1 annotated-types-0.8.0 anyio-4.16.0 appdirs-1.4.4 argon2-cffi-25.1.0 argon2-cffi-bindings-26.2.0 arrow-1.4.0 async-lru-2.5.0 av-18.1.1 babel-2.19.0 bidict-0.24.1 blinker-1.9.0 cachetools-8.0.5 colorlog-6.12.0 comet_ml-3.59.0 comm-0.2.3 configobj-5.0.9 dash-4.5.2 debugpy-1.8.22 defusedxml-0.7.1 descartes-1.1.0 dill-0.4.1 dulwich-1.2.22 embreex-4.4.0.post1 everett-3.1.0 fastjsonschema-2.22.3 fire-0.7.1 fpsample-1.0.2 fqdn-1.6.0 gdown-6.5.2 gitdb-4.0.12 grpcio-1.86.1 gsplat-1.4.0 h11-0.16.0 h5py-3.16.0 httpcore-1.0.9 httpcore2-2.18.1 httpx-0.29.0 httpx2-2.18.1 idna-3.22 importlib_metadata-10.2.0 ipykernel-7.4.0 ipywidgets-8.1.9 isoduration-20.11.0 itsdangerous-2.2.0 janus-2.1.1 json5-0.17.3 jupyter-events-0.12.1 jupyter-lsp-2.3.1 jupyter_builder-1.4.0 jupyter_client-8.10.0 jupyter_core-5.9.1 jupyter_server-2.21.2 jupyter_server_terminals-0.5.4 jupyterlab-4.7.0 jupyterlab_pygments-0.3.0 jupyterlab_server-2.29.0 jupyterlab_widgets-3.0.17 lazy-importer-0.1.0 lazy-loader-0.6 lightning-utilities-0.15.3 lxml-6.2.1 manifold3d-4.0.0 mapbox_earcut-2.1.0 mediapy-1.2.7 mistune-3.4.0 msgpack-1.2.4 msgpack-numpy-0.4.8 multiprocess-0.70.19 nbclient-0.11.0 nbconvert-7.18.0 nbformat-5.11.1 nerfacc-0.5.2 nerfstudio-1.1.5 nest-asyncio-1.6.0 nest-asyncio2-1.7.4 nodeenv-1.12.0 notebook_shim-0.2.4 numpy-1.26.4 nuscenes-devkit-1.2.0 open3d-0.20.0 opencv-python-headless-4.10.0.84 overrides-7.7.0 packaging-26.4 pandocfilters-1.5.1 parameterized-0.9.0 pathos-0.3.5 plotly-7.2.0 plyfile-1.1.3 pox-0.3.7 ppft-1.7.8 prometheus_client-0.26.0 protobuf-3.20.3 psutil-7.2.2 pybind11-3.1.0 pycocotools-2.0.11 pycollada-0.9.3 pydantic-2.14.4 pydantic_core-2.50.5 pyliblzfse-0.4.1 pymeshlab-2025.7.post1 pyngrok-9.1.5 pyquaternion-0.9.9 python-box-6.1.0 python-engineio-4.15.3 python-json-logger-4.2.0 python-socketio-5.20.0 pytorch-msssim-1.0.0 pyzmq-27.3.0 rawpy-0.28.0 requests-toolbelt-1.0.0 retrying-1.4.2 rfc3339-validator-0.1.4 rfc3986-validator-0.1.1 rtree-1.4.1 scikit-image-0.26.0 semantic-version-2.10.0 sentry-sdk-3.1.0 shapely-2.0.7 simple-websocket-1.1.0 simplejson-4.3.0 smmap-5.0.3 splines-0.3.0 svg.path-7.1 tensorboard-2.20.0 tensorboard-data-server-0.7.2 tensorly-0.10.0 termcolor-3.4.0 terminado-0.19.0 tifffile-2026.3.3 timm-0.6.7 torch_fidelity-0.4.0 torchmetrics-1.9.0 tornado-6.6.2 truststore-0.10.5 turbohtml-1.17.3 typing-inspection-0.4.5 uri-template-1.3.0 vhacdx-0.1.1 viser-0.2.7 wandb-0.25.0 webcolors-25.10.0 websocket-client-1.9.2 widgetsnbextension-4.0.16 wrapt-2.5.2 wsproto-1.3.2 wurlitzer-3.1.1 xatlas-0.0.11 xxhash-4.1.0 yourdfpy-0.0.60 zipp-4.1.2
+
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+NERFSTUDIO_DRYRUN_RC=0
+
+--- Attempt real pip install (timeout 180s): cvxpy clarabel nerfstudio --no-deps? First standard pip install nerfstudio==1.1.5 ---
+  Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+Collecting embreex (from trimesh[easy]>=3.11.2->yourdfpy>=0.0.53->viser==0.2.7->nerfstudio==1.1.5)
+  Downloading embreex-4.4.0.post1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.0 kB)
+Collecting vhacdx (from trimesh[easy]>=3.11.2->yourdfpy>=0.0.53->viser==0.2.7->nerfstudio==1.1.5)
+  Downloading vhacdx-0.1.1-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (1.1 kB)
+Collecting mapbox_earcut>=1.0.2 (from trimesh[easy]>=3.11.2->yourdfpy>=0.0.53->viser==0.2.7->nerfstudio==1.1.5)
+  Downloading mapbox_earcut-2.1.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (2.5 kB)
+Requirement already satisfied: soupsieve>1.2 in /opt/conda/lib/python3.11/site-packages (from beautifulsoup4->gdown>=4.6.0->nerfstudio==1.1.5) (2.5)
+Collecting termcolor (from fire->nuscenes-devkit>=1.1.1->nerfstudio==1.1.5)
+  Downloading termcolor-3.4.0-py3-none-any.whl.metadata (8.1 kB)
+Collecting pybind11>=2.6 (from fpsample->nerfstudio==1.1.5)
+  Downloading pybind11-3.1.0-py3-none-any.whl.metadata (10 kB)
+Collecting httpcore==1.* (from httpx->trimesh[easy]>=3.11.2->yourdfpy>=0.0.53->viser==0.2.7->nerfstudio==1.1.5)
+  Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Collecting zipp>=3.20 (from importlib-metadata->dash>=2.6.0->open3d>=0.16.0->nerfstudio==1.1.5)
+  Downloading zipp-4.1.2-py3-none-any.whl.metadata (3.6 kB)
+Collecting lazy-importer>=0.1 (from importlib-metadata->dash>=2.6.0->open3d>=0.16.0->nerfstudio==1.1.5)
+  Downloading lazy_importer-0.1.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting arrow>=0.15.0 (from isoduration->jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.11.0->jupyter-server<3,>=2.19.0->jupyterlab>=3.3.4->nerfstudio==1.1.5)
+  Downloading arrow-1.4.0-py3-none-any.whl.metadata (7.7 kB)
+Collecting ppft>=1.7.8 (from pathos->nerfstudio==1.1.5)
+  Downloading ppft-1.7.8-py3-none-any.whl.metadata (12 kB)
+Collecting dill>=0.4.1 (from pathos->nerfstudio==1.1.5)
+  Downloading dill-0.4.1-py3-none-any.whl.metadata (10 kB)
+Collecting pox>=0.3.7 (from pathos->nerfstudio==1.1.5)
+  Downloading pox-0.3.7-py3-none-any.whl.metadata (8.0 kB)
+Collecting multiprocess>=0.70.19 (from pathos->nerfstudio==1.1.5)
+  Downloading multiprocess-0.70.19-py311-none-any.whl.metadata (7.5 kB)
+Requirement already satisfied: PySocks!=1.5.7,>=1.5.6 in /opt/conda/lib/python3.11/site-packages (from requests[socks]->gdown>=4.6.0->nerfstudio==1.1.5) (1.7.1)
+Requirement already satisfied: joblib>=1.4.0 in /opt/conda/lib/python3.11/site-packages (from scikit-learn->nuscenes-devkit>=1.1.1->nerfstudio==1.1.5) (1.6.0)
+Requirement already satisfied: threadpoolctl>=3.5.0 in /opt/conda/lib/python3.11/site-packages (from scikit-learn->nuscenes-devkit>=1.1.1->nerfstudio==1.1.5) (3.8.0)
+Requirement already satisfied: cloudpickle>=3.0 in /opt/conda/lib/python3.11/site-packages (from joblib>=1.4.0->scikit-learn->nuscenes-devkit>=1.1.1->nerfstudio==1.1.5) (3.1.2)
+Requirement already satisfied: executing in /opt/conda/lib/python3.11/site-packages (from stack-data->ipython>=6.1.0->ipywidgets>=7.6->nerfstudio==1.1.5) (0.8.3)
+Requirement already satisfied: asttokens in /opt/conda/lib/python3.11/site-packages (from stack-data->ipython>=6.1.0->ipywidgets>=7.6->nerfstudio==1.1.5) (2.0.5)
+Requirement already satisfied: pure-eval in /opt/conda/lib/python3.11/site-packages (from stack-data->ipython>=6.1.0->ipywidgets>=7.6->nerfstudio==1.1.5) (0.2.2)
+Requirement already satisfied: mpmath>=0.19 in /opt/conda/lib/python3.11/site-packages (from sympy->torch>=1.13.1->nerfstudio==1.1.5) (1.3.0)
+Downloading nerfstudio-1.1.5-py3-none-any.whl (580 kB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 580.8/580.8 kB 1.0 MB/s  0:00:00
+Downloading gsplat-1.4.0-py3-none-any.whl (6.5 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.5/6.5 MB 923.4 kB/s  0:00:07
+Downloading nerfacc-0.5.2-py3-none-any.whl (55 kB)
+Downloading opencv_python_headless-4.10.0.84-cp37-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (49.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 49.9/49.9 MB 451.7 kB/s  0:01:31
+Downloading splines-0.3.0-py3-none-any.whl (17 kB)
+Downloading timm-0.6.7-py3-none-any.whl (509 kB)
+Downloading viser-0.2.7-py3-none-any.whl (4.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.6/4.6 MB 610.5 kB/s  0:00:07
+Downloading protobuf-3.20.3-py2.py3-none-any.whl (162 kB)
+Downloading appdirs-1.4.4-py2.py3-none-any.whl (9.6 kB)
+Downloading av-18.1.1-cp311-abi3-manylinux_2_28_x86_64.whl (36.6 MB)
+NERFSTUDIO_INSTALL_RC=124
+
+[5] Check post-install versions (did nerfstudio break gsplat 1.5.3 / torch 2.4.0?)
+torch: OK (2.4.0)
+gsplat: OK (1.5.3)
+nerfstudio: FAIL (ModuleNotFoundError: No module named 'nerfstudio')
+cvxpy: FAIL (ModuleNotFoundError: No module named 'cvxpy')
+clarabel: FAIL (ModuleNotFoundError: No module named 'clarabel')
+polytope: FAIL (ModuleNotFoundError: No module named 'polytope')
+casadi: FAIL (ModuleNotFoundError: No module named 'casadi')
+
+[6] Attempt importing Splat-Nav & loading /workspace/models/room0.ply directly
+--- Test A: import splat.splat_utils.GSplatLoader ---
+ERROR (ModuleNotFoundError): No module named 'open3d'
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+  File "/tmp/p3_run/splatnav/splat/splat_utils.py", line 4, in <module>
+    import open3d as o3d
+ModuleNotFoundError: No module named 'open3d'
+
+[7] Attempt importing SAFER-Splat & loading /workspace/models/room0.ply directly
+total 76
+drwxr-xr-x 9 root root 4096 Dec 15 05:12 .
+drwxr-xr-x 4 root root 4096 Dec 15 05:12 ..
+drwxr-xr-x 8 root root 4096 Dec 15 05:12 .git
+-rw-r--r-- 1 root root  180 Dec 15 05:12 .gitignore
+-rw-r--r-- 1 root root 1065 Dec 15 05:12 LICENSE
+-rw-r--r-- 1 root root 8997 Dec 15 05:12 README.md
+drwxr-xr-x 3 root root 4096 Dec 15 05:12 cbf
+drwxr-xr-x 3 root root 4096 Dec 15 05:12 dynamics
+drwxr-xr-x 3 root root 4096 Dec 15 05:12 ellipsoids
+drwxr-xr-x 2 root root 4096 Dec 15 05:12 imgs
+drwxr-xr-x 3 root root 4096 Dec 15 05:12 ns_utils
+-rw-r--r-- 1 root root   45 Dec 15 05:12 requirements.txt
+-rw-r--r-- 1 root root 8127 Dec 15 05:12 run.py
+drwxr-xr-x 3 root root 4096 Dec 15 05:12 splat
+-rw-r--r-- 1 root root 5074 Dec 15 05:12 visualize.py
+Python files in safer-splat: ['cbf/cbf_utils.py', 'dynamics/systems.py', 'ellipsoids/covariance_utils.py', 'ellipsoids/mesh_utils.py', 'ellipsoids/plot_utils.py', 'ellipsoids/polytopes_utils.py', 'ns_utils/nerfstudio_utils.py', 'run.py', 'splat/distances.py', 'splat/gsplat_utils.py', 'visualize.py']
+SAFER-Splat ERROR (ModuleNotFoundError): No module named 'splat.splat_utils'
+Traceback (most recent call last):
+  File "<stdin>", line 4, in <module>
+ModuleNotFoundError: No module named 'splat.splat_utils'
+
+==================================================================
+  END OF PILOT P3 DOCKER CUDA PROBE
+==================================================================
