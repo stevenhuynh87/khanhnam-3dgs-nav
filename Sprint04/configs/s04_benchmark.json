@@ -17,7 +17,9 @@
   "grid_planner": {
     "resolution_m": 0.05,
     "opacity_threshold": 0.20,
-    "inflation_margin_m": 0.05
+    "inflation_margin_m": 0.05,
+    "min_count": 2,
+    "tracker_lookahead_m": 0.35
   },
   "semantic_classes": {
     "0": {"name": "floor", "traversable": true, "hard_cost": 0.0},

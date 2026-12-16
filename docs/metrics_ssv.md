@@ -35,6 +35,8 @@ Trong điều hướng ngữ nghĩa an toàn, không phải mọi vật cản đ
 | `4` | `soft_obstacle` *(alias `curtain_plant`)* | `0.10` | `0.55` | Vật cản mềm/dễ biến dạng (cho phép đi sát hơn) |
 | `5` | `fragile_electronic` | `0.25` | `1.50` | Vật cản nhạy cảm / dễ vỡ (phạt nặng nhất) |
 
+*(Ghi chú nguồn tham số: $m_k$ và $w_k$ là tham số khởi tạo tự đặt theo kinh nghiệm kỹ thuật, giữ thứ tự rủi ro vật lý và tương thích lưới `0.05 m` / $r_{\text{robot}} = 0.25\text{ m}$; sẽ phân tích độ nhạy và tinh chỉnh ở S06–S08 — xem [`docs/taxonomy_criteria.md`](./taxonomy_criteria.md).)*
+
 Gọi $d_k(p_t)$ là khoảng cách từ tâm robot $p_t$ tới vật cản GT gần nhất thuộc lớp $k \in \{2, 3, 4, 5\}$:
 
 1. **SSV Rate (`ssv_rate_pct`) — Tỷ lệ bước vi phạm biên an toàn ngữ nghĩa**:

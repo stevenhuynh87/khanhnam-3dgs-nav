@@ -1,0 +1,2748 @@
+{
+  "description": "Doi chung tach biet Planner (B1 vs B3) khoi WaypointTracker (lookahead 0.35m vs 0.15m vs 0.10m vs exact_planned_path) va so sanh min_count=2 vs min_count=1, kem so episode va cham theo tung lop/doi tuong.",
+  "scenes": {
+    "room0": {
+      "min_count_2": {
+        "B1": {
+          "lookahead_0.35": {
+            "sr_pct": 40.0,
+            "goal_reached_pct": 98.0,
+            "collision_free_pct": 42.0,
+            "spl": 0.3643,
+            "violation_rate_pct": 11.14,
+            "min_clearance_mean_m": 0.0102,
+            "min_clearance_global_m": -0.2459,
+            "no_path_count": 1,
+            "no_path_episodes": [
+              "room0_ep_017"
+            ],
+            "total_collision_steps": 655,
+            "inside_planner_blocked_steps": 612,
+            "outside_planner_blocked_steps": 43,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 630,
+                "episodes": 28,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_001",
+                  "room0_ep_002",
+                  "room0_ep_003",
+                  "room0_ep_004",
+                  "room0_ep_006",
+                  "room0_ep_008",
+                  "room0_ep_009",
+                  "room0_ep_010",
+                  "room0_ep_011",
+                  "room0_ep_015",
+                  "room0_ep_018",
+                  "room0_ep_020",
+                  "room0_ep_024",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_035",
+                  "room0_ep_036",
+                  "room0_ep_037",
+                  "room0_ep_039",
+                  "room0_ep_040",
+                  "room0_ep_041",
+                  "room0_ep_043",
+                  "room0_ep_044",
+                  "room0_ep_046",
+                  "room0_ep_047",
+                  "room0_ep_048"
+                ]
+              },
+              "4:soft_obstacle": {
+                "steps": 25,
+                "episodes": 2,
+                "episode_ids": [
+                  "room0_ep_007",
+                  "room0_ep_040"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "stool": {
+                "steps": 404,
+                "episodes": 21,
+                "episode_ids": [
+                  "room0_ep_001",
+                  "room0_ep_003",
+                  "room0_ep_004",
+                  "room0_ep_006",
+                  "room0_ep_009",
+                  "room0_ep_010",
+                  "room0_ep_011",
+                  "room0_ep_015",
+                  "room0_ep_024",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_036",
+                  "room0_ep_037",
+                  "room0_ep_039",
+                  "room0_ep_041",
+                  "room0_ep_043",
+                  "room0_ep_044",
+                  "room0_ep_046",
+                  "room0_ep_047",
+                  "room0_ep_048"
+                ]
+              },
+              "table": {
+                "steps": 109,
+                "episodes": 6,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_003",
+                  "room0_ep_024",
+                  "room0_ep_035",
+                  "room0_ep_041",
+                  "room0_ep_047"
+                ]
+              },
+              "cabinet": {
+                "steps": 86,
+                "episodes": 4,
+                "episode_ids": [
+                  "room0_ep_002",
+                  "room0_ep_008",
+                  "room0_ep_018",
+                  "room0_ep_020"
+                ]
+              },
+              "sofa": {
+                "steps": 31,
+                "episodes": 2,
+                "episode_ids": [
+                  "room0_ep_040",
+                  "room0_ep_043"
+                ]
+              },
+              "blanket": {
+                "steps": 25,
+                "episodes": 2,
+                "episode_ids": [
+                  "room0_ep_007",
+                  "room0_ep_040"
+                ]
+              }
+            }
+          },
+          "lookahead_0.15": {
+            "sr_pct": 52.0,
+            "goal_reached_pct": 98.0,
+            "collision_free_pct": 54.0,
+            "spl": 0.4477,
+            "violation_rate_pct": 7.35,
+            "min_clearance_mean_m": 0.0234,
+            "min_clearance_global_m": -0.2459,
+            "no_path_count": 1,
+            "no_path_episodes": [
+              "room0_ep_017"
+            ],
+            "total_collision_steps": 514,
+            "inside_planner_blocked_steps": 507,
+            "outside_planner_blocked_steps": 7,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 503,
+                "episodes": 23,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_001",
+                  "room0_ep_002",
+                  "room0_ep_003",
+                  "room0_ep_006",
+                  "room0_ep_008",
+                  "room0_ep_009",
+                  "room0_ep_010",
+                  "room0_ep_011",
+                  "room0_ep_018",
+                  "room0_ep_020",
+                  "room0_ep_024",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_035",
+                  "room0_ep_037",
+                  "room0_ep_040",
+                  "room0_ep_041",
+                  "room0_ep_043",
+                  "room0_ep_044",
+                  "room0_ep_046",
+                  "room0_ep_047"
+                ]
+              },
+              "4:soft_obstacle": {
+                "steps": 11,
+                "episodes": 1,
+                "episode_ids": [
+                  "room0_ep_040"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "stool": {
+                "steps": 267,
+                "episodes": 11,
+                "episode_ids": [
+                  "room0_ep_001",
+                  "room0_ep_006",
+                  "room0_ep_009",
+                  "room0_ep_010",
+                  "room0_ep_011",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_037",
+                  "room0_ep_044",
+                  "room0_ep_046"
+                ]
+              },
+              "table": {
+                "steps": 108,
+                "episodes": 6,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_003",
+                  "room0_ep_024",
+                  "room0_ep_035",
+                  "room0_ep_041",
+                  "room0_ep_047"
+                ]
+              },
+              "cabinet": {
+                "steps": 86,
+                "episodes": 4,
+                "episode_ids": [
+                  "room0_ep_002",
+                  "room0_ep_008",
+                  "room0_ep_018",
+                  "room0_ep_020"
+                ]
+              },
+              "sofa": {
+                "steps": 42,
+                "episodes": 2,
+                "episode_ids": [
+                  "room0_ep_040",
+                  "room0_ep_043"
+                ]
+              },
+              "blanket": {
+                "steps": 11,
+                "episodes": 1,
+                "episode_ids": [
+                  "room0_ep_040"
+                ]
+              }
+            }
+          },
+          "lookahead_0.10": {
+            "sr_pct": 52.0,
+            "goal_reached_pct": 96.0,
+            "collision_free_pct": 56.0,
+            "spl": 0.4533,
+            "violation_rate_pct": 6.66,
+            "min_clearance_mean_m": 0.0273,
+            "min_clearance_global_m": -0.2459,
+            "no_path_count": 1,
+            "no_path_episodes": [
+              "room0_ep_017"
+            ],
+            "total_collision_steps": 494,
+            "inside_planner_blocked_steps": 486,
+            "outside_planner_blocked_steps": 8,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 483,
+                "episodes": 22,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_001",
+                  "room0_ep_002",
+                  "room0_ep_003",
+                  "room0_ep_006",
+                  "room0_ep_008",
+                  "room0_ep_009",
+                  "room0_ep_010",
+                  "room0_ep_011",
+                  "room0_ep_018",
+                  "room0_ep_020",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_035",
+                  "room0_ep_037",
+                  "room0_ep_040",
+                  "room0_ep_041",
+                  "room0_ep_043",
+                  "room0_ep_044",
+                  "room0_ep_046",
+                  "room0_ep_047"
+                ]
+              },
+              "4:soft_obstacle": {
+                "steps": 11,
+                "episodes": 1,
+                "episode_ids": [
+                  "room0_ep_040"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "stool": {
+                "steps": 272,
+                "episodes": 11,
+                "episode_ids": [
+                  "room0_ep_001",
+                  "room0_ep_006",
+                  "room0_ep_009",
+                  "room0_ep_010",
+                  "room0_ep_011",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_037",
+                  "room0_ep_044",
+                  "room0_ep_046"
+                ]
+              },
+              "cabinet": {
+                "steps": 86,
+                "episodes": 4,
+                "episode_ids": [
+                  "room0_ep_002",
+                  "room0_ep_008",
+                  "room0_ep_018",
+                  "room0_ep_020"
+                ]
+              },
+              "table": {
+                "steps": 83,
+                "episodes": 5,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_003",
+                  "room0_ep_035",
+                  "room0_ep_041",
+                  "room0_ep_047"
+                ]
+              },
+              "sofa": {
+                "steps": 42,
+                "episodes": 2,
+                "episode_ids": [
+                  "room0_ep_040",
+                  "room0_ep_043"
+                ]
+              },
+              "blanket": {
+                "steps": 11,
+                "episodes": 1,
+                "episode_ids": [
+                  "room0_ep_040"
+                ]
+              }
+            }
+          },
+          "exact_planned_path": {
+            "sr_pct": 98.0,
+            "goal_reached_pct": 98.0,
+            "collision_free_pct": 100.0,
+            "spl": 0.8604,
+            "violation_rate_pct": 0.0,
+            "min_clearance_mean_m": 0.0711,
+            "min_clearance_global_m": 0.0068,
+            "no_path_count": 1,
+            "no_path_episodes": [
+              "room0_ep_017"
+            ],
+            "total_collision_steps": 0,
+            "inside_planner_blocked_steps": 0,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {},
+            "raw_object_hits": {}
+          }
+        },
+        "B3": {
+          "lookahead_0.35": {
+            "sr_pct": 44.0,
+            "goal_reached_pct": 98.0,
+            "collision_free_pct": 46.0,
+            "spl": 0.4018,
+            "violation_rate_pct": 9.87,
+            "min_clearance_mean_m": 0.0162,
+            "min_clearance_global_m": -0.3148,
+            "no_path_count": 1,
+            "no_path_episodes": [
+              "room0_ep_017"
+            ],
+            "total_collision_steps": 614,
+            "inside_planner_blocked_steps": 565,
+            "outside_planner_blocked_steps": 49,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 614,
+                "episodes": 27,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_001",
+                  "room0_ep_002",
+                  "room0_ep_003",
+                  "room0_ep_004",
+                  "room0_ep_006",
+                  "room0_ep_008",
+                  "room0_ep_009",
+                  "room0_ep_011",
+                  "room0_ep_015",
+                  "room0_ep_018",
+                  "room0_ep_020",
+                  "room0_ep_024",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_035",
+                  "room0_ep_036",
+                  "room0_ep_037",
+                  "room0_ep_039",
+                  "room0_ep_040",
+                  "room0_ep_041",
+                  "room0_ep_043",
+                  "room0_ep_044",
+                  "room0_ep_046",
+                  "room0_ep_047",
+                  "room0_ep_048"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "stool": {
+                "steps": 384,
+                "episodes": 21,
+                "episode_ids": [
+                  "room0_ep_001",
+                  "room0_ep_003",
+                  "room0_ep_004",
+                  "room0_ep_006",
+                  "room0_ep_009",
+                  "room0_ep_011",
+                  "room0_ep_015",
+                  "room0_ep_024",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_036",
+                  "room0_ep_037",
+                  "room0_ep_039",
+                  "room0_ep_040",
+                  "room0_ep_041",
+                  "room0_ep_043",
+                  "room0_ep_044",
+                  "room0_ep_046",
+                  "room0_ep_047",
+                  "room0_ep_048"
+                ]
+              },
+              "table": {
+                "steps": 110,
+                "episodes": 6,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_003",
+                  "room0_ep_024",
+                  "room0_ep_035",
+                  "room0_ep_041",
+                  "room0_ep_047"
+                ]
+              },
+              "cabinet": {
+                "steps": 95,
+                "episodes": 4,
+                "episode_ids": [
+                  "room0_ep_002",
+                  "room0_ep_008",
+                  "room0_ep_018",
+                  "room0_ep_020"
+                ]
+              },
+              "sofa": {
+                "steps": 25,
+                "episodes": 1,
+                "episode_ids": [
+                  "room0_ep_043"
+                ]
+              }
+            }
+          },
+          "lookahead_0.15": {
+            "sr_pct": 54.0,
+            "goal_reached_pct": 96.0,
+            "collision_free_pct": 58.0,
+            "spl": 0.4726,
+            "violation_rate_pct": 6.39,
+            "min_clearance_mean_m": 0.0294,
+            "min_clearance_global_m": -0.3148,
+            "no_path_count": 1,
+            "no_path_episodes": [
+              "room0_ep_017"
+            ],
+            "total_collision_steps": 459,
+            "inside_planner_blocked_steps": 452,
+            "outside_planner_blocked_steps": 7,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 459,
+                "episodes": 21,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_001",
+                  "room0_ep_002",
+                  "room0_ep_003",
+                  "room0_ep_006",
+                  "room0_ep_008",
+                  "room0_ep_009",
+                  "room0_ep_011",
+                  "room0_ep_018",
+                  "room0_ep_020",
+                  "room0_ep_024",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_035",
+                  "room0_ep_037",
+                  "room0_ep_041",
+                  "room0_ep_043",
+                  "room0_ep_044",
+                  "room0_ep_046",
+                  "room0_ep_047"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "stool": {
+                "steps": 232,
+                "episodes": 10,
+                "episode_ids": [
+                  "room0_ep_001",
+                  "room0_ep_006",
+                  "room0_ep_009",
+                  "room0_ep_011",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_037",
+                  "room0_ep_044",
+                  "room0_ep_046"
+                ]
+              },
+              "table": {
+                "steps": 106,
+                "episodes": 6,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_003",
+                  "room0_ep_024",
+                  "room0_ep_035",
+                  "room0_ep_041",
+                  "room0_ep_047"
+                ]
+              },
+              "cabinet": {
+                "steps": 93,
+                "episodes": 4,
+                "episode_ids": [
+                  "room0_ep_002",
+                  "room0_ep_008",
+                  "room0_ep_018",
+                  "room0_ep_020"
+                ]
+              },
+              "sofa": {
+                "steps": 28,
+                "episodes": 1,
+                "episode_ids": [
+                  "room0_ep_043"
+                ]
+              }
+            }
+          },
+          "lookahead_0.10": {
+            "sr_pct": 48.0,
+            "goal_reached_pct": 82.0,
+            "collision_free_pct": 60.0,
+            "spl": 0.432,
+            "violation_rate_pct": 5.9,
+            "min_clearance_mean_m": 0.0319,
+            "min_clearance_global_m": -0.3148,
+            "no_path_count": 1,
+            "no_path_episodes": [
+              "room0_ep_017"
+            ],
+            "total_collision_steps": 443,
+            "inside_planner_blocked_steps": 435,
+            "outside_planner_blocked_steps": 8,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 443,
+                "episodes": 20,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_001",
+                  "room0_ep_002",
+                  "room0_ep_003",
+                  "room0_ep_006",
+                  "room0_ep_008",
+                  "room0_ep_009",
+                  "room0_ep_011",
+                  "room0_ep_018",
+                  "room0_ep_020",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_035",
+                  "room0_ep_037",
+                  "room0_ep_041",
+                  "room0_ep_043",
+                  "room0_ep_044",
+                  "room0_ep_046",
+                  "room0_ep_047"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "stool": {
+                "steps": 239,
+                "episodes": 10,
+                "episode_ids": [
+                  "room0_ep_001",
+                  "room0_ep_006",
+                  "room0_ep_009",
+                  "room0_ep_011",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_037",
+                  "room0_ep_044",
+                  "room0_ep_046"
+                ]
+              },
+              "cabinet": {
+                "steps": 93,
+                "episodes": 4,
+                "episode_ids": [
+                  "room0_ep_002",
+                  "room0_ep_008",
+                  "room0_ep_018",
+                  "room0_ep_020"
+                ]
+              },
+              "table": {
+                "steps": 83,
+                "episodes": 5,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_003",
+                  "room0_ep_035",
+                  "room0_ep_041",
+                  "room0_ep_047"
+                ]
+              },
+              "sofa": {
+                "steps": 28,
+                "episodes": 1,
+                "episode_ids": [
+                  "room0_ep_043"
+                ]
+              }
+            }
+          },
+          "exact_planned_path": {
+            "sr_pct": 98.0,
+            "goal_reached_pct": 98.0,
+            "collision_free_pct": 100.0,
+            "spl": 0.8421,
+            "violation_rate_pct": 0.0,
+            "min_clearance_mean_m": 0.0679,
+            "min_clearance_global_m": 0.0068,
+            "no_path_count": 1,
+            "no_path_episodes": [
+              "room0_ep_017"
+            ],
+            "total_collision_steps": 0,
+            "inside_planner_blocked_steps": 0,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {},
+            "raw_object_hits": {}
+          }
+        }
+      },
+      "min_count_1": {
+        "B1": {
+          "lookahead_0.35": {
+            "sr_pct": 44.0,
+            "goal_reached_pct": 94.0,
+            "collision_free_pct": 50.0,
+            "spl": 0.3983,
+            "violation_rate_pct": 8.01,
+            "min_clearance_mean_m": 0.0351,
+            "min_clearance_global_m": -0.227,
+            "no_path_count": 3,
+            "no_path_episodes": [
+              "room0_ep_017",
+              "room0_ep_023",
+              "room0_ep_037"
+            ],
+            "total_collision_steps": 500,
+            "inside_planner_blocked_steps": 465,
+            "outside_planner_blocked_steps": 35,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 475,
+                "episodes": 24,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_001",
+                  "room0_ep_003",
+                  "room0_ep_004",
+                  "room0_ep_006",
+                  "room0_ep_008",
+                  "room0_ep_009",
+                  "room0_ep_010",
+                  "room0_ep_011",
+                  "room0_ep_015",
+                  "room0_ep_024",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_035",
+                  "room0_ep_036",
+                  "room0_ep_039",
+                  "room0_ep_040",
+                  "room0_ep_041",
+                  "room0_ep_043",
+                  "room0_ep_044",
+                  "room0_ep_046",
+                  "room0_ep_047",
+                  "room0_ep_048"
+                ]
+              },
+              "4:soft_obstacle": {
+                "steps": 25,
+                "episodes": 2,
+                "episode_ids": [
+                  "room0_ep_007",
+                  "room0_ep_040"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "stool": {
+                "steps": 341,
+                "episodes": 20,
+                "episode_ids": [
+                  "room0_ep_001",
+                  "room0_ep_003",
+                  "room0_ep_004",
+                  "room0_ep_006",
+                  "room0_ep_009",
+                  "room0_ep_010",
+                  "room0_ep_011",
+                  "room0_ep_015",
+                  "room0_ep_024",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_036",
+                  "room0_ep_039",
+                  "room0_ep_041",
+                  "room0_ep_043",
+                  "room0_ep_044",
+                  "room0_ep_046",
+                  "room0_ep_047",
+                  "room0_ep_048"
+                ]
+              },
+              "table": {
+                "steps": 93,
+                "episodes": 6,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_003",
+                  "room0_ep_024",
+                  "room0_ep_035",
+                  "room0_ep_041",
+                  "room0_ep_047"
+                ]
+              },
+              "sofa": {
+                "steps": 31,
+                "episodes": 2,
+                "episode_ids": [
+                  "room0_ep_040",
+                  "room0_ep_043"
+                ]
+              },
+              "blanket": {
+                "steps": 25,
+                "episodes": 2,
+                "episode_ids": [
+                  "room0_ep_007",
+                  "room0_ep_040"
+                ]
+              },
+              "cabinet": {
+                "steps": 10,
+                "episodes": 1,
+                "episode_ids": [
+                  "room0_ep_008"
+                ]
+              }
+            }
+          },
+          "lookahead_0.15": {
+            "sr_pct": 58.0,
+            "goal_reached_pct": 94.0,
+            "collision_free_pct": 64.0,
+            "spl": 0.4906,
+            "violation_rate_pct": 4.85,
+            "min_clearance_mean_m": 0.0445,
+            "min_clearance_global_m": -0.227,
+            "no_path_count": 3,
+            "no_path_episodes": [
+              "room0_ep_017",
+              "room0_ep_023",
+              "room0_ep_037"
+            ],
+            "total_collision_steps": 379,
+            "inside_planner_blocked_steps": 378,
+            "outside_planner_blocked_steps": 1,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 368,
+                "episodes": 18,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_001",
+                  "room0_ep_003",
+                  "room0_ep_006",
+                  "room0_ep_008",
+                  "room0_ep_009",
+                  "room0_ep_010",
+                  "room0_ep_011",
+                  "room0_ep_024",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_035",
+                  "room0_ep_040",
+                  "room0_ep_043",
+                  "room0_ep_044",
+                  "room0_ep_046",
+                  "room0_ep_047"
+                ]
+              },
+              "4:soft_obstacle": {
+                "steps": 11,
+                "episodes": 1,
+                "episode_ids": [
+                  "room0_ep_040"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "stool": {
+                "steps": 229,
+                "episodes": 10,
+                "episode_ids": [
+                  "room0_ep_001",
+                  "room0_ep_006",
+                  "room0_ep_009",
+                  "room0_ep_010",
+                  "room0_ep_011",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_044",
+                  "room0_ep_046"
+                ]
+              },
+              "table": {
+                "steps": 87,
+                "episodes": 5,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_003",
+                  "room0_ep_024",
+                  "room0_ep_035",
+                  "room0_ep_047"
+                ]
+              },
+              "sofa": {
+                "steps": 42,
+                "episodes": 2,
+                "episode_ids": [
+                  "room0_ep_040",
+                  "room0_ep_043"
+                ]
+              },
+              "blanket": {
+                "steps": 11,
+                "episodes": 1,
+                "episode_ids": [
+                  "room0_ep_040"
+                ]
+              },
+              "cabinet": {
+                "steps": 10,
+                "episodes": 1,
+                "episode_ids": [
+                  "room0_ep_008"
+                ]
+              }
+            }
+          },
+          "lookahead_0.10": {
+            "sr_pct": 58.0,
+            "goal_reached_pct": 92.0,
+            "collision_free_pct": 66.0,
+            "spl": 0.4958,
+            "violation_rate_pct": 4.32,
+            "min_clearance_mean_m": 0.0474,
+            "min_clearance_global_m": -0.227,
+            "no_path_count": 3,
+            "no_path_episodes": [
+              "room0_ep_017",
+              "room0_ep_023",
+              "room0_ep_037"
+            ],
+            "total_collision_steps": 370,
+            "inside_planner_blocked_steps": 369,
+            "outside_planner_blocked_steps": 1,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 359,
+                "episodes": 17,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_001",
+                  "room0_ep_003",
+                  "room0_ep_006",
+                  "room0_ep_008",
+                  "room0_ep_009",
+                  "room0_ep_010",
+                  "room0_ep_011",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_035",
+                  "room0_ep_040",
+                  "room0_ep_043",
+                  "room0_ep_044",
+                  "room0_ep_046",
+                  "room0_ep_047"
+                ]
+              },
+              "4:soft_obstacle": {
+                "steps": 11,
+                "episodes": 1,
+                "episode_ids": [
+                  "room0_ep_040"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "stool": {
+                "steps": 230,
+                "episodes": 10,
+                "episode_ids": [
+                  "room0_ep_001",
+                  "room0_ep_006",
+                  "room0_ep_009",
+                  "room0_ep_010",
+                  "room0_ep_011",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_044",
+                  "room0_ep_046"
+                ]
+              },
+              "table": {
+                "steps": 60,
+                "episodes": 4,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_003",
+                  "room0_ep_035",
+                  "room0_ep_047"
+                ]
+              },
+              "sofa": {
+                "steps": 59,
+                "episodes": 4,
+                "episode_ids": [
+                  "room0_ep_003",
+                  "room0_ep_040",
+                  "room0_ep_043",
+                  "room0_ep_047"
+                ]
+              },
+              "blanket": {
+                "steps": 11,
+                "episodes": 1,
+                "episode_ids": [
+                  "room0_ep_040"
+                ]
+              },
+              "cabinet": {
+                "steps": 10,
+                "episodes": 1,
+                "episode_ids": [
+                  "room0_ep_008"
+                ]
+              }
+            }
+          },
+          "exact_planned_path": {
+            "sr_pct": 94.0,
+            "goal_reached_pct": 94.0,
+            "collision_free_pct": 100.0,
+            "spl": 0.8124,
+            "violation_rate_pct": 0.0,
+            "min_clearance_mean_m": 0.0857,
+            "min_clearance_global_m": 0.0295,
+            "no_path_count": 3,
+            "no_path_episodes": [
+              "room0_ep_017",
+              "room0_ep_023",
+              "room0_ep_037"
+            ],
+            "total_collision_steps": 0,
+            "inside_planner_blocked_steps": 0,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {},
+            "raw_object_hits": {}
+          }
+        },
+        "B3": {
+          "lookahead_0.35": {
+            "sr_pct": 48.0,
+            "goal_reached_pct": 96.0,
+            "collision_free_pct": 52.0,
+            "spl": 0.4385,
+            "violation_rate_pct": 7.81,
+            "min_clearance_mean_m": 0.0291,
+            "min_clearance_global_m": -0.227,
+            "no_path_count": 2,
+            "no_path_episodes": [
+              "room0_ep_017",
+              "room0_ep_037"
+            ],
+            "total_collision_steps": 500,
+            "inside_planner_blocked_steps": 475,
+            "outside_planner_blocked_steps": 25,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 500,
+                "episodes": 24,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_001",
+                  "room0_ep_002",
+                  "room0_ep_003",
+                  "room0_ep_004",
+                  "room0_ep_006",
+                  "room0_ep_008",
+                  "room0_ep_009",
+                  "room0_ep_011",
+                  "room0_ep_015",
+                  "room0_ep_018",
+                  "room0_ep_024",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_035",
+                  "room0_ep_036",
+                  "room0_ep_039",
+                  "room0_ep_041",
+                  "room0_ep_043",
+                  "room0_ep_044",
+                  "room0_ep_046",
+                  "room0_ep_047",
+                  "room0_ep_048"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "stool": {
+                "steps": 327,
+                "episodes": 19,
+                "episode_ids": [
+                  "room0_ep_001",
+                  "room0_ep_003",
+                  "room0_ep_004",
+                  "room0_ep_006",
+                  "room0_ep_009",
+                  "room0_ep_011",
+                  "room0_ep_015",
+                  "room0_ep_024",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_036",
+                  "room0_ep_039",
+                  "room0_ep_041",
+                  "room0_ep_043",
+                  "room0_ep_044",
+                  "room0_ep_046",
+                  "room0_ep_047",
+                  "room0_ep_048"
+                ]
+              },
+              "table": {
+                "steps": 94,
+                "episodes": 6,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_003",
+                  "room0_ep_024",
+                  "room0_ep_035",
+                  "room0_ep_041",
+                  "room0_ep_047"
+                ]
+              },
+              "cabinet": {
+                "steps": 54,
+                "episodes": 3,
+                "episode_ids": [
+                  "room0_ep_002",
+                  "room0_ep_008",
+                  "room0_ep_018"
+                ]
+              },
+              "sofa": {
+                "steps": 25,
+                "episodes": 1,
+                "episode_ids": [
+                  "room0_ep_043"
+                ]
+              }
+            }
+          },
+          "lookahead_0.15": {
+            "sr_pct": 58.0,
+            "goal_reached_pct": 94.0,
+            "collision_free_pct": 64.0,
+            "spl": 0.5003,
+            "violation_rate_pct": 4.85,
+            "min_clearance_mean_m": 0.0398,
+            "min_clearance_global_m": -0.227,
+            "no_path_count": 2,
+            "no_path_episodes": [
+              "room0_ep_017",
+              "room0_ep_037"
+            ],
+            "total_collision_steps": 367,
+            "inside_planner_blocked_steps": 366,
+            "outside_planner_blocked_steps": 1,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 367,
+                "episodes": 18,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_001",
+                  "room0_ep_002",
+                  "room0_ep_003",
+                  "room0_ep_006",
+                  "room0_ep_008",
+                  "room0_ep_009",
+                  "room0_ep_011",
+                  "room0_ep_018",
+                  "room0_ep_024",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_035",
+                  "room0_ep_043",
+                  "room0_ep_044",
+                  "room0_ep_046",
+                  "room0_ep_047"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "stool": {
+                "steps": 199,
+                "episodes": 9,
+                "episode_ids": [
+                  "room0_ep_001",
+                  "room0_ep_006",
+                  "room0_ep_009",
+                  "room0_ep_011",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_044",
+                  "room0_ep_046"
+                ]
+              },
+              "table": {
+                "steps": 84,
+                "episodes": 5,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_003",
+                  "room0_ep_024",
+                  "room0_ep_035",
+                  "room0_ep_047"
+                ]
+              },
+              "cabinet": {
+                "steps": 56,
+                "episodes": 3,
+                "episode_ids": [
+                  "room0_ep_002",
+                  "room0_ep_008",
+                  "room0_ep_018"
+                ]
+              },
+              "sofa": {
+                "steps": 28,
+                "episodes": 1,
+                "episode_ids": [
+                  "room0_ep_043"
+                ]
+              }
+            }
+          },
+          "lookahead_0.10": {
+            "sr_pct": 48.0,
+            "goal_reached_pct": 82.0,
+            "collision_free_pct": 66.0,
+            "spl": 0.4306,
+            "violation_rate_pct": 4.26,
+            "min_clearance_mean_m": 0.0411,
+            "min_clearance_global_m": -0.227,
+            "no_path_count": 2,
+            "no_path_episodes": [
+              "room0_ep_017",
+              "room0_ep_037"
+            ],
+            "total_collision_steps": 345,
+            "inside_planner_blocked_steps": 344,
+            "outside_planner_blocked_steps": 1,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 345,
+                "episodes": 17,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_001",
+                  "room0_ep_002",
+                  "room0_ep_003",
+                  "room0_ep_006",
+                  "room0_ep_008",
+                  "room0_ep_009",
+                  "room0_ep_011",
+                  "room0_ep_018",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_035",
+                  "room0_ep_043",
+                  "room0_ep_044",
+                  "room0_ep_046",
+                  "room0_ep_047"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "stool": {
+                "steps": 201,
+                "episodes": 9,
+                "episode_ids": [
+                  "room0_ep_001",
+                  "room0_ep_006",
+                  "room0_ep_009",
+                  "room0_ep_011",
+                  "room0_ep_026",
+                  "room0_ep_028",
+                  "room0_ep_031",
+                  "room0_ep_044",
+                  "room0_ep_046"
+                ]
+              },
+              "table": {
+                "steps": 60,
+                "episodes": 4,
+                "episode_ids": [
+                  "room0_ep_000",
+                  "room0_ep_003",
+                  "room0_ep_035",
+                  "room0_ep_047"
+                ]
+              },
+              "cabinet": {
+                "steps": 56,
+                "episodes": 3,
+                "episode_ids": [
+                  "room0_ep_002",
+                  "room0_ep_008",
+                  "room0_ep_018"
+                ]
+              },
+              "sofa": {
+                "steps": 28,
+                "episodes": 1,
+                "episode_ids": [
+                  "room0_ep_043"
+                ]
+              }
+            }
+          },
+          "exact_planned_path": {
+            "sr_pct": 96.0,
+            "goal_reached_pct": 96.0,
+            "collision_free_pct": 100.0,
+            "spl": 0.8211,
+            "violation_rate_pct": 0.0,
+            "min_clearance_mean_m": 0.0748,
+            "min_clearance_global_m": 0.005,
+            "no_path_count": 2,
+            "no_path_episodes": [
+              "room0_ep_017",
+              "room0_ep_037"
+            ],
+            "total_collision_steps": 0,
+            "inside_planner_blocked_steps": 0,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {},
+            "raw_object_hits": {}
+          }
+        }
+      }
+    },
+    "office0": {
+      "min_count_2": {
+        "B1": {
+          "lookahead_0.35": {
+            "sr_pct": 30.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 30.0,
+            "spl": 0.2868,
+            "violation_rate_pct": 13.42,
+            "min_clearance_mean_m": -0.0395,
+            "min_clearance_global_m": -0.2276,
+            "no_path_count": 0,
+            "no_path_episodes": [],
+            "total_collision_steps": 574,
+            "inside_planner_blocked_steps": 574,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {
+              "2:wall": {
+                "steps": 6,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              },
+              "3:furniture": {
+                "steps": 559,
+                "episodes": 35,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_002",
+                  "office0_ep_003",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_010",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_013",
+                  "office0_ep_014",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_019",
+                  "office0_ep_020",
+                  "office0_ep_021",
+                  "office0_ep_022",
+                  "office0_ep_024",
+                  "office0_ep_025",
+                  "office0_ep_027",
+                  "office0_ep_030",
+                  "office0_ep_031",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_035",
+                  "office0_ep_036",
+                  "office0_ep_038",
+                  "office0_ep_039",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_044",
+                  "office0_ep_045",
+                  "office0_ep_046",
+                  "office0_ep_048",
+                  "office0_ep_049"
+                ]
+              },
+              "5:fragile_electronic": {
+                "steps": 9,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "chair": {
+                "steps": 365,
+                "episodes": 23,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_002",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_010",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_014",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_019",
+                  "office0_ep_020",
+                  "office0_ep_024",
+                  "office0_ep_025",
+                  "office0_ep_027",
+                  "office0_ep_030",
+                  "office0_ep_031",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_035",
+                  "office0_ep_036",
+                  "office0_ep_039",
+                  "office0_ep_045"
+                ]
+              },
+              "undefined": {
+                "steps": 114,
+                "episodes": 7,
+                "episode_ids": [
+                  "office0_ep_013",
+                  "office0_ep_021",
+                  "office0_ep_038",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_046"
+                ]
+              },
+              "table": {
+                "steps": 80,
+                "episodes": 6,
+                "episode_ids": [
+                  "office0_ep_003",
+                  "office0_ep_022",
+                  "office0_ep_038",
+                  "office0_ep_044",
+                  "office0_ep_048",
+                  "office0_ep_049"
+                ]
+              },
+              "tv-screen": {
+                "steps": 9,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              },
+              "wall": {
+                "steps": 5,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              },
+              "anonymize_picture": {
+                "steps": 1,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              }
+            }
+          },
+          "lookahead_0.15": {
+            "sr_pct": 44.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 44.0,
+            "spl": 0.4206,
+            "violation_rate_pct": 9.1,
+            "min_clearance_mean_m": -0.0179,
+            "min_clearance_global_m": -0.1888,
+            "no_path_count": 0,
+            "no_path_episodes": [],
+            "total_collision_steps": 496,
+            "inside_planner_blocked_steps": 496,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {
+              "2:wall": {
+                "steps": 6,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              },
+              "3:furniture": {
+                "steps": 481,
+                "episodes": 28,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_002",
+                  "office0_ep_003",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_013",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_020",
+                  "office0_ep_021",
+                  "office0_ep_022",
+                  "office0_ep_024",
+                  "office0_ep_025",
+                  "office0_ep_030",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_036",
+                  "office0_ep_039",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_044",
+                  "office0_ep_045",
+                  "office0_ep_046",
+                  "office0_ep_048",
+                  "office0_ep_049"
+                ]
+              },
+              "5:fragile_electronic": {
+                "steps": 9,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "chair": {
+                "steps": 317,
+                "episodes": 17,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_002",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_020",
+                  "office0_ep_024",
+                  "office0_ep_025",
+                  "office0_ep_030",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_036",
+                  "office0_ep_039",
+                  "office0_ep_045"
+                ]
+              },
+              "undefined": {
+                "steps": 103,
+                "episodes": 6,
+                "episode_ids": [
+                  "office0_ep_013",
+                  "office0_ep_021",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_046"
+                ]
+              },
+              "table": {
+                "steps": 61,
+                "episodes": 5,
+                "episode_ids": [
+                  "office0_ep_003",
+                  "office0_ep_022",
+                  "office0_ep_044",
+                  "office0_ep_048",
+                  "office0_ep_049"
+                ]
+              },
+              "tv-screen": {
+                "steps": 9,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              },
+              "wall": {
+                "steps": 5,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              },
+              "anonymize_picture": {
+                "steps": 1,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              }
+            }
+          },
+          "lookahead_0.10": {
+            "sr_pct": 46.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 46.0,
+            "spl": 0.4389,
+            "violation_rate_pct": 7.81,
+            "min_clearance_mean_m": -0.0141,
+            "min_clearance_global_m": -0.1723,
+            "no_path_count": 0,
+            "no_path_episodes": [],
+            "total_collision_steps": 465,
+            "inside_planner_blocked_steps": 465,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 465,
+                "episodes": 27,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_002",
+                  "office0_ep_003",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_013",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_021",
+                  "office0_ep_022",
+                  "office0_ep_024",
+                  "office0_ep_025",
+                  "office0_ep_030",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_036",
+                  "office0_ep_038",
+                  "office0_ep_039",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_044",
+                  "office0_ep_045",
+                  "office0_ep_046",
+                  "office0_ep_049"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "chair": {
+                "steps": 319,
+                "episodes": 17,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_002",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_024",
+                  "office0_ep_025",
+                  "office0_ep_030",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_036",
+                  "office0_ep_038",
+                  "office0_ep_039",
+                  "office0_ep_045"
+                ]
+              },
+              "undefined": {
+                "steps": 103,
+                "episodes": 6,
+                "episode_ids": [
+                  "office0_ep_013",
+                  "office0_ep_021",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_046"
+                ]
+              },
+              "table": {
+                "steps": 43,
+                "episodes": 4,
+                "episode_ids": [
+                  "office0_ep_003",
+                  "office0_ep_022",
+                  "office0_ep_044",
+                  "office0_ep_049"
+                ]
+              }
+            }
+          },
+          "exact_planned_path": {
+            "sr_pct": 100.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 100.0,
+            "spl": 0.9715,
+            "violation_rate_pct": 0.0,
+            "min_clearance_mean_m": 0.0693,
+            "min_clearance_global_m": 0.0499,
+            "no_path_count": 0,
+            "no_path_episodes": [],
+            "total_collision_steps": 0,
+            "inside_planner_blocked_steps": 0,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {},
+            "raw_object_hits": {}
+          }
+        },
+        "B3": {
+          "lookahead_0.35": {
+            "sr_pct": 32.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 32.0,
+            "spl": 0.3062,
+            "violation_rate_pct": 12.49,
+            "min_clearance_mean_m": -0.0334,
+            "min_clearance_global_m": -0.2276,
+            "no_path_count": 0,
+            "no_path_episodes": [],
+            "total_collision_steps": 531,
+            "inside_planner_blocked_steps": 531,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 531,
+                "episodes": 34,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_002",
+                  "office0_ep_003",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_010",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_013",
+                  "office0_ep_014",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_019",
+                  "office0_ep_020",
+                  "office0_ep_021",
+                  "office0_ep_022",
+                  "office0_ep_024",
+                  "office0_ep_025",
+                  "office0_ep_027",
+                  "office0_ep_030",
+                  "office0_ep_031",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_035",
+                  "office0_ep_038",
+                  "office0_ep_039",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_044",
+                  "office0_ep_045",
+                  "office0_ep_046",
+                  "office0_ep_048",
+                  "office0_ep_049"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "chair": {
+                "steps": 351,
+                "episodes": 23,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_002",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_010",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_014",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_019",
+                  "office0_ep_020",
+                  "office0_ep_024",
+                  "office0_ep_025",
+                  "office0_ep_027",
+                  "office0_ep_030",
+                  "office0_ep_031",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_035",
+                  "office0_ep_039",
+                  "office0_ep_045",
+                  "office0_ep_048"
+                ]
+              },
+              "undefined": {
+                "steps": 118,
+                "episodes": 7,
+                "episode_ids": [
+                  "office0_ep_013",
+                  "office0_ep_021",
+                  "office0_ep_038",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_046"
+                ]
+              },
+              "table": {
+                "steps": 62,
+                "episodes": 5,
+                "episode_ids": [
+                  "office0_ep_003",
+                  "office0_ep_022",
+                  "office0_ep_038",
+                  "office0_ep_044",
+                  "office0_ep_049"
+                ]
+              }
+            }
+          },
+          "lookahead_0.15": {
+            "sr_pct": 46.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 46.0,
+            "spl": 0.4388,
+            "violation_rate_pct": 8.71,
+            "min_clearance_mean_m": -0.0133,
+            "min_clearance_global_m": -0.1723,
+            "no_path_count": 0,
+            "no_path_episodes": [],
+            "total_collision_steps": 474,
+            "inside_planner_blocked_steps": 474,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 474,
+                "episodes": 27,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_002",
+                  "office0_ep_003",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_013",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_019",
+                  "office0_ep_020",
+                  "office0_ep_021",
+                  "office0_ep_022",
+                  "office0_ep_024",
+                  "office0_ep_025",
+                  "office0_ep_030",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_039",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_044",
+                  "office0_ep_045",
+                  "office0_ep_046",
+                  "office0_ep_049"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "chair": {
+                "steps": 321,
+                "episodes": 17,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_002",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_019",
+                  "office0_ep_020",
+                  "office0_ep_024",
+                  "office0_ep_025",
+                  "office0_ep_030",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_039",
+                  "office0_ep_045"
+                ]
+              },
+              "undefined": {
+                "steps": 110,
+                "episodes": 6,
+                "episode_ids": [
+                  "office0_ep_013",
+                  "office0_ep_021",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_046"
+                ]
+              },
+              "table": {
+                "steps": 43,
+                "episodes": 4,
+                "episode_ids": [
+                  "office0_ep_003",
+                  "office0_ep_022",
+                  "office0_ep_044",
+                  "office0_ep_049"
+                ]
+              }
+            }
+          },
+          "lookahead_0.10": {
+            "sr_pct": 46.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 46.0,
+            "spl": 0.438,
+            "violation_rate_pct": 8.01,
+            "min_clearance_mean_m": -0.0147,
+            "min_clearance_global_m": -0.1723,
+            "no_path_count": 0,
+            "no_path_episodes": [],
+            "total_collision_steps": 478,
+            "inside_planner_blocked_steps": 478,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 478,
+                "episodes": 27,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_002",
+                  "office0_ep_003",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_013",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_019",
+                  "office0_ep_021",
+                  "office0_ep_022",
+                  "office0_ep_024",
+                  "office0_ep_025",
+                  "office0_ep_030",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_038",
+                  "office0_ep_039",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_044",
+                  "office0_ep_045",
+                  "office0_ep_046",
+                  "office0_ep_049"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "chair": {
+                "steps": 323,
+                "episodes": 17,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_002",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_019",
+                  "office0_ep_024",
+                  "office0_ep_025",
+                  "office0_ep_030",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_038",
+                  "office0_ep_039",
+                  "office0_ep_045"
+                ]
+              },
+              "undefined": {
+                "steps": 112,
+                "episodes": 6,
+                "episode_ids": [
+                  "office0_ep_013",
+                  "office0_ep_021",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_046"
+                ]
+              },
+              "table": {
+                "steps": 43,
+                "episodes": 4,
+                "episode_ids": [
+                  "office0_ep_003",
+                  "office0_ep_022",
+                  "office0_ep_044",
+                  "office0_ep_049"
+                ]
+              }
+            }
+          },
+          "exact_planned_path": {
+            "sr_pct": 100.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 100.0,
+            "spl": 0.974,
+            "violation_rate_pct": 0.0,
+            "min_clearance_mean_m": 0.0696,
+            "min_clearance_global_m": 0.0499,
+            "no_path_count": 0,
+            "no_path_episodes": [],
+            "total_collision_steps": 0,
+            "inside_planner_blocked_steps": 0,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {},
+            "raw_object_hits": {}
+          }
+        }
+      },
+      "min_count_1": {
+        "B1": {
+          "lookahead_0.35": {
+            "sr_pct": 32.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 32.0,
+            "spl": 0.305,
+            "violation_rate_pct": 13.34,
+            "min_clearance_mean_m": -0.0386,
+            "min_clearance_global_m": -0.2276,
+            "no_path_count": 0,
+            "no_path_episodes": [],
+            "total_collision_steps": 566,
+            "inside_planner_blocked_steps": 566,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {
+              "2:wall": {
+                "steps": 6,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              },
+              "3:furniture": {
+                "steps": 551,
+                "episodes": 34,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_003",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_010",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_013",
+                  "office0_ep_014",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_019",
+                  "office0_ep_020",
+                  "office0_ep_021",
+                  "office0_ep_022",
+                  "office0_ep_024",
+                  "office0_ep_025",
+                  "office0_ep_027",
+                  "office0_ep_030",
+                  "office0_ep_031",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_035",
+                  "office0_ep_036",
+                  "office0_ep_038",
+                  "office0_ep_039",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_044",
+                  "office0_ep_045",
+                  "office0_ep_046",
+                  "office0_ep_048",
+                  "office0_ep_049"
+                ]
+              },
+              "5:fragile_electronic": {
+                "steps": 9,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "chair": {
+                "steps": 357,
+                "episodes": 22,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_010",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_014",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_019",
+                  "office0_ep_020",
+                  "office0_ep_024",
+                  "office0_ep_025",
+                  "office0_ep_027",
+                  "office0_ep_030",
+                  "office0_ep_031",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_035",
+                  "office0_ep_036",
+                  "office0_ep_039",
+                  "office0_ep_045"
+                ]
+              },
+              "undefined": {
+                "steps": 114,
+                "episodes": 7,
+                "episode_ids": [
+                  "office0_ep_013",
+                  "office0_ep_021",
+                  "office0_ep_038",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_046"
+                ]
+              },
+              "table": {
+                "steps": 80,
+                "episodes": 6,
+                "episode_ids": [
+                  "office0_ep_003",
+                  "office0_ep_022",
+                  "office0_ep_038",
+                  "office0_ep_044",
+                  "office0_ep_048",
+                  "office0_ep_049"
+                ]
+              },
+              "tv-screen": {
+                "steps": 9,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              },
+              "wall": {
+                "steps": 5,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              },
+              "anonymize_picture": {
+                "steps": 1,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              }
+            }
+          },
+          "lookahead_0.15": {
+            "sr_pct": 48.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 48.0,
+            "spl": 0.4573,
+            "violation_rate_pct": 9.19,
+            "min_clearance_mean_m": -0.0145,
+            "min_clearance_global_m": -0.1986,
+            "no_path_count": 0,
+            "no_path_episodes": [],
+            "total_collision_steps": 487,
+            "inside_planner_blocked_steps": 487,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {
+              "2:wall": {
+                "steps": 6,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              },
+              "3:furniture": {
+                "steps": 472,
+                "episodes": 26,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_003",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_013",
+                  "office0_ep_014",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_021",
+                  "office0_ep_022",
+                  "office0_ep_024",
+                  "office0_ep_030",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_036",
+                  "office0_ep_039",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_044",
+                  "office0_ep_045",
+                  "office0_ep_046",
+                  "office0_ep_048",
+                  "office0_ep_049"
+                ]
+              },
+              "5:fragile_electronic": {
+                "steps": 9,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "chair": {
+                "steps": 308,
+                "episodes": 15,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_014",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_024",
+                  "office0_ep_030",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_036",
+                  "office0_ep_039",
+                  "office0_ep_045"
+                ]
+              },
+              "undefined": {
+                "steps": 103,
+                "episodes": 6,
+                "episode_ids": [
+                  "office0_ep_013",
+                  "office0_ep_021",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_046"
+                ]
+              },
+              "table": {
+                "steps": 61,
+                "episodes": 5,
+                "episode_ids": [
+                  "office0_ep_003",
+                  "office0_ep_022",
+                  "office0_ep_044",
+                  "office0_ep_048",
+                  "office0_ep_049"
+                ]
+              },
+              "tv-screen": {
+                "steps": 9,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              },
+              "wall": {
+                "steps": 5,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              },
+              "anonymize_picture": {
+                "steps": 1,
+                "episodes": 1,
+                "episode_ids": [
+                  "office0_ep_048"
+                ]
+              }
+            }
+          },
+          "lookahead_0.10": {
+            "sr_pct": 48.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 48.0,
+            "spl": 0.4556,
+            "violation_rate_pct": 7.88,
+            "min_clearance_mean_m": -0.0106,
+            "min_clearance_global_m": -0.1986,
+            "no_path_count": 0,
+            "no_path_episodes": [],
+            "total_collision_steps": 456,
+            "inside_planner_blocked_steps": 456,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 456,
+                "episodes": 26,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_003",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_013",
+                  "office0_ep_014",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_021",
+                  "office0_ep_022",
+                  "office0_ep_024",
+                  "office0_ep_030",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_036",
+                  "office0_ep_038",
+                  "office0_ep_039",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_044",
+                  "office0_ep_045",
+                  "office0_ep_046",
+                  "office0_ep_049"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "chair": {
+                "steps": 307,
+                "episodes": 16,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_014",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_024",
+                  "office0_ep_030",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_036",
+                  "office0_ep_038",
+                  "office0_ep_039",
+                  "office0_ep_045"
+                ]
+              },
+              "undefined": {
+                "steps": 106,
+                "episodes": 7,
+                "episode_ids": [
+                  "office0_ep_013",
+                  "office0_ep_021",
+                  "office0_ep_033",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_046"
+                ]
+              },
+              "table": {
+                "steps": 43,
+                "episodes": 4,
+                "episode_ids": [
+                  "office0_ep_003",
+                  "office0_ep_022",
+                  "office0_ep_044",
+                  "office0_ep_049"
+                ]
+              }
+            }
+          },
+          "exact_planned_path": {
+            "sr_pct": 100.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 100.0,
+            "spl": 0.9667,
+            "violation_rate_pct": 0.0,
+            "min_clearance_mean_m": 0.0705,
+            "min_clearance_global_m": 0.0499,
+            "no_path_count": 0,
+            "no_path_episodes": [],
+            "total_collision_steps": 0,
+            "inside_planner_blocked_steps": 0,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {},
+            "raw_object_hits": {}
+          }
+        },
+        "B3": {
+          "lookahead_0.35": {
+            "sr_pct": 34.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 34.0,
+            "spl": 0.3242,
+            "violation_rate_pct": 11.96,
+            "min_clearance_mean_m": -0.0301,
+            "min_clearance_global_m": -0.2276,
+            "no_path_count": 0,
+            "no_path_episodes": [],
+            "total_collision_steps": 505,
+            "inside_planner_blocked_steps": 505,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 505,
+                "episodes": 33,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_003",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_010",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_013",
+                  "office0_ep_014",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_019",
+                  "office0_ep_020",
+                  "office0_ep_021",
+                  "office0_ep_022",
+                  "office0_ep_024",
+                  "office0_ep_025",
+                  "office0_ep_027",
+                  "office0_ep_030",
+                  "office0_ep_031",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_035",
+                  "office0_ep_038",
+                  "office0_ep_039",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_044",
+                  "office0_ep_045",
+                  "office0_ep_046",
+                  "office0_ep_048",
+                  "office0_ep_049"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "chair": {
+                "steps": 328,
+                "episodes": 22,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_010",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_014",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_019",
+                  "office0_ep_020",
+                  "office0_ep_024",
+                  "office0_ep_025",
+                  "office0_ep_027",
+                  "office0_ep_030",
+                  "office0_ep_031",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_035",
+                  "office0_ep_039",
+                  "office0_ep_045",
+                  "office0_ep_048"
+                ]
+              },
+              "undefined": {
+                "steps": 115,
+                "episodes": 7,
+                "episode_ids": [
+                  "office0_ep_013",
+                  "office0_ep_021",
+                  "office0_ep_038",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_046"
+                ]
+              },
+              "table": {
+                "steps": 62,
+                "episodes": 5,
+                "episode_ids": [
+                  "office0_ep_003",
+                  "office0_ep_022",
+                  "office0_ep_038",
+                  "office0_ep_044",
+                  "office0_ep_049"
+                ]
+              }
+            }
+          },
+          "lookahead_0.15": {
+            "sr_pct": 52.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 52.0,
+            "spl": 0.4948,
+            "violation_rate_pct": 8.12,
+            "min_clearance_mean_m": -0.0063,
+            "min_clearance_global_m": -0.1723,
+            "no_path_count": 0,
+            "no_path_episodes": [],
+            "total_collision_steps": 434,
+            "inside_planner_blocked_steps": 434,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 434,
+                "episodes": 24,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_003",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_013",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_019",
+                  "office0_ep_021",
+                  "office0_ep_022",
+                  "office0_ep_024",
+                  "office0_ep_030",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_039",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_044",
+                  "office0_ep_045",
+                  "office0_ep_046",
+                  "office0_ep_049"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "chair": {
+                "steps": 287,
+                "episodes": 14,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_019",
+                  "office0_ep_024",
+                  "office0_ep_030",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_039",
+                  "office0_ep_045"
+                ]
+              },
+              "undefined": {
+                "steps": 104,
+                "episodes": 6,
+                "episode_ids": [
+                  "office0_ep_013",
+                  "office0_ep_021",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_046"
+                ]
+              },
+              "table": {
+                "steps": 43,
+                "episodes": 4,
+                "episode_ids": [
+                  "office0_ep_003",
+                  "office0_ep_022",
+                  "office0_ep_044",
+                  "office0_ep_049"
+                ]
+              }
+            }
+          },
+          "lookahead_0.10": {
+            "sr_pct": 52.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 52.0,
+            "spl": 0.4934,
+            "violation_rate_pct": 7.12,
+            "min_clearance_mean_m": -0.0068,
+            "min_clearance_global_m": -0.1723,
+            "no_path_count": 0,
+            "no_path_episodes": [],
+            "total_collision_steps": 416,
+            "inside_planner_blocked_steps": 416,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {
+              "3:furniture": {
+                "steps": 416,
+                "episodes": 24,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_003",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_013",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_019",
+                  "office0_ep_021",
+                  "office0_ep_022",
+                  "office0_ep_024",
+                  "office0_ep_030",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_038",
+                  "office0_ep_039",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043",
+                  "office0_ep_044",
+                  "office0_ep_045",
+                  "office0_ep_049"
+                ]
+              }
+            },
+            "raw_object_hits": {
+              "chair": {
+                "steps": 286,
+                "episodes": 15,
+                "episode_ids": [
+                  "office0_ep_000",
+                  "office0_ep_006",
+                  "office0_ep_009",
+                  "office0_ep_011",
+                  "office0_ep_012",
+                  "office0_ep_015",
+                  "office0_ep_018",
+                  "office0_ep_019",
+                  "office0_ep_024",
+                  "office0_ep_030",
+                  "office0_ep_032",
+                  "office0_ep_033",
+                  "office0_ep_038",
+                  "office0_ep_039",
+                  "office0_ep_045"
+                ]
+              },
+              "undefined": {
+                "steps": 87,
+                "episodes": 5,
+                "episode_ids": [
+                  "office0_ep_013",
+                  "office0_ep_021",
+                  "office0_ep_040",
+                  "office0_ep_042",
+                  "office0_ep_043"
+                ]
+              },
+              "table": {
+                "steps": 43,
+                "episodes": 4,
+                "episode_ids": [
+                  "office0_ep_003",
+                  "office0_ep_022",
+                  "office0_ep_044",
+                  "office0_ep_049"
+                ]
+              }
+            }
+          },
+          "exact_planned_path": {
+            "sr_pct": 100.0,
+            "goal_reached_pct": 100.0,
+            "collision_free_pct": 100.0,
+            "spl": 0.9703,
+            "violation_rate_pct": 0.0,
+            "min_clearance_mean_m": 0.0713,
+            "min_clearance_global_m": 0.0499,
+            "no_path_count": 0,
+            "no_path_episodes": [],
+            "total_collision_steps": 0,
+            "inside_planner_blocked_steps": 0,
+            "outside_planner_blocked_steps": 0,
+            "nav_class_hits": {},
+            "raw_object_hits": {}
+          }
+        }
+      }
+    }
+  }
+}

@@ -20,6 +20,10 @@ robot:
   dt_s: 0.05
 
 # 6 lớp ngữ nghĩa điều hướng chuẩn dùng xuyên suốt S03–S26 (PSSF & SemCal)
+# Lưu ý về nguồn trọng số risk_weight (w_k) & safety_margin_m (m_k):
+#   Tham số khởi tạo tự đặt theo kinh nghiệm kỹ thuật (heuristic design, không trích từ một bài báo cụ thể),
+#   bảo đảm thứ tự rủi ro vật lý (5 > 2 > 3 > 4 > 1 > 0) và tương thích với r_robot=0.25m / lưới 0.05m;
+#   sẽ thực hiện phân tích độ nhạy / dò tham số ở các sprint sau (S06-S08). Xem thêm docs/taxonomy_criteria.md.
 classes:
   0:
     name: "floor"

@@ -104,7 +104,7 @@ def run_pilot_p3_audit(save_log: bool = True) -> Dict:
 
     audit = {
         "pilot": "P3 (Splat-Nav / SAFER-Splat)",
-        "attempt_status": "docker_probe_failed_keep_b5_for_g2" if docker_attempted else "not_attempted_env_audit_only",
+        "attempt_status": "docker_install_incomplete_timeout_keep_b5_for_g2" if docker_attempted else "not_attempted_env_audit_only",
         "docker_cuda_attempted": docker_attempted,
         "docker_cuda_probe": {
             "image": "gsplat-sim:latest (PyTorch 2.4.0 + CUDA 12.4 + Python 3.11.9 + gsplat 1.5.3, RTX 4050)",
@@ -112,11 +112,13 @@ def run_pilot_p3_audit(save_log: bool = True) -> Dict:
                 "splat_nav": "https://github.com/chengine/splatnav (commit e996e22)",
                 "safer_splat": "https://github.com/chengine/safer-splat (commit adfeba2)",
             },
+            "install_completed": False,
+            "ply_to_splatfacto_attempted": False,
             "log_file": "Sprint04/logs/pilot_p3_docker_attempt.log",
-            "observed_blockers": [
-                "pip install --dry-run nerfstudio==1.1.5 buoc ha cap gsplat==1.5.3 -> gsplat==1.4.0 va keo >140 goi (open3d, viser==0.2.7, nuscenes-devkit, nerfacc==0.5.2, jupyterlab), xung dot moi truong gsplat 1.5.3 cua du an",
-                "pip install nerfstudio==1.1.5 bi timeout sau 180s (RC=124) khi tai cac goi nang (opencv-python-headless 49.9 MB, av 36.6 MB, open3d); import splat.splat_utils.GSplatLoader loi truc tiep ModuleNotFoundError: No module named 'open3d'",
-                "Ca splatnav/splat/splat_utils.py va safer-splat/splat/gsplat_utils.py chi nhan file config.yml (nerfstudio splatfacto) hoac .json rieng, KHONG ho tro nap truc tiep .ply (models/room0.ply); Splat-Nav con yeu cau them Clarabel, dijkstra3d, polytope, cvxopt, cvxpy, unfoldNd, LightGlue",
+            "observed_notes": [
+                "pip install nerfstudio==1.1.5 dung do timeout 180s (RC=124) do script tu dat trong luc tai goi nang — cai dat CHUA hoan tat, chua ket luan la loi khong tuong thich; do chua cai xong nen import GSplatLoader bao ModuleNotFoundError: No module named 'open3d'",
+                "pip install --dry-run nerfstudio==1.1.5 cho thay nerfstudio muon ha cap gsplat==1.5.3 -> gsplat==1.4.0 va keo >140 goi (open3d, viser==0.2.7, nuscenes-devkit, nerfacc==0.5.2, jupyterlab)",
+                "Kiem tra ma nguon splatnav/splat/splat_utils.py va safer-splat/splat/gsplat_utils.py: GSplatLoader nhan config.yml (nerfstudio splatfacto) hoac .json rieng, khong doc truc tiep .ply; CHUA thu chuyen doi file .ply (models/room0.ply) sang dinh dang splatfacto",
             ],
         } if docker_attempted else None,
         "host_gpu": gpu_info,
@@ -135,11 +137,11 @@ def run_pilot_p3_audit(save_log: bool = True) -> Dict:
             "blockers": safer_splat_blockers,
         },
         "decision": (
-            "Da thu clone va kiem tra cai dat chengine/splatnav (e996e22) & chengine/safer-splat (adfeba2) "
-            "trong Docker Linux CUDA (gsplat-sim:latest, RTX 4050, xem Sprint04/logs/pilot_p3_docker_attempt.log), "
-            "nhung gap xung dot phien ban nerfstudio==1.1.5 ha cap gsplat 1.5.3->1.4.0, timeout cai dat, loi thieu open3d/nerfstudio "
-            "va khong ho tro nap truc tiep file .ply. Theo thong nhat Issue #4: giu nguyen phuong an dung B5 (Geom-CBF-QP) "
-            "lam baseline 3DGS cho Gate G2 (khong chay benchmark Splat-Nav/SAFER-Splat va KHONG dat ten B4 cho planner tu cai moi)."
+            "Da clone chengine/splatnav (e996e22) & chengine/safer-splat (adfeba2) trong Docker Linux CUDA "
+            "(gsplat-sim:latest, RTX 4050, xem Sprint04/logs/pilot_p3_docker_attempt.log), nhung cai dat "
+            "nerfstudio==1.1.5 CHUA hoan tat do timeout 180s (RC=124) tu dat va CHUA thu chuyen doi .ply sang "
+            "dinh dang splatfacto (chua ket luan la loi khong tuong thich). Theo thong nhat voi Co van o Issue #4: "
+            "dung B5 (Geom-CBF-QP) lam baseline 3DGS cho Gate G2 va KHONG dat ten B4 cho planner tu cai moi."
         ),
     }
 

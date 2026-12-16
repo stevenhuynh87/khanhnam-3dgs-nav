@@ -31,7 +31,17 @@ Không xếp lớp theo chức năng sử dụng thuần túy (ví dụ: đồ �
 
 ---
 
-## 3. Quyết định Xử lý Các Trường hợp Biên (Edge Cases)
+## 3. Nguồn & Cách chọn Trọng số $w_k$ và Biên an toàn $m_k$
+
+- **Nguồn gốc**: Bộ tham số $w_k = [0.00,\, 0.15,\, 1.00,\, 0.85,\, 0.55,\, 1.50]$ và $m_k = [0.00,\, 0.00,\, 0.15,\, 0.12,\, 0.10,\, 0.25]\text{ m}$ là **tham số khởi tạo tự đặt theo kinh nghiệm kỹ thuật (heuristic design)**, **không trích nguyên văn từ một bài báo cụ thể nào**.
+- **Nguyên tắc thiết kế ban đầu**:
+  - Giữ đúng thứ tự ưu tiên rủi ro vật lý: $m_5 > m_2 > m_3 > m_4 > m_0 = m_1 = 0$ và $w_5 > w_2 > w_3 > w_4 > w_1 > w_0 = 0$.
+  - Chọn độ lớn $m_k$ tương thích với bán kính robot ($r_{\text{robot}} = 0.25\text{ m}$) và độ phân giải lưới (`0.05 m`): biên lớp dễ vỡ $m_5 = 0.25\text{ m}$ (= $1\times r_{\text{robot}}$), cấu trúc cứng $m_2 = 0.15\text{ m}$ (`3` ô lưới), nội thất cứng $m_3 = 0.12\text{ m}$, vật cản mềm $m_4 = 0.10\text{ m}$ (`2` ô lưới).
+- **Kế hoạch hiệu chỉnh**: Các giá trị này là mốc khởi điểm cố định cho S03–S05 và sẽ được **phân tích độ nhạy / tinh chỉnh (sensitivity ablation)** ở các sprint sau (S06–S08) khi đánh giá đầy đủ PSSF-E và SSV.
+
+---
+
+## 4. Quyết định Xử lý Các Trường hợp Biên (Edge Cases)
 
 1. **Đổi tên lớp `4`: `curtain_plant` → `soft_obstacle`** *(giữ `legacy_alias: "curtain_plant"` để tương thích ngược log S03/S05)*:
    - Phản ánh đúng bản chất nhóm vật cản mềm/dễ biến dạng gồm rèm/mành (`curtain`, `blinds`), cây cảnh (`indoor-plant`) và đồ vải (`blanket`, `pillow`, `cushion`, `comforter`, `towel`, `clothing`, `scarf`, `table-runner`).

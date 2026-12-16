@@ -20,7 +20,8 @@
   - Geodesic cho `SPL` (`compute_continuous_geodesic_to_goal_zone`): vùng tự do **`sdf > 0.25 m`** (`r_robot = 0.25 m`), cắt tại biên vùng đích `0.25 m`. Đã bổ sung unit test phòng trống (`test_09_empty_room_geodesic_equals_euclid_minus_goal_tol`): đi thẳng trong phòng trống cho kết quả chính xác `euclid - 0.25 m` (`5.00 -> 4.75 m`, `2.50 -> 2.25 m`).
   - Lập kế hoạch lưới `B1` & `B3`: **`r_robot + inflation_margin = 0.25 + 0.05 = 0.30 m`** (nở đĩa `6` ô trên lưới `0.05 m`; riêng lớp `4: soft_obstacle` ở B3 nở `0.25 m` + halo chi phí).
   - Bộ điều khiển `B5 (Geom-CBF-QP)`: **`r_robot + safety_margin = 0.25 + 0.01 = 0.26 m`** cộng bán kính hình chiếu 2D của từng hạt Gaussian.
-- **Lát cắt 3DGS (`Sprint04/src/common.py`)**: $z_{\text{rel}} = z - (ax + by + c) \in [0.15, 1.30]\text{ m}$, `opacity > 0.20`, bán kính hình chiếu 2D $\text{clip}(\sqrt{s_x s_y}, 0.005, 0.05)\text{ m}$, lọc floater `min_count = 2` trên lưới `0.05 m`.
+- **Bộ bám quỹ đạo (`WaypointTracker` trong `Sprint04/src/common.py`) & tham số lưới cố định (`s04_benchmark.json`)**: `B1` và `B3` trong bảng chuẩn dùng **`lookahead_m = 0.35 m`** và bộ lọc floater mặc định **`min_count = 2`** (xem đối chứng tách planner khỏi bộ bám và lý do chốt `min_count = 2` tại Mục 3.5).
+- **Lát cắt 3DGS (`Sprint04/src/common.py`)**: $z_{\text{rel}} = z - (ax + by + c) \in [0.15, 1.30]\text{ m}$, `opacity > 0.20`, bán kính hình chiếu 2D $\text{clip}(\sqrt{s_x s_y}, 0.005, 0.05)\text{ m}$, lọc floater **`min_count = 2`** trên lưới `0.05 m`.
 - **Cách tính đường đi ngắn nhất Geodesic & SPL (đã sửa theo phản hồi Issue #4)**:
   - **Nguyên nhân lỗi trước đây**: `shortest_path_m` của S03 được đo bằng A* lưới 8 hướng từ `start` đến **tâm** `goal`. Vì robot dừng ngay khi vào vùng chấp nhận đích bán kính `0.25 m` và di chuyển liên tục (không đi theo lưới 8 hướng bị phóng đại octile), `93.62%` đường đi thành công trên Replica ngắn hơn `shortest_path_s03_grid_m` (`min = 0.8143`, `median = 0.9192`), khiến `SPL ≈ SR` (riêng `office0` thì `SPL == SR` ở mọi dòng).
   - **Công thức mới (`compute_continuous_geodesic_to_goal_zone` trong [`Sprint04/src/common.py`](./src/common.py))**:
@@ -79,33 +80,56 @@ Nguồn kết quả: [`results/S04/hm3d_baselines.parquet`](../results/S04/hm3d_
 - **Quan sát**: Giữ tuyệt đối **`0.00%` Violation Rate** (`100%` collision-free, `Min Clearance` dương `+0.0902 m` đến `+0.1375 m`) trên cả 4/4 scene. Hạn chế: bảo toàn hình học đồng nhất gây kẹt cục bộ trước lối hẹp (`SR = 16%–26%`, `SPL = 0.1481–0.2490`), tạo động lực trực tiếp cho **PSSF (C1)** và **SemCal (C2)** ở S05–S07.
 
 ### 3.4. Pilot P3 — Trạng thái `Splat-Nav` & `SAFER-Splat` (Giữ B5 cho Gate G2 theo Issue #4)
-- **Trạng thái thực tế (đã thử kiểm chứng nhanh trong Docker Linux CUDA, vẫn giữ quyết định dùng B5 cho Gate G2 theo phương án (b) của Cố vấn)**:
+- **Trạng thái thực tế (ghi nhận chính xác theo phản hồi ngày 16/12)**:
   - **Kiểm tra môi trường Windows `.venv`** ([`Sprint04/logs/pilot_p3_splatnav_attempt.json`](./logs/pilot_p3_splatnav_attempt.json)): `.venv` (Python `3.12.13`) dùng `torch 2.14.1+cpu` (`cuda=False`), thiếu `nerfstudio`, `cvxpy`, `polytope`, `casadi`, chưa cài repo ngoài vào `Sprint04/external/`.
-  - **Thử nghiệm thực tế trong Docker Linux CUDA** (`gsplat-sim:latest`, `PyTorch 2.4.0 + CUDA 12.4`, `Python 3.11.9`, `gsplat 1.5.3`, GPU `NVIDIA GeForce RTX 4050 Laptop GPU`; log nguyên văn tại [`Sprint04/logs/pilot_p3_docker_attempt.log`](./logs/pilot_p3_docker_attempt.log), script [`Sprint04/src/pilot_p3_docker_attempt.sh`](./src/pilot_p3_docker_attempt.sh)):
-    1. Đã clone thành công 2 repo chính thức: `chengine/splatnav` (`e996e22`) và `chengine/safer-splat` (`adfeba2`).
-    2. **Xung đột môi trường với `gsplat==1.5.3`**: `pip install --dry-run nerfstudio==1.1.5` bắt buộc **hạ cấp `gsplat 1.5.3 -> 1.4.0`** và kéo theo **>140 gói** (`open3d`, `viser==0.2.7`, `nuscenes-devkit`, `nerfacc==0.5.2`, `jupyterlab`, ...); khi chạy cài thật `pip install nerfstudio==1.1.5` bị timeout sau `180 s` (`RC=124`) trong lúc tải gói nặng, dẫn đến `import splat.splat_utils.GSplatLoader` báo lỗi trực tiếp `ModuleNotFoundError: No module named 'open3d'`. Ngoài ra `Splat-Nav` còn yêu cầu thêm 8 thư viện (`Clarabel`, `dijkstra3d`, `polytope`, `cvxopt`, `cvxpy`, `unfoldNd`, `LightGlue`, `viser`).
-    3. **Không hỗ trợ nạp trực tiếp `.ply`**: Kiểm tra mã nguồn `splatnav/splat/splat_utils.py` và `safer-splat/splat/gsplat_utils.py` xác nhận `GSplatLoader.__init__` chỉ chấp nhận `config.yml` (checkpoint `nerfstudio splatfacto` + `dataparser_transforms.json`) hoặc `.json` tự định nghĩa (`means`, `rotations`, `colors`, `opacities`, `scalings`), **không đọc trực tiếp file `.ply` độc lập (`models/room0.ply`)**.
-- **Quyết định theo thống nhất với Cố vấn ở Issue #4**: Chưa triển khai benchmark đầy đủ Splat-Nav/SAFER-Splat (giữ đúng tinh thần phương án (b) không tốn thêm thời gian dựng lại môi trường Nerfstudio riêng cho G2), đồng thời cung cấp đầy đủ log lỗi thực tế trong Docker; sử dụng **B5 (`Geom-CBF-QP`)** làm baseline 3DGS chính trong `results/S04/baselines.parquet` và `docs/reports/S04.md`, **không đặt tên B4 cho planner tự cài mới**.
+  - **Thử nghiệm trong Docker Linux CUDA** (`gsplat-sim:latest`, `PyTorch 2.4.0 + CUDA 12.4`, `Python 3.11.9`, `gsplat 1.5.3`, GPU `NVIDIA GeForce RTX 4050 Laptop GPU`; log nguyên văn tại [`Sprint04/logs/pilot_p3_docker_attempt.log`](./logs/pilot_p3_docker_attempt.log), script [`Sprint04/src/pilot_p3_docker_attempt.sh`](./src/pilot_p3_docker_attempt.sh)):
+    1. Đã clone 2 repo chính thức `chengine/splatnav` (`e996e22`) và `chengine/safer-splat` (`adfeba2`).
+    2. **Cài đặt chưa hoàn tất (timeout `180 s` tự đặt, chưa phải lỗi không tương thích)**: Lệnh `pip install nerfstudio==1.1.5` dừng tại `RC=124` do giới hạn timeout `180 s` tự đặt trong lúc đang tải gói nặng (vì cài đặt chưa xong nên `import splat.splat_utils.GSplatLoader` báo `ModuleNotFoundError: No module named 'open3d'`). Lưu ý qua `--dry-run`: `nerfstudio==1.1.5` có yêu cầu hạ cấp `gsplat 1.5.3 -> 1.4.0` và kéo >140 gói.
+    3. **Chưa thử chuyển `.ply` sang `splatfacto`**: Kiểm tra mã nguồn cho thấy `GSplatLoader` nhận `config.yml` (`nerfstudio splatfacto`) hoặc `.json` riêng (không đọc trực tiếp `.ply`), nhưng **chưa thực hiện bước chuyển đổi `.ply` (`models/room0.ply`) sang định dạng `splatfacto`**.
+- **Quyết định theo thống nhất với Cố vấn ở Issue #4**: Cố vấn đã đồng ý sử dụng **B5 (`Geom-CBF-QP`)** làm baseline 3DGS cho Gate G2 trong `results/S04/baselines.parquet` và `docs/reports/S04.md`, **không đặt tên B4 cho planner tự cài mới**.
 
-### 3.5. Phân tích Định lượng Các Điểm Va Chạm của B1 và B3 (`room0` & `office0`, 50 Episodes/Scene)
-Nguồn số liệu thật: [`Sprint04/logs/b1_b3_collision_analysis.json`](./logs/b1_b3_collision_analysis.json) (sinh trực tiếp bởi [`Sprint04/src/analyze_b1_b3_collisions.py`](./src/analyze_b1_b3_collisions.py)).
+### 3.5. Phân tích Định lượng Va Chạm B1/B3, Đối chứng Tách Planner khỏi `WaypointTracker` & Chốt `min_count`
+Nguồn số liệu thật: [`Sprint04/logs/b1_b3_collision_analysis.json`](./logs/b1_b3_collision_analysis.json) và [`Sprint04/logs/b1_b3_tracker_ablation.json`](./logs/b1_b3_tracker_ablation.json) (sinh bởi [`analyze_b1_b3_collisions.py`](./src/analyze_b1_b3_collisions.py) và [`analyze_b1_b3_tracker_ablation.py`](./src/analyze_b1_b3_tracker_ablation.py)).
 
-1. **Cách tính `violation`**: Được đánh giá hoàn toàn trên **`CollisionGT`** (`Sprint03/src/collision_gt.py`) — lưới Euclidean SDF `0.05 m` dựng từ hợp nhất **334 khung ảnh độ sâu RGB-D GT** (`data/Replica/{scene}/depth`, `r_robot = 0.25 m`, vi phạm khi `sdf_m - 0.25 <= 0`), **KHÔNG tính theo hạt 3DGS**.
-2. **Phân tách nguyên nhân gốc tại mọi bước va chạm (tại sao va chạm dù lưới đã nở `0.30 m`)**:
+1. **Cách tính `violation`**: Đánh giá hoàn toàn trên **`CollisionGT`** (`Sprint03/src/collision_gt.py`) — lưới Euclidean SDF `0.05 m` dựng từ hợp nhất **334 khung RGB-D depth GT** (`r_robot = 0.25 m`, va chạm khi `sdf_m - 0.25 <= 0`), **KHÔNG tính theo hạt 3DGS**.
+2. **Phân tách nguyên nhân gốc (cấu hình gốc `min_count = 2`, `lookahead_m = 0.35 m`)**:
 
-| Baseline @ Scene | Ep va chạm / 50 | Tổng bước va chạm | Min Clr toàn cục (m) | Trong `planner.blocked` (Tracker cắt góc) | Bị lọc bởi `min_count=2` | Khác biệt lát cắt 3DGS vs RGB-D SDF | Phân bố lớp GT Replica v1.0 tại điểm va chạm |
+| Baseline @ Scene | Ep va chạm / 50 | Tổng bước va chạm | Min Clr toàn cục (m) | Trong `planner.blocked` (Tracker cắt góc) | Bị lọc bởi `min_count=2` | Khác biệt lát cắt 3DGS vs RGB-D SDF | Phân bố lớp GT Replica v1.0 (ghi rõ số bước & số episode) |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---|
-| **B1 @ `room0`** | 29 / 50 | 655 / 6,384 | `-0.2459` | **612 (93.44%)** | 21 (3.21%) | 22 (3.36%) | `3:furniture` 630 (`stool` 404, `table` 109, `cabinet` 86, `sofa` 31); `4:soft_obstacle` 25 (`blanket`) |
-| **B3 @ `room0`** | 27 / 50 | 614 / 6,815 | `-0.3148` | **565 (92.02%)** | 30 (4.89%) | 19 (3.09%) | `3:furniture` 614 (`stool` 384, `table` 110, `cabinet` 95, `sofa` 25) — **0 va chạm `blanket`** |
-| **B1 @ `office0`** | 35 / 50 | 574 / 4,287 | `-0.2276` | **574 (100.0%)** | 0 (0.00%) | 0 (0.00%) | `3:furniture` 559 (`chair` 365, `undefined` 114, `table` 80); **`5:fragile_electronic` 9 (`tv-screen`)**; `2:wall` 6 |
-| **B3 @ `office0`** | 34 / 50 | 531 / 4,312 | `-0.2276` | **531 (100.0%)** | 0 (0.00%) | 0 (0.00%) | `3:furniture` 531 (`chair` 351, `undefined` 118, `table` 62) — **loại sạch 9/9 va chạm `tv-screen` (lớp 5)** |
+| **B1 @ `room0`** | 29 / 50 | 655 / 6,384 | `-0.2459` | **612 (93.44%)** | 21 (3.21%) | 22 (3.36%) | `3:furniture` 630 (`stool` 404, `table` 109, `cabinet` 86, `sofa` 31); `4:soft_obstacle` `25` bước trên **`2/50` ep** (`blanket`: `room0_ep_007`, `room0_ep_040`) |
+| **B3 @ `room0`** | 27 / 50 | 614 / 6,815 | `-0.3148` | **565 (92.02%)** | 30 (4.89%) | 19 (3.09%) | `3:furniture` 614 (`stool` 384, `table` 110, `cabinet` 95, `sofa` 25) — `0/50` ep chạm `blanket` |
+| **B1 @ `office0`** | 35 / 50 | 574 / 4,287 | `-0.2276` | **574 (100.0%)** | 0 (0.00%) | 0 (0.00%) | `3:furniture` 559 (`chair` 365, `undefined` 114, `table` 80); `5:fragile_electronic` `9` bước trên **`1/50` ep** (`tv-screen`: `office0_ep_048`); `2:wall` 6 |
+| **B3 @ `office0`** | 34 / 50 | 531 / 4,312 | `-0.2276` | **531 (100.0%)** | 0 (0.00%) | 0 (0.00%) | `3:furniture` 531 (`chair` 351, `undefined` 118, `table` 62) — `0/50` ep chạm `tv-screen` |
 
-3. **Đối chứng bộ lọc `min_count=2` vs `min_count=1` (50 eps/scene)**:
-   - `room0`: B1 `min_count=2 -> 1` tăng `SR` `40.0% -> 44.0%`, `Collision-Free` `42.0% -> 50.0%`, `Viol` `11.14% -> 8.01%`; B3 tăng `SR` `44.0% -> 48.0%`, `Collision-Free` `46.0% -> 52.0%`, `Viol` `9.87% -> 7.81%`. Toàn bộ `43` bước (B1) / `49` bước (B3) lệch bản đồ ở `room0` rơi vào **`stool`** (ghế đẩu thấp/nhỏ).
-   - `office0`: B1 `min_count=2 -> 1` chỉ đổi `SR` `30.0% -> 32.0%`, `Viol` `13.42% -> 13.34%`; B3 đổi `SR` `32.0% -> 34.0%`, `Viol` `12.49% -> 11.96%`.
-4. **Kết luận định lượng (trung thực theo số liệu)**:
-   - Nguyên nhân **chính (`92.02%–100.0%` bước va chạm)** **KHÔNG phải** do `min_count=2` bỏ mất vật mỏng (chỉ chiếm `0%` ở `office0` và `3.21%–4.89%` ở `room0`), mà do **lỗi bám quỹ đạo / cắt góc ở cấp điều khiển**: A* đi sát biên vùng nở `0.30 m` và `WaypointTracker` (`lookahead_m = 0.35 m`, unicycle phi holonomic, không có bộ lọc an toàn CBF) kéo robot cắt vào chính các ô đã bị đánh dấu `planner.blocked` (cũng giải thích vì sao `B5 Geom-CBF-QP` đạt `0.00%` vi phạm).
-   - Bằng chứng thực tế cho hướng ngữ nghĩa nằm ở chỗ: trên `office0`, `B1` va chạm **`9` bước vào `tv-screen` (lớp 5 dễ vỡ)** và trên `room0` va chạm `25` bước vào `blanket` (lớp 4), trong khi `B3` (có halo ngữ nghĩa) giảm cả hai về **`0`** — tạo động lực kết hợp **lề rủi ro ngữ nghĩa + lọc an toàn liên tục CBF (PSSF-CBF-QP)**.
+   - *Lưu ý diễn giải*: Việc B3 giảm va chạm `tv-screen` (`9 -> 0` bước, tức **`1 -> 0` episode**) và `blanket` (`25 -> 0` bước, tức **`2 -> 0` episodes**) là **dấu hiệu định tính ban đầu trên 1–2 episode**, **chưa dùng làm kết luận thống kê về ngữ nghĩa**.
+
+3. **Đối chứng tách Planner khỏi `WaypointTracker` (`lookahead = 0.35 m` vs `0.15 m` vs `0.10 m` vs `exact_planned_path`, `min_count = 2`, 50 eps/scene)**:
+
+| Scene | Baseline | Chế độ bám quỹ đạo | SR (%) ↑ | Goal Reached (%) | Collision-Free (%) ↑ | SPL ↑ | Violation (%) ↓ | Avg Min Clr (m) ↑ | NoPath |
+|:---:|:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| `room0` | **B1** | `WaypointTracker (lookahead = 0.35 m)` *(gốc)* | 40.0 | 98.0 | 42.0 | 0.3643 | 11.14 | +0.0102 | 1 |
+| `room0` | **B1** | `WaypointTracker (lookahead = 0.15 m)` | 52.0 | 98.0 | 54.0 | 0.4477 | 7.35 | +0.0234 | 1 |
+| `room0` | **B1** | `WaypointTracker (lookahead = 0.10 m)` | 52.0 | 96.0 | 56.0 | 0.4533 | 6.66 | +0.0273 | 1 |
+| `room0` | **B1** | **`exact_planned_path` (đúng đường A* đã plan)** | **98.0** | **98.0** | **100.0** | **0.8604** | **0.00** | **+0.0711** | 1 |
+| `room0` | **B3** | `WaypointTracker (lookahead = 0.35 m)` *(gốc)* | 44.0 | 98.0 | 46.0 | 0.4018 | 9.87 | +0.0162 | 1 |
+| `room0` | **B3** | `WaypointTracker (lookahead = 0.15 m)` | 54.0 | 96.0 | 58.0 | 0.4726 | 6.39 | +0.0294 | 1 |
+| `room0` | **B3** | `WaypointTracker (lookahead = 0.10 m)` | 48.0 | 82.0 | 60.0 | 0.4320 | 5.90 | +0.0319 | 1 |
+| `room0` | **B3** | **`exact_planned_path` (đúng đường A* đã plan)** | **98.0** | **98.0** | **100.0** | **0.8421** | **0.00** | **+0.0679** | 1 |
+| `office0` | **B1** | `WaypointTracker (lookahead = 0.35 m)` *(gốc)* | 30.0 | 100.0 | 30.0 | 0.2868 | 13.42 | -0.0395 | 0 |
+| `office0` | **B1** | `WaypointTracker (lookahead = 0.15 m)` | 44.0 | 100.0 | 44.0 | 0.4206 | 9.10 | -0.0179 | 0 |
+| `office0` | **B1** | `WaypointTracker (lookahead = 0.10 m)` | 46.0 | 100.0 | 46.0 | 0.4389 | 7.81 | -0.0141 | 0 |
+| `office0` | **B1** | **`exact_planned_path` (đúng đường A* đã plan)** | **100.0** | **100.0** | **100.0** | **0.9715** | **0.00** | **+0.0693** | 0 |
+| `office0` | **B3** | `WaypointTracker (lookahead = 0.35 m)` *(gốc)* | 32.0 | 100.0 | 32.0 | 0.3062 | 12.49 | -0.0334 | 0 |
+| `office0` | **B3** | `WaypointTracker (lookahead = 0.15 m)` | 46.0 | 100.0 | 46.0 | 0.4388 | 8.71 | -0.0133 | 0 |
+| `office0` | **B3** | `WaypointTracker (lookahead = 0.10 m)` | 46.0 | 100.0 | 46.0 | 0.4380 | 8.01 | -0.0147 | 0 |
+| `office0` | **B3** | **`exact_planned_path` (đúng đường A* đã plan)** | **100.0** | **100.0** | **100.0** | **0.9740** | **0.00** | **+0.0696** | 0 |
+
+   - **Nhận xét quan trọng**: Trên đúng đường đã plan (`exact_planned_path`), **cả B1 và B3 đều đạt `0.00%` Violation (`100.0%` Collision-Free)** trên cả `room0` (`SR = 98%`) lẫn `office0` (`SR = 100%`). Khi siết `lookahead` từ `0.35 m` xuống `0.15 m`, `SR` tăng `+10%` đến `+14%` và `Viol` giảm khoảng `3.5%–4.3%`, nhưng vẫn còn `6.39%–9.10%` va chạm do unicycle không có bộ lọc an toàn ở tầng điều khiển (`0.10 m` làm `B3@room0` tụt `Goal Reached` xuống `82%` vì dao động hướng). Như vậy, các con số `SR`/`Viol` trong bảng S04 gốc đo **tổ hợp `A* + WaypointTracker (lookahead = 0.35 m)`** chứ không phản ánh sai sót của riêng bản đồ/planner.
+
+4. **Đối chứng `min_count = 2` vs `min_count = 1` & Quyết định chốt mặc định `min_count = 2`**:
+   - Với `WaypointTracker (0.35 m)`: `min_count = 1` tăng `SR` nhẹ (`room0` B1 `40% -> 44%`, B3 `44% -> 48%`; `office0` B1 `30% -> 32%`, B3 `32% -> 34%`) và giảm `Viol` (`room0` B1 `11.14% -> 8.01%`), nhưng trên `room0` làm **tăng số episode `no_path` từ `1` lên `3` (B1) / `2` (B3)** do các hạt floater đơn lẻ bịt lối hẹp (`Goal Reached` giảm `98% -> 94%`).
+   - Trên **`exact_planned_path`**, cả hai đều đạt `0.00%` Violation (`100%` Collision-Free), nhưng **`min_count = 2` đạt `SR` và `SPL` cao hơn ở `room0`** (B1: `98.0% / 0.8604` vs `94.0% / 0.8124`; B3: `98.0% / 0.8421` vs `96.0% / 0.8211`).
+   - **Quyết định cố định cho mọi bảng sau**: Chốt **`min_count = 2`** trong [`Sprint04/configs/s04_benchmark.json`](./configs/s04_benchmark.json) để lọc nhiễu floater đơn lẻ không làm tắc lối hẹp trong khi vẫn giữ `0.00%` va chạm trên đường đã plan, đồng nhất hoàn toàn với `results/S04/baselines.parquet` và các bảng đối chứng về sau.
 
 ---
 
