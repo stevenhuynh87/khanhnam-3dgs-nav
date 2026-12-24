@@ -76,8 +76,8 @@ Nguồn kết quả: [`results/S04/hm3d_baselines.parquet`](../results/S04/hm3d_
 - **Quan sát**: Vượt nhất quán B1 trên cả 4/4 scene (`room0`: SR `40% -> 44%`, SPL `0.3642 -> 0.4018`, Viol `11.14% -> 9.87%`; `office0`: SR `30% -> 32%`, SPL `0.2868 -> 0.3062`, Viol `13.42% -> 12.49%`; `HM3D f0/f1`: SR `36%/38% -> 40%/48%`). Tuy nhiên vẫn còn `4.83%–12.49%` Violation Rate do không có bộ lọc an toàn liên tục.
 
 ### 3.3. Baseline B5 — `Geom-CBF-QP` (Baseline 3DGS chính)
-- **Tham số**: $\gamma = 1.5$, $l_{\text{offset}} = 0.05\text{ m}$, Top-$K = 16$ Gaussian (`cKDTree`), `safety_margin = 0.01 m`, $v \in [-0.3, 1.0]\text{ m/s}$, solver `OSQP`.
-- **Quan sát**: Giữ tuyệt đối **`0.00%` Violation Rate** (`100%` collision-free, `Min Clearance` dương `+0.0902 m` đến `+0.1375 m`) trên cả 4/4 scene. Hạn chế: bảo toàn hình học đồng nhất gây kẹt cục bộ trước lối hẹp (`SR = 16%–26%`, `SPL = 0.1481–0.2490`), tạo động lực trực tiếp cho **PSSF (C1)** và **SemCal (C2)** ở S05–S07.
+- **Tham số**: $\gamma = 1.5$, $l_{\text{offset}} = 0.05\text{ m}$, Top-$K = 16$ Gaussian (`cKDTree`), `safety_margin = 0.01 m`, $v \in [-0.3, 1.0]\text{ m/s}$, solver `OSQP`, lưới hướng dẫn `guide_blocked` nở $r_{\text{robot}} + l_{\text{offset}} + \text{safety\_margin} + 0.05 = 0.36\text{ m}$ (`ceil(0.36/0.05) = 8` ô $= 0.40\text{ m}$).
+- **Quan sát**: Giữ tuyệt đối **`0.00%` Violation Rate** (`100%` collision-free, `Min Clearance` dương `+0.0902 m` đến `+0.1375 m`) trên cả 4/4 scene. Hạn chế: `SR = 16%–26%`, `SPL = 0.1481–0.2490`, quãng đường TB ~`1.13–1.16 m`. **Nguyên nhân gốc đã được định lượng ở Mục 3.6.3**: 100% các episode thất bại bị **deadlock tại bộ lọc CBF-QP** (`hit_max_steps = 400`, độ dịch chuyển ròng 100 bước cuối = `0.0000 m`), chủ yếu do `guide_blocked` nở `0.36 m` (làm tròn thành `8` ô $= 0.40\text{ m}$) làm mất đường dẫn toàn cục trên `33/50` ep `room0` và **`50/50` ep `office0`**.
 
 ### 3.4. Pilot P3 — Trạng thái `Splat-Nav` & `SAFER-Splat` (Giữ B5 cho Gate G2 theo Issue #4)
 - **Trạng thái thực tế (ghi nhận chính xác theo phản hồi ngày 16/12)**:
@@ -130,6 +130,70 @@ Nguồn số liệu thật: [`Sprint04/logs/b1_b3_collision_analysis.json`](./lo
    - Với `WaypointTracker (0.35 m)`: `min_count = 1` tăng `SR` nhẹ (`room0` B1 `40% -> 44%`, B3 `44% -> 48%`; `office0` B1 `30% -> 32%`, B3 `32% -> 34%`) và giảm `Viol` (`room0` B1 `11.14% -> 8.01%`), nhưng trên `room0` làm **tăng số episode `no_path` từ `1` lên `3` (B1) / `2` (B3)** do các hạt floater đơn lẻ bịt lối hẹp (`Goal Reached` giảm `98% -> 94%`).
    - Trên **`exact_planned_path`**, cả hai đều đạt `0.00%` Violation (`100%` Collision-Free), nhưng **`min_count = 2` đạt `SR` và `SPL` cao hơn ở `room0`** (B1: `98.0% / 0.8604` vs `94.0% / 0.8124`; B3: `98.0% / 0.8421` vs `96.0% / 0.8211`).
    - **Quyết định cố định cho mọi bảng sau**: Chốt **`min_count = 2`** trong [`Sprint04/configs/s04_benchmark.json`](./configs/s04_benchmark.json) để lọc nhiễu floater đơn lẻ không làm tắc lối hẹp trong khi vẫn giữ `0.00%` va chạm trên đường đã plan, đồng nhất hoàn toàn với `results/S04/baselines.parquet` và các bảng đối chứng về sau.
+
+### 3.6. Bốn Thí nghiệm Tinh chỉnh trước khi chốt Bảng G2 (Phản hồi Issue #4 ngày 17/12/2026)
+Nguồn số liệu thật 100%: [`Sprint04/logs/g2_refinements_analysis.json`](./logs/g2_refinements_analysis.json) (sinh bởi [`Sprint04/src/analyze_g2_refinements.py`](./src/analyze_g2_refinements.py), 50 eps/scene trên `room0` & `office0`, `min_count = 2`).
+
+#### 3.6.1. Cấu hình điều khiển chung cho bảng G2 (`Unicycle + WaypointTracker + Geom-CBF-QP`)
+Để so sánh công bằng B1, B3 và B5 trên **cùng động lực học unicycle 20 Hz** và **cùng bộ lọc an toàn `Geom-CBF-QP`** ($\gamma = 1.5$, $l_{\text{offset}} = 0.05\text{ m}$, `top_k = 16`, `safety_margin = 0.01 m`), ta chạy B1 và B3 (`inflation = 0.30 m`) kèm `Geom-CBF-QP` ở cả `lookahead = 0.35 m` và `lookahead = 0.15 m` (chốt cấu hình chung `g2_common_controller` với **`lookahead = 0.15 m + Geom-CBF-QP`** trong [`Sprint04/configs/s04_benchmark.json`](./configs/s04_benchmark.json)):
+
+| Scene | Phương pháp & Bộ điều khiển chung | SR (%) ↑ | Collision-Free (%) ↑ | SPL ↑ | Violation (%) ↓ | Avg Min Clr (m) ↑ | CBF Active / Stall (%) | `FZER_0.50m` (`SSV_fragile`, %) ↓ | `SemRisk` ↓ |
+|:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| `office0` | **B5** (`Geom-CBF-QP`, guide `0.36 m`) | 16.0 | **100.0** | 0.1481 | **0.00** | +0.0902 | 93.88 / 72.38 | 3.02 | 0.0009 |
+| `office0` | **B1** + `Tracker (0.35 m)` + `Geom-CBF-QP` | 42.0 | **100.0** | 0.4002 | **0.00** | +0.0724 | 84.88 / 46.27 | 4.29 | 0.0043 |
+| `office0` | **B3** + `Tracker (0.35 m)` + `Geom-CBF-QP` | 44.0 | **100.0** | 0.4193 | **0.00** | +0.0720 | 83.71 / 44.96 | 5.41 | 0.0052 |
+| `office0` | **B1** + `Tracker (0.15 m)` + `Geom-CBF-QP` *(G2)* | 80.0 | **100.0** | 0.7625 | **0.00** | +0.0729 | 63.55 / 14.95 | 5.99 | 0.0091 |
+| `office0` | **B3** + `Tracker (0.15 m)` + `Geom-CBF-QP` *(G2)* | **82.0** | **100.0** | **0.7800** | **0.00** | +0.0722 | 61.30 / 14.52 | **4.84** | **0.0054** |
+| `room0` | **B5** (`Geom-CBF-QP`, guide `0.36 m`) | 26.0 | **100.0** | 0.2490 | **0.00** | +0.1361 | 82.53 / 63.70 | 0.00 | 0.0626 |
+| `room0` | **B1** + `Tracker (0.35 m)` + `Geom-CBF-QP` | 22.0 | **100.0** | 0.2111 | **0.00** | +0.1172 | 80.80 / 50.15 | 0.00 | 0.0631 |
+| `room0` | **B3** + `Tracker (0.35 m)` + `Geom-CBF-QP` | 22.0 | **100.0** | 0.2055 | **0.00** | +0.1174 | 79.89 / 49.42 | 0.00 | 0.0631 |
+| `room0` | **B1** + `Tracker (0.15 m)` + `Geom-CBF-QP` *(G2)* | **34.0** | **100.0** | **0.3185** | **0.00** | +0.1178 | 73.21 / 38.47 | 0.00 | 0.0640 |
+| `room0` | **B3** + `Tracker (0.15 m)` + `Geom-CBF-QP` *(G2)* | 30.0 | **100.0** | 0.2806 | **0.00** | +0.1178 | 71.10 / 33.95 | 0.00 | 0.0640 |
+
+- **Nhận xét**:
+  1. Gắn `Geom-CBF-QP` đưa `Violation Rate` của B1/B3 về tuyệt đối **`0.00%`** trên cả 2 scene.
+  2. Siết `lookahead = 0.15 m` trước CBF giảm mạnh tình trạng bộ bám đẩy hướng danh định đâm vào góc (`cbf_stall_pct` ở `office0` giảm từ `46.27%` xuống **`14.95%`**, kéo SR tăng vọt `42% -> 80%` với B1 và `44% -> 82%` với B3).
+  3. Riêng `room0`, SR vẫn dừng ở `30%–34%` vì các lối đi giữa nội thất hẹp hơn tổng bán kính bảo toàn hình học đồng nhất của CBF (`0.25 + 0.05 + 0.01 + g_r = 0.31–0.36 m`), khẳng định hạn chế của CBF thuần hình học.
+
+#### 3.6.2. Ablation bán kính nở vật cản (`inflation = 0.30 m` vs `0.35 m` vs `0.40 m`, `min_count = 2`)
+
+| Scene | Inflation ($r_{\text{robot}} + m_{\text{infl}}$) | Số ô nở (`0.05 m`) | Baseline | `NoPath` (/50) ↓ | `Tracker (0.35 m)` SR / Viol (%) | `+Geom-CBF-QP` SR / Viol (%) | `exact_planned_path` SR / Viol (%) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| `room0` | **`0.30 m`** *(margin `0.05 m`)* | 6 | B1 / B3 | **1 / 1** | 40.0 / 11.14 · 44.0 / 9.87 | 22.0 / 0.00 · 22.0 / 0.00 | **98.0 / 0.00 · 98.0 / 0.00** |
+| `room0` | `0.35 m` *(margin `0.10 m`)* | 7 | B1 / B3 | **34 / 34** | 22.0 / 2.68 · 22.0 / 2.68 | 22.0 / 0.00 · 22.0 / 0.00 | 32.0 / 0.00 · 32.0 / 0.00 |
+| `room0` | `0.40 m` *(margin `0.15 m`)* | 8 | B1 / B3 | **33 / 33** | 24.0 / 2.10 · 24.0 / 2.10 | 24.0 / 0.00 · 24.0 / 0.00 | 34.0 / 0.00 · 34.0 / 0.00 |
+| `office0` | **`0.30 m`** *(margin `0.05 m`)* | 6 | B1 / B3 | **0 / 0** | 30.0 / 13.42 · 32.0 / 12.49 | 42.0 / 0.00 · 44.0 / 0.00 | **100.0 / 0.00 · 100.0 / 0.00** |
+| `office0` | `0.35 m` *(margin `0.10 m`)* | 7 | B1 / B3 | **0 / 0** | 48.0 / 8.13 · 50.0 / 7.56 | **72.0 / 0.00 · 70.0 / 0.00** | 100.0 / 0.00 · 100.0 / 0.00 |
+| `office0` | `0.40 m` *(margin `0.15 m`)* | 8 | B1 / B3 | **50 / 50** | 0.0 / 0.00 · 0.0 / 0.00 | 0.0 / 0.00 · 0.0 / 0.00 | 0.0 / 0.00 · 0.0 / 0.00 |
+
+- **Giải thích vật lý**: Trên `room0`, tăng inflation lên `0.35 m` (`7` ô) lập tức bịt kín hành lang hẹp làm `no_path` nhảy từ `1 -> 34/50` (`68%` vô nghiệm). Trên `office0`, `0.35 m` vẫn thông (`0/50` `no_path`, giúp `Tracker` tăng SR `30% -> 48%` và `+CBF` tăng `42% -> 72%`), nhưng lên `0.40 m` (`8` ô) thì **bịt kín `50/50` (`100%`) episode**. Vì vậy **`0.30 m` là bán kính duy nhất giữ thông suốt cả 2 scene** (`no_path` chỉ `0–1/50`).
+
+#### 3.6.3. Phân tích nguyên nhân gốc B5 (`Geom-CBF-QP`) dừng sớm
+Định lượng trên toàn bộ 50 ep/scene (0 va chạm):
+
+| Scene | Thành công | Thất bại (`hit_max_steps = 400`) | `guide_ok` / `fallback_no_guide` | `cbf_deadlock_fallback_no_guide` | `cbf_deadlock_with_guide` | Bước bắt đầu kẹt (trung vị) | Quãng đường TB (ep trượt) | Độ dịch chuyển 100 bước cuối | CBF Active / Stall (ep trượt) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **`room0`** | 13 (26%) | **37 (37/37 hết 400 bước)** | 17 / **33** | **32 (86.5% lỗi)** | **5 (13.5% lỗi)** | **bước 24** (`1.20 s`) | `0.669 m` (cách đích `2.77 m`) | **`0.0000 m`** | `98.00%` / `85.79%` |
+| **`office0`** | 8 (16%) | **42 (42/42 hết 400 bước)** | **0 / 50** | **42 (100.0% lỗi)** | 0 (0.0%) | **bước 35** (`1.75 s`) | `0.784 m` (cách đích `2.04 m`) | **`0.0000 m`** | `98.51%` / `84.85%` |
+
+- **Hai nguyên nhân gốc kết hợp**:
+  1. **Mất đường dẫn toàn cục do `guide_blocked` nở quá dày (`86.5%–100%` số ca thất bại)**: Trong `baseline_b5_geometric_cbf.py:72`, lưới dẫn đường nở bán kính $0.25 + 0.05 + 0.01 + 0.05 = 0.36\text{ m}$. Hàm `Grid2D.inflate_mask` làm tròn lên $\lceil 0.36 / 0.05 \rceil = 8\text{ ô} = 0.40\text{ m}$ — khớp chính xác ngưỡng bịt kín ở Mục 3.6.2 (`50/50` vô nghiệm trên `office0`, `33/50` trên `room0`). Khi mất A* guide, B5 rơi về `fallback_local_cbf` (bộ điều khiển thẳng tới đích không tránh vật cản), đẩy thẳng robot vào vật cản đầu tiên rồi bị CBF-QP phanh cứng (`v -> 0`, cực tiểu cục bộ) chỉ sau **24–35 bước (`1.2–1.75 s`)**, kéo quãng đường trung bình cả tập xuống ~`1.13–1.16 m`.
+  2. **Deadlock cục bộ của CBF-QP ở lối hẹp ngay cả khi có guide (`5/37` ca trượt ở `room0`)**: Khi hai cụm Gaussian hai bên hành lang có bán kính rào hiệu dụng $0.31 + g_r$ kẹp sát nhau, ràng buộc CBF tuyến tính bậc 1 chỉ còn nghiệm $v \approx 0$ suốt phần còn lại của 400 bước (`net_disp_last_100 = 0.0000 m`).
+
+#### 3.6.4. Đề xuất Bộ Chỉ số Ngữ nghĩa phân biệt B3 vs B1
+Trên `exact_planned_path`, chỉ số hình học của B1 và B3 gần như trùng nhau (`office0`: SR cùng `100.0%`, Viol cùng `0.00%`, SPL `0.9718` vs `0.9737`). Để thể hiện khác biệt ngữ nghĩa, ta đề xuất nhóm chỉ số đo **thời gian / mức độ robot xâm nhập vùng vật cản có trọng số $w_k$ cao**:
+- **`FZER_0.50m` (`SSV Fragile Rate` trong [`docs/metrics_ssv.md`](../docs/metrics_ssv.md))**: % bước (và giây) có khoảng cách tới lớp `5 (fragile_electronic)` nhỏ hơn $r_{\text{robot}} + m_5^{\text{tax}} = 0.50\text{ m}$ (và bản chặt `FZER_0.40m` ứng với $0.25 + 0.15 = 0.40\text{ m}$).
+- **`HRER`**: % bước vi phạm biên ngữ nghĩa của bất kỳ lớp trọng số cao nào (`2: wall`, `3: furniture`, `5: fragile`).
+- **`SemRisk`**: Tổng mức xâm nhập biên ngữ nghĩa trung bình mỗi bước có trọng số $w_k$: $\frac{1}{T}\sum_t \sum_{k \in \{2,3,4,5\}} w_k \max(0, (r_{\text{robot}} + m_k) - d_k(x_t))$ (với $w = \{2:5, 3:3, 4:1, 5:10\}$, $m = \{2:0.05, 3:0.05, 4:0.02, 5:0.15\}\text{ m}$).
+
+| Scene | Chế độ | Baseline | `FZER_0.40m` (%) ↓ | `FZER_0.50m` (`SSV_fragile`, %) ↓ | `HRER` (%) ↓ | `SemRisk` ↓ | `FragileMinClr` (m) ↑ |
+|:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **`office0`** | `exact_planned_path` | B1 → **B3** | `0.75` → **`0.19`** (**-74.7%**) | `2.11` → **`0.55`** (**-73.9%**) | `1.24` → **`0.63`** (**-49.2%**) | `0.0043` → **`0.0017`** (**-60.5%**) | `+0.451` → **`+0.462`** |
+| **`office0`** | `Tracker (0.15 m) + CBF` *(G2)* | B1 → **B3** | `2.53` → **`1.63`** (**-35.6%**) | `5.99` → **`4.84`** (**-19.2%**) | `3.34` → **`2.66`** (**-20.4%**) | `0.0091` → **`0.0054`** (**-40.7%**) | `+0.444` → **`+0.450`** |
+| **`office0`** | `Tracker (0.35 m)` *(gốc)* | B1 → **B3** | `2.03` → **`1.00`** (**-50.7%**) | `4.87` → **`3.39`** (**-30.4%**) | `23.92` → **`22.71`** | `0.0794` → **`0.0538`** (**-32.2%**) | `+0.394` → **`+0.409`** |
+| **`room0`** | `exact_planned_path` & `+CBF` | B1 / B3 | `0.00` / `0.00` | `0.00` / `0.00` | `1.84` / `2.23` *(exact)* | `0.0098` / `0.0099` | `+0.671` / `+0.672` |
+
+- **Kết luận trung thực**: Trên `office0` (nơi `tv-screen` và đồ điện tử nằm sát hành lang), các chỉ số ngữ nghĩa tách bạch rõ rệt B3 khỏi B1 ngay cả khi chỉ số hình học gần như bằng nhau (**giảm `-73.9%` `FZER_0.50m` và `-60.5%` `SemRisk` trên `exact_planned_path`; giảm `-35.6%` `FZER_0.40m` và `-40.7%` `SemRisk` trên cấu hình chung G2 `+CBF`**). Trên `room0`, các vật lớp 5 (`lamp`, `vase`, `plate`, `candle`) nằm sâu trên bàn/kệ cách mặt sàn điều hướng `>= 0.67 m` nên `FZER = 0.00%` cho cả hai.
 
 ---
 

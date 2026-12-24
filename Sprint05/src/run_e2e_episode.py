@@ -34,6 +34,7 @@ from Sprint03.src.unicycle_sim import UnicycleSim
 from Sprint04.src.common import (
     Grid2D,
     WaypointTracker,
+    compute_continuous_geodesic_to_goal_zone,
     compute_spl,
     load_scene_episodes,
     rasterize_gaussians_to_mask,
@@ -175,7 +176,14 @@ def run_e2e_demo(scene_name: str = "room0", episode_idx: int = 0) -> Dict:
         ev = col_gt.evaluate_trajectory(traj_xy, radius=0.25)
         success = bool(goal_reached and ev["is_collision_free"])
         if success:
-            shortest_m = float(ep.get("shortest_path_m", ep["euclidean_dist_m"]))
+            shortest_s03_m = float(ep.get("shortest_path_m", ep["euclidean_dist_m"]))
+            shortest_m = compute_continuous_geodesic_to_goal_zone(
+                col_gt,
+                (float(sx), float(sy)),
+                (float(gx), float(gy)),
+                robot_radius=0.25,
+                goal_tolerance_m=goal_tol,
+            )
             lat_arr = np.asarray(step_lats, dtype=np.float64)
             chosen_ep = ep
             chosen_traj = traj_states
@@ -189,6 +197,7 @@ def run_e2e_demo(scene_name: str = "room0", episode_idx: int = 0) -> Dict:
                 "spl": round(compute_spl(True, float(ev["path_length_m"]), shortest_m), 4),
                 "path_length_m": round(float(ev["path_length_m"]), 3),
                 "shortest_path_m": round(shortest_m, 3),
+                "shortest_path_s03_grid_m": round(shortest_s03_m, 3),
                 "min_clearance_gt_m": round(float(ev["min_clearance_m"]), 4),
                 "violation_rate_pct": float(ev["violation_rate_pct"]),
                 "num_steps": int(len(step_lats)),

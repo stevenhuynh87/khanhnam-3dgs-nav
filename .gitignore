@@ -1,25 +1,30 @@
-# Python cache
-__pycache__/
-*.pyc
-
-# Du lieu & ket qua lon
+# Thư mục dữ liệu và kết quả thực nghiệm lớn (theo hướng dẫn S01 của TS. Huỳnh Võ Trung Dũng)
 data/
 /results/*
+!/results/*.ply
 !/results/S04/
 !/results/S04/*.parquet
 !/results/S05/
 !/results/S05/*.csv
 !/results/S05/*.gif
 !/results/S05/*.png
+!/results/S06/
+!/results/S06/*.csv
+!/results/S06/*.parquet
 /logs/
 
-# Cache & moi truong ao
+# Cache và môi trường ảo
 .cache/
 .venv/
+__pycache__/
+*.pyc
 
-# Video, file nen, IDE & Office temp
+# Tệp video và file nén dữ liệu lớn
 *.mp4
 *.tar.gz*
 *.zip
+
+# VS Code / IDE & Office temp
 .vscode/
 ~$*
+
