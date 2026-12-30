@@ -131,69 +131,70 @@ Nguồn số liệu thật: [`Sprint04/logs/b1_b3_collision_analysis.json`](./lo
    - Trên **`exact_planned_path`**, cả hai đều đạt `0.00%` Violation (`100%` Collision-Free), nhưng **`min_count = 2` đạt `SR` và `SPL` cao hơn ở `room0`** (B1: `98.0% / 0.8604` vs `94.0% / 0.8124`; B3: `98.0% / 0.8421` vs `96.0% / 0.8211`).
    - **Quyết định cố định cho mọi bảng sau**: Chốt **`min_count = 2`** trong [`Sprint04/configs/s04_benchmark.json`](./configs/s04_benchmark.json) để lọc nhiễu floater đơn lẻ không làm tắc lối hẹp trong khi vẫn giữ `0.00%` va chạm trên đường đã plan, đồng nhất hoàn toàn với `results/S04/baselines.parquet` và các bảng đối chứng về sau.
 
-### 3.6. Bốn Thí nghiệm Tinh chỉnh trước khi chốt Bảng G2 (Phản hồi Issue #4 ngày 17/12/2026)
-Nguồn số liệu thật 100%: [`Sprint04/logs/g2_refinements_analysis.json`](./logs/g2_refinements_analysis.json) (sinh bởi [`Sprint04/src/analyze_g2_refinements.py`](./src/analyze_g2_refinements.py), 50 eps/scene trên `room0` & `office0`, `min_count = 2`).
+### 3.6. Chuẩn hóa Bảng G2, SSV theo `taxonomy.yaml`, Lưới `0.025 m` & Phân tách `no_path` (Phản hồi Issue #4 ngày 17/12 & 24/12/2026)
+Nguồn số liệu thật 100%:
+- **Bảng từng episode (300 dòng)**: [`results/S04/g2_baselines.parquet`](../results/S04/g2_baselines.parquet)
+- **Tổng hợp JSON**: [`Sprint04/logs/g2_refinements_analysis.json`](./logs/g2_refinements_analysis.json) (sinh bởi [`Sprint04/src/analyze_g2_refinements.py`](./src/analyze_g2_refinements.py))
+- **Tham số SSV đọc trực tiếp từ [`docs/taxonomy.yaml`](../docs/taxonomy.yaml)** (`w = {2: 1.00, 3: 0.85, 4: 0.55, 5: 1.50}`, `m = {2: 0.15, 3: 0.12, 4: 0.10, 5: 0.25} m`, `r_robot = 0.25 m`) và **chỉ dùng đúng 3 chỉ số SSV trong [`docs/metrics_ssv.md`](../docs/metrics_ssv.md)**: `ssv_rate_pct`, `ssv_weighted`, `ssv_fragile_pct` ($d_5 < 0.50\text{ m}$).
 
-#### 3.6.1. Cấu hình điều khiển chung cho bảng G2 (`Unicycle + WaypointTracker + Geom-CBF-QP`)
-Để so sánh công bằng B1, B3 và B5 trên **cùng động lực học unicycle 20 Hz** và **cùng bộ lọc an toàn `Geom-CBF-QP`** ($\gamma = 1.5$, $l_{\text{offset}} = 0.05\text{ m}$, `top_k = 16`, `safety_margin = 0.01 m`), ta chạy B1 và B3 (`inflation = 0.30 m`) kèm `Geom-CBF-QP` ở cả `lookahead = 0.35 m` và `lookahead = 0.15 m` (chốt cấu hình chung `g2_common_controller` với **`lookahead = 0.15 m + Geom-CBF-QP`** trong [`Sprint04/configs/s04_benchmark.json`](./configs/s04_benchmark.json)):
+#### 3.6.1. Bảng G2 Cấu hình Chung (`results/S04/g2_baselines.parquet`, 300 dòng)
+Theo đề xuất ở Issue #4 ngày 24/12, trong bảng G2 chuẩn:
+- **`B5_LocalCBF`**: `Geom-CBF-QP` thuần cục bộ (**`use_global_guide = False`** — không dùng A* guide).
+- **`B1_CBF` / `B3_CBF`**: A* toàn cục (`resolution = 0.05 m`, `inflation = 0.30 m`, `min_count = 2`) + `WaypointTracker (lookahead = 0.15 m)` + **cùng bộ lọc `Geom-CBF-QP`** ($\gamma = 1.5$, $l_{\text{offset}} = 0.05\text{ m}$, `top_k = 16`, `safety_margin = 0.01 m`). Cấu hình ghi tại [`Sprint04/configs/s04_benchmark.json`](./configs/s04_benchmark.json).
 
-| Scene | Phương pháp & Bộ điều khiển chung | SR (%) ↑ | Collision-Free (%) ↑ | SPL ↑ | Violation (%) ↓ | Avg Min Clr (m) ↑ | CBF Active / Stall (%) | `FZER_0.50m` (`SSV_fragile`, %) ↓ | `SemRisk` ↓ |
-|:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| `office0` | **B5** (`Geom-CBF-QP`, guide `0.36 m`) | 16.0 | **100.0** | 0.1481 | **0.00** | +0.0902 | 93.88 / 72.38 | 3.02 | 0.0009 |
-| `office0` | **B1** + `Tracker (0.35 m)` + `Geom-CBF-QP` | 42.0 | **100.0** | 0.4002 | **0.00** | +0.0724 | 84.88 / 46.27 | 4.29 | 0.0043 |
-| `office0` | **B3** + `Tracker (0.35 m)` + `Geom-CBF-QP` | 44.0 | **100.0** | 0.4193 | **0.00** | +0.0720 | 83.71 / 44.96 | 5.41 | 0.0052 |
-| `office0` | **B1** + `Tracker (0.15 m)` + `Geom-CBF-QP` *(G2)* | 80.0 | **100.0** | 0.7625 | **0.00** | +0.0729 | 63.55 / 14.95 | 5.99 | 0.0091 |
-| `office0` | **B3** + `Tracker (0.15 m)` + `Geom-CBF-QP` *(G2)* | **82.0** | **100.0** | **0.7800** | **0.00** | +0.0722 | 61.30 / 14.52 | **4.84** | **0.0054** |
-| `room0` | **B5** (`Geom-CBF-QP`, guide `0.36 m`) | 26.0 | **100.0** | 0.2490 | **0.00** | +0.1361 | 82.53 / 63.70 | 0.00 | 0.0626 |
-| `room0` | **B1** + `Tracker (0.35 m)` + `Geom-CBF-QP` | 22.0 | **100.0** | 0.2111 | **0.00** | +0.1172 | 80.80 / 50.15 | 0.00 | 0.0631 |
-| `room0` | **B3** + `Tracker (0.35 m)` + `Geom-CBF-QP` | 22.0 | **100.0** | 0.2055 | **0.00** | +0.1174 | 79.89 / 49.42 | 0.00 | 0.0631 |
-| `room0` | **B1** + `Tracker (0.15 m)` + `Geom-CBF-QP` *(G2)* | **34.0** | **100.0** | **0.3185** | **0.00** | +0.1178 | 73.21 / 38.47 | 0.00 | 0.0640 |
-| `room0` | **B3** + `Tracker (0.15 m)` + `Geom-CBF-QP` *(G2)* | 30.0 | **100.0** | 0.2806 | **0.00** | +0.1178 | 71.10 / 33.95 | 0.00 | 0.0640 |
+| Scene | Baseline (G2) | SR (%) ↑ | Collision-Free (%) ↑ | SPL ↑ | Viol (%) ↓ | Avg Min Clr (m) ↑ | `ssv_rate` (%) ↓ | `ssv_weighted` ↓ | `ssv_fragile` (%) ↓ (`ep > 0`) | CBF Active / Stall (%) |
+|:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| `room0` | **`B5_LocalCBF`** *(no guide)* | 22.0 | **100.0** | 0.2058 | **0.00** | +0.1344 | 52.74 | 0.2098 | 0.00 (`0/50`) | 83.70 / 67.13 |
+| `room0` | **`B1_CBF`** *(A* `0.30 m` + `0.15 m` + CBF)* | **34.0** | **100.0** | **0.3185** | **0.00** | +0.1178 | 59.95 | 0.2615 | 0.00 (`0/50`) | 73.21 / 38.47 |
+| `room0` | **`B3_CBF`** *(SemA* `0.30 m` + `0.15 m` + CBF)* | 30.0 | **100.0** | 0.2806 | **0.00** | +0.1178 | 56.93 | 0.2563 | 0.00 (`0/50`) | 71.10 / 33.95 |
+| `office0` | **`B5_LocalCBF`** *(no guide)* | 16.0 | **100.0** | 0.1481 | **0.00** | +0.0902 | 78.42 | 0.1279 | 3.02 (`7/50`) | 93.88 / 72.38 |
+| `office0` | **`B1_CBF`** *(A* `0.30 m` + `0.15 m` + CBF)* | 80.0 | **100.0** | 0.7625 | **0.00** | +0.0729 | 45.05 | 0.1308 | 5.99 (`9/50`) | 63.55 / 14.95 |
+| `office0` | **`B3_CBF`** *(SemA* `0.30 m` + `0.15 m` + CBF)* | **82.0** | **100.0** | **0.7800** | **0.00** | +0.0722 | **43.41** | **0.1210** | **4.84 (`7/50`)** | 61.30 / 14.52 |
 
-- **Nhận xét**:
-  1. Gắn `Geom-CBF-QP` đưa `Violation Rate` của B1/B3 về tuyệt đối **`0.00%`** trên cả 2 scene.
-  2. Siết `lookahead = 0.15 m` trước CBF giảm mạnh tình trạng bộ bám đẩy hướng danh định đâm vào góc (`cbf_stall_pct` ở `office0` giảm từ `46.27%` xuống **`14.95%`**, kéo SR tăng vọt `42% -> 80%` với B1 và `44% -> 82%` với B3).
-  3. Riêng `room0`, SR vẫn dừng ở `30%–34%` vì các lối đi giữa nội thất hẹp hơn tổng bán kính bảo toàn hình học đồng nhất của CBF (`0.25 + 0.05 + 0.01 + g_r = 0.31–0.36 m`), khẳng định hạn chế của CBF thuần hình học.
+#### 3.6.2. Đối chứng B3 vs B1 đầy đủ cả 2 mức `lookahead` (`0.15 m` & `0.35 m` + CBF, `exact_path`) và so sánh theo cặp `both_reached`
+Để tránh sai lệch do các episode đứng kẹt kéo dài tới 400 bước, bảng dưới báo **đồng thời toàn bộ 50 episode** và **tập con ghép cặp `both_reached` (chỉ tính các episode mà cả B1 và B3 đều tới đích)** kèm số episode có `ssv_fragile_pct > 0`:
 
-#### 3.6.2. Ablation bán kính nở vật cản (`inflation = 0.30 m` vs `0.35 m` vs `0.40 m`, `min_count = 2`)
+| Scene | Cấu hình | Toàn bộ 50 ep: B1 → B3 (`SR`, `ssv_w`, `ssv_frag` [`ep>0`]) | Tập ghép cặp `both_reached` ($n$) | Paired `ssv_weighted` (B1 → B3; thắng/hòa/thua) | Paired `ssv_fragile` % (B1 → B3; `ep>0`; thắng/hòa/thua) |
+|:---:|:---|:---|:---:|:---|:---|
+| `office0` | **`0.15 m + CBF`** *(G2)* | SR `80→82%`; `ssv_w` `0.1308→0.1210`; `frag` `5.99%(9)→4.84%(7)` | $n = 40$ | `0.0859 → 0.0805` (`7 / 29 / 4`) | **`2.06% (6) → 1.23% (4)`** (**`3 / 37 / 0`**) |
+| `office0` | **`0.35 m + CBF`** | SR `42→44%`; `ssv_w` `0.1670→0.1681`; `frag` `4.29%(7)→5.41%(8)` | $n = 21$ | `0.0730 → 0.0681` (`5 / 14 / 2`) | **`1.97% (4) → 1.48% (4)`** (**`1 / 20 / 0`**) |
+| `office0` | `exact_planned_path` | SR `100→100%`; `ssv_w` `0.0789→0.0684`; `frag` `2.11%(6)→0.55%(3)` | $n = 50$ | `0.0789 → 0.0684` (`12 / 34 / 4`) | **`2.11% (6) → 0.55% (3)`** (`5 / 44 / 1`) |
+| `room0` | **`0.15 m + CBF`** *(G2)* | SR `34→30%`; `ssv_w` `0.2615→0.2563`; `frag` `0.00%(0)→0.00%(0)` | $n = 15$ | `0.0475 → 0.0496` (`2 / 10 / 3`) | `0.00% (0) → 0.00% (0)` (`0 / 15 / 0`) |
+| `room0` | **`0.35 m + CBF`** | SR `22→22%`; `ssv_w` `0.2789→0.2683`; `frag` `0.00%(0)→0.00%(0)` | $n = 10$ | `0.0162 → 0.0141` (`1 / 9 / 0`) | `0.00% (0) → 0.00% (0)` (`0 / 10 / 0`) |
+| `room0` | `exact_planned_path` | SR `98→98%`; `ssv_w` `0.1429→0.1487`; `frag` `0.00%(0)→0.00%(0)` | $n = 49$ | `0.1458 → 0.1518` (`9 / 15 / 25`) | `0.00% (0) → 0.00% (0)` (`0 / 49 / 0`) |
 
-| Scene | Inflation ($r_{\text{robot}} + m_{\text{infl}}$) | Số ô nở (`0.05 m`) | Baseline | `NoPath` (/50) ↓ | `Tracker (0.35 m)` SR / Viol (%) | `+Geom-CBF-QP` SR / Viol (%) | `exact_planned_path` SR / Viol (%) |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| `room0` | **`0.30 m`** *(margin `0.05 m`)* | 6 | B1 / B3 | **1 / 1** | 40.0 / 11.14 · 44.0 / 9.87 | 22.0 / 0.00 · 22.0 / 0.00 | **98.0 / 0.00 · 98.0 / 0.00** |
-| `room0` | `0.35 m` *(margin `0.10 m`)* | 7 | B1 / B3 | **34 / 34** | 22.0 / 2.68 · 22.0 / 2.68 | 22.0 / 0.00 · 22.0 / 0.00 | 32.0 / 0.00 · 32.0 / 0.00 |
-| `room0` | `0.40 m` *(margin `0.15 m`)* | 8 | B1 / B3 | **33 / 33** | 24.0 / 2.10 · 24.0 / 2.10 | 24.0 / 0.00 · 24.0 / 0.00 | 34.0 / 0.00 · 34.0 / 0.00 |
-| `office0` | **`0.30 m`** *(margin `0.05 m`)* | 6 | B1 / B3 | **0 / 0** | 30.0 / 13.42 · 32.0 / 12.49 | 42.0 / 0.00 · 44.0 / 0.00 | **100.0 / 0.00 · 100.0 / 0.00** |
-| `office0` | `0.35 m` *(margin `0.10 m`)* | 7 | B1 / B3 | **0 / 0** | 48.0 / 8.13 · 50.0 / 7.56 | **72.0 / 0.00 · 70.0 / 0.00** | 100.0 / 0.00 · 100.0 / 0.00 |
-| `office0` | `0.40 m` *(margin `0.15 m`)* | 8 | B1 / B3 | **50 / 50** | 0.0 / 0.00 · 0.0 / 0.00 | 0.0 / 0.00 · 0.0 / 0.00 | 0.0 / 0.00 · 0.0 / 0.00 |
+- **Kết luận trung thực**:
+  1. Ở `office0` với `0.35 m + CBF`, trên toàn bộ 50 episode B3 có `ssv_fragile` cao hơn B1 (`5.41%` vs `4.29%`) **do 1 episode B3 bị kẹt đứng yên trong vùng `0.50 m` gần `tv-screen`**. Khi loại nhiễu kẹt bằng so sánh cặp `both_reached` ($n = 21$ ở `0.35 m`, $n = 40$ ở `0.15 m`), B3 giảm `ssv_fragile` nhất quán và **không thua B1 ở bất kỳ episode ghép cặp nào** (`1/20/0` và `3/37/0`).
+  2. Tuy nhiên, **khác biệt của B3 (nhãn cứng) so với B1 còn hẹp**: chỉ tập trung trên `3–6` episode đi sát `tv-screen` ở `office0`, chênh lệch SR chỉ `1–2` episode (`+2%` ở `office0`, `-4%` ở `room0`), và trên `room0` cả hai đều có `ssv_fragile = 0.00%` (`0/50` ep) vì đồ dễ vỡ nằm trên bàn/kệ cách sàn `>= 0.67 m`.
 
-- **Giải thích vật lý**: Trên `room0`, tăng inflation lên `0.35 m` (`7` ô) lập tức bịt kín hành lang hẹp làm `no_path` nhảy từ `1 -> 34/50` (`68%` vô nghiệm). Trên `office0`, `0.35 m` vẫn thông (`0/50` `no_path`, giúp `Tracker` tăng SR `30% -> 48%` và `+CBF` tăng `42% -> 72%`), nhưng lên `0.40 m` (`8` ô) thì **bịt kín `50/50` (`100%`) episode**. Vì vậy **`0.30 m` là bán kính duy nhất giữ thông suốt cả 2 scene** (`no_path` chỉ `0–1/50`).
+#### 3.6.3. Phân tách nguyên nhân `no_path` (`0.30 / 0.35 / 0.40 m`) & Thử nghiệm lưới mịn `0.025 m` trên `room0`
+1. **Phân tách `no_path` trên lưới `0.05 m` (`min_count = 2`)**:
 
-#### 3.6.3. Phân tích nguyên nhân gốc B5 (`Geom-CBF-QP`) dừng sớm
-Định lượng trên toàn bộ 50 ep/scene (0 va chạm):
+| Scene | Inflation | `no_path` (/50) | `raw_start` bị chặn | `raw_goal` bị chặn | Không cứu được sau `_find_nearest_free(max_r=8)` | Lối đi bị bịt (`corridor_sealed`) |
+|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| `room0` | `0.30 m` (6 ô) | **1** | 4 | 7 | **0** | **1** (`room0_ep_017`) |
+| `room0` | `0.35 m` (7 ô) | **34** | 8 | 12 | **0** | **34** |
+| `room0` | `0.40 m` (8 ô) | **33** | 18 | 17 | **0** | **33** |
+| `office0` | `0.30 m` (6 ô) | **0** | 9 | 9 | **0** | **0** |
+| `office0` | `0.35 m` (7 ô) | **0** | 17 | 17 | **0** | **0** |
+| `office0` | `0.40 m` (8 ô) | **50** | 42 | 39 | **2** | **48** |
 
-| Scene | Thành công | Thất bại (`hit_max_steps = 400`) | `guide_ok` / `fallback_no_guide` | `cbf_deadlock_fallback_no_guide` | `cbf_deadlock_with_guide` | Bước bắt đầu kẹt (trung vị) | Quãng đường TB (ep trượt) | Độ dịch chuyển 100 bước cuối | CBF Active / Stall (ep trượt) |
-|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **`room0`** | 13 (26%) | **37 (37/37 hết 400 bước)** | 17 / **33** | **32 (86.5% lỗi)** | **5 (13.5% lỗi)** | **bước 24** (`1.20 s`) | `0.669 m` (cách đích `2.77 m`) | **`0.0000 m`** | `98.00%` / `85.79%` |
-| **`office0`** | 8 (16%) | **42 (42/42 hết 400 bước)** | **0 / 50** | **42 (100.0% lỗi)** | 0 (0.0%) | **bước 35** (`1.75 s`) | `0.784 m` (cách đích `2.04 m`) | **`0.0000 m`** | `98.51%` / `84.85%` |
+   - **Giải thích chính xác vì sao `room0` có `34/50` `no_path` ở `0.35 m` nhưng lại `33/50` ở `0.40 m`**: Khác biệt nằm ở đúng **1 episode: `room0_ep_033`**. Ở `0.35 m`, ô gốc `start = [12, 18]` nằm trong vùng bị chặn (`raw_start_blocked = True`) và `_find_nearest_free(..., max_r=8)` đẩy `start` sang ô trống `[11, 21]` thuộc một **hốc cục bộ bị cô lập** không thông tới `goal = [32, 78]` (`corridor_sealed`). Khi nở lên `0.40 m`, chính ô `[11, 21]` bị lấp theo nên `_find_nearest_free` đẩy `start` ra xa hơn vào **vùng liên thông chính** cùng phía với `goal`, khiến đúng 1 episode này từ `no_path` thành tìm được đường.
 
-- **Hai nguyên nhân gốc kết hợp**:
-  1. **Mất đường dẫn toàn cục do `guide_blocked` nở quá dày (`86.5%–100%` số ca thất bại)**: Trong `baseline_b5_geometric_cbf.py:72`, lưới dẫn đường nở bán kính $0.25 + 0.05 + 0.01 + 0.05 = 0.36\text{ m}$. Hàm `Grid2D.inflate_mask` làm tròn lên $\lceil 0.36 / 0.05 \rceil = 8\text{ ô} = 0.40\text{ m}$ — khớp chính xác ngưỡng bịt kín ở Mục 3.6.2 (`50/50` vô nghiệm trên `office0`, `33/50` trên `room0`). Khi mất A* guide, B5 rơi về `fallback_local_cbf` (bộ điều khiển thẳng tới đích không tránh vật cản), đẩy thẳng robot vào vật cản đầu tiên rồi bị CBF-QP phanh cứng (`v -> 0`, cực tiểu cục bộ) chỉ sau **24–35 bước (`1.2–1.75 s`)**, kéo quãng đường trung bình cả tập xuống ~`1.13–1.16 m`.
-  2. **Deadlock cục bộ của CBF-QP ở lối hẹp ngay cả khi có guide (`5/37` ca trượt ở `room0`)**: Khi hai cụm Gaussian hai bên hành lang có bán kính rào hiệu dụng $0.31 + g_r$ kẹp sát nhau, ràng buộc CBF tuyến tính bậc 1 chỉ còn nghiệm $v \approx 0$ suốt phần còn lại của 400 bước (`net_disp_last_100 = 0.0000 m`).
+2. **Thử nghiệm lưới mịn `0.025 m` trên `room0` (kiểm chứng giả thuyết làm tròn ô)**:
 
-#### 3.6.4. Đề xuất Bộ Chỉ số Ngữ nghĩa phân biệt B3 vs B1
-Trên `exact_planned_path`, chỉ số hình học của B1 và B3 gần như trùng nhau (`office0`: SR cùng `100.0%`, Viol cùng `0.00%`, SPL `0.9718` vs `0.9737`). Để thể hiện khác biệt ngữ nghĩa, ta đề xuất nhóm chỉ số đo **thời gian / mức độ robot xâm nhập vùng vật cản có trọng số $w_k$ cao**:
-- **`FZER_0.50m` (`SSV Fragile Rate` trong [`docs/metrics_ssv.md`](../docs/metrics_ssv.md))**: % bước (và giây) có khoảng cách tới lớp `5 (fragile_electronic)` nhỏ hơn $r_{\text{robot}} + m_5^{\text{tax}} = 0.50\text{ m}$ (và bản chặt `FZER_0.40m` ứng với $0.25 + 0.15 = 0.40\text{ m}$).
-- **`HRER`**: % bước vi phạm biên ngữ nghĩa của bất kỳ lớp trọng số cao nào (`2: wall`, `3: furniture`, `5: fragile`).
-- **`SemRisk`**: Tổng mức xâm nhập biên ngữ nghĩa trung bình mỗi bước có trọng số $w_k$: $\frac{1}{T}\sum_t \sum_{k \in \{2,3,4,5\}} w_k \max(0, (r_{\text{robot}} + m_k) - d_k(x_t))$ (với $w = \{2:5, 3:3, 4:1, 5:10\}$, $m = \{2:0.05, 3:0.05, 4:0.02, 5:0.15\}\text{ m}$).
+| `resolution` | Inflation (`r_cells`) | `no_path` (/50) | `B1 + 0.15 m + CBF` SR / Viol / Stall (%) | `B3 + 0.15 m + CBF` SR / Viol / Stall (%) | `B1 exact_planned_path` SR / Viol (%) |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| `0.050 m` *(chuẩn)* | `0.300 m` (6 ô) | 1 | **34.0** / 0.00 / 38.47 | **30.0** / 0.00 / 33.95 | **98.0** / **0.00** |
+| `0.025 m` *(mịn)* | `0.300 m` (12 ô) | **0** | 18.0 / 0.00 / 52.59 | 20.0 / 0.00 / 52.04 | 46.0 / **10.04** |
+| `0.025 m` *(mịn)* | `0.325 m` (13 ô) | 18 | 18.0 / 0.00 / 36.15 | 18.0 / 0.00 / 35.99 | 42.0 / 4.76 |
+| `0.025 m` *(mịn)* | `0.350 m` (14 ô) | 31 | 20.0 / 0.00 / 15.46 | 20.0 / 0.00 / 15.46 | 30.0 / 1.42 |
 
-| Scene | Chế độ | Baseline | `FZER_0.40m` (%) ↓ | `FZER_0.50m` (`SSV_fragile`, %) ↓ | `HRER` (%) ↓ | `SemRisk` ↓ | `FragileMinClr` (m) ↑ |
-|:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|
-| **`office0`** | `exact_planned_path` | B1 → **B3** | `0.75` → **`0.19`** (**-74.7%**) | `2.11` → **`0.55`** (**-73.9%**) | `1.24` → **`0.63`** (**-49.2%**) | `0.0043` → **`0.0017`** (**-60.5%**) | `+0.451` → **`+0.462`** |
-| **`office0`** | `Tracker (0.15 m) + CBF` *(G2)* | B1 → **B3** | `2.53` → **`1.63`** (**-35.6%**) | `5.99` → **`4.84`** (**-19.2%**) | `3.34` → **`2.66`** (**-20.4%**) | `0.0091` → **`0.0054`** (**-40.7%**) | `+0.444` → **`+0.450`** |
-| **`office0`** | `Tracker (0.35 m)` *(gốc)* | B1 → **B3** | `2.03` → **`1.00`** (**-50.7%**) | `4.87` → **`3.39`** (**-30.4%**) | `23.92` → **`22.71`** | `0.0794` → **`0.0538`** (**-32.2%**) | `+0.394` → **`+0.409`** |
-| **`room0`** | `exact_planned_path` & `+CBF` | B1 / B3 | `0.00` / `0.00` | `0.00` / `0.00` | `1.84` / `2.23` *(exact)* | `0.0098` / `0.0099` | `+0.671` / `+0.672` |
+   - **Phát hiện quan trọng**: Hạ lưới xuống `0.025 m` **không cải thiện SR trên `room0` mà còn làm giảm mạnh** (`34% -> 18%` ở `+CBF`; `exact_planned_path` tụt `98% -> 46%` với `10.04%` va chạm). Nguyên nhân: khi thu nhỏ kích thước ô xuống `1/2` (diện tích giảm **`4×`**) nhưng vẫn giữ bộ lọc `min_count = 2` hạt/ô, nhiều ô bề mặt vật cản thưa hạt rơi xuống còn `0–1` hạt và bị lọc mất, tạo **lỗ hổng giả** trên bản đồ A*. A* dẫn robot đi sát/xuyên qua vùng hở đó rồi va ngay vào rào CBF thực tế (`cbf_stall` tăng lên `52.6%`). Vì vậy giữ nguyên lưới **`0.05 m`** (đồng bộ độ phân giải với `CollisionGT`).
 
-- **Kết luận trung thực**: Trên `office0` (nơi `tv-screen` và đồ điện tử nằm sát hành lang), các chỉ số ngữ nghĩa tách bạch rõ rệt B3 khỏi B1 ngay cả khi chỉ số hình học gần như bằng nhau (**giảm `-73.9%` `FZER_0.50m` và `-60.5%` `SemRisk` trên `exact_planned_path`; giảm `-35.6%` `FZER_0.40m` và `-40.7%` `SemRisk` trên cấu hình chung G2 `+CBF`**). Trên `room0`, các vật lớp 5 (`lamp`, `vase`, `plate`, `candle`) nằm sâu trên bàn/kệ cách mặt sàn điều hướng `>= 0.67 m` nên `FZER = 0.00%` cho cả hai.
+#### 3.6.4. Phân tích nguyên nhân gốc B5 (`Geom-CBF-QP`) dừng sớm
+- **B5 gốc S04 (`use_global_guide = True`, `baselines.parquet`)**: Trong `baseline_b5_geometric_cbf.py:72`, `guide_blocked` nở $0.25 + 0.05 + 0.01 + 0.05 = 0.36\text{ m}$ → làm tròn thành $\lceil 0.36/0.05 \rceil = 8\text{ ô} = 0.40\text{ m}$ — khớp chính xác bảng `no_path` ở Mục 3.6.3 (`50/50` vô nghiệm trên `office0`, `33/50` trên `room0`), khiến B5 rơi về `fallback_local_cbf` và bị **CBF-QP deadlock** hết 400 bước ở `100%` ca trượt (`37/37` `room0`, `42/42` `office0`, độ dịch chuyển 100 bước cuối = `0.0000 m`).
+- **B5 chuẩn G2 (`B5_LocalCBF`, `use_global_guide = False`, `g2_baselines.parquet`)**: Tách bạch hẳn thành CBF thuần cục bộ không guide (`room0`: `SR = 22.0%`, `SPL = 0.2058`, `CBF Stall = 67.13%`; `office0`: `SR = 16.0%`, `SPL = 0.1481`, `CBF Stall = 72.38%`), đối chiếu trực tiếp với `B1_CBF` và `B3_CBF` có đường dẫn toàn cục.
 
 ---
 
@@ -225,8 +226,8 @@ Nguồn: [`Sprint04/logs/segmenter_2d_benchmark.json`](./logs/segmenter_2d_bench
 
 | Mô hình | Checkpoint HuggingFace | Tham số | Thiết bị đo | Độ trễ (ms) | FPS | Logits |
 |:---|:---|:---:|:---:|:---:|:---:|:---:|
-| **SegFormer-B2** *(Chọn tạm cho S05)* | `nvidia/segformer-b2-finetuned-ade-512-512` | 27.46M | **CPU** | **590.19 ms** | **1.69** | `[1, 150, 128, 128]` |
-| **SegFormer-B0** *(Đối chứng E4)* | `nvidia/segformer-b0-finetuned-ade-512-512` | 3.75M | **CPU** | **131.73 ms** | **7.59** | `[1, 150, 128, 128]` |
+| **SegFormer-B2** *(Chọn tạm cho S05)* | `nvidia/segformer-b2-finetuned-ade-512-512` | 27.46M | **CPU** | **753.19 ms** | **1.33** | `[1, 150, 128, 128]` |
+| **SegFormer-B0** *(Đối chứng E4)* | `nvidia/segformer-b0-finetuned-ade-512-512` | 3.75M | **CPU** | **172.03 ms** | **5.81** | `[1, 150, 128, 128]` |
 
 ### 5.2. Lifting 3D 12 Khung `room0` vs GT `Replica-Dataset v1.0` (Tách Riêng vs Gộp Tranh Treo Tường)
 Nguồn: [`Sprint04/logs/room0_segformer_b2_lifted_summary.json`](./logs/room0_segformer_b2_lifted_summary.json) (độ phủ quan sát `92.75%`, chạy trên **CPU**):
@@ -241,4 +242,4 @@ Nguồn: [`Sprint04/logs/room0_segformer_b2_lifted_summary.json`](./logs/room0_s
 - **3 nhận xét quan trọng**:
   1. **Ảnh hưởng của tranh treo tường (`picture`: `5,997` GS trong `room0`) & cỡ mẫu đánh giá**: Khi tách riêng tranh treo tường sang lớp `2 (wall)`, IoU lớp `5 (fragile_electronic)` của **SegFormer-B2 giảm mạnh `-26.53%`** (từ `91.33%` xuống **`64.80%` — tính trên cỡ mẫu 12 khung hình của 1 cảnh `room0`, độ phủ `92.75%` GS**), và của **B0 giảm `-28.98%`** (từ `67.84%` xuống **`38.86%`** trên cùng 12 khung `room0`). Con số `91.45%` trước đây quả thật bị thổi phồng do tranh treo tường diện tích lớn dễ phân đoạn. Tuy vậy, trên nhóm vật dễ vỡ thật (`lamp`, `vase`, `plate`, `candle`), **B2 vẫn vượt B0 tới `+25.94%`** (`64.80%` vs `38.86%`) và vượt `+13.51%` ở lớp `3 (furniture)`.
   2. **Accuracy tổng của B0 cao hơn B2 & Quyết định tạm thời (Provisional)**: Ở cả hai cấu hình, **SegFormer-B0 đạt Accuracy tổng cao hơn B2** (`57.01%` vs `55.06%` khi tách tranh; `55.44%` vs `54.64%` khi gộp tranh) do B0 dự đoán tốt hơn ở các lớp nền chiếm nhiều Gaussian (`wall` `48.02%` vs `44.37%`, `soft_obstacle/blinds` `21.37%` vs `12.35%`). Do B2 vượt trội về `mIoU` (`37.02%` vs `32.81%`, trên 12 khung `room0`) và đặc biệt ở các lớp vật cản rủi ro cao (`3: furniture`, `5: fragile_electronic`), chọn **SegFormer-B2 là quyết định tạm thời (provisional)** cho S05 và sẽ **xem xét lại khi đánh giá thêm nhiều cảnh khác** (giữ B0 cho đối chứng E4).
-  3. **Benchmark đang chạy trên CPU**: Toàn bộ độ trễ `590.19 ms` (B2) và `131.73 ms` (B0) là đo trên CPU (`.venv` PyTorch CPU), chưa phải tốc độ suy luận GPU RTX 4050 (sẽ chạy trong Docker CUDA ở S05–S06). Cả hai mô hình đều bị `IoU(1: rug) = 0.0%` zero-shot → khẳng định vai trò bắt buộc của **SemCal (C2)** ở S06–S07.
+  3. **Benchmark đang chạy trên CPU**: Toàn bộ độ trễ `753.19 ms` (B2) và `172.03 ms` (B0) là đo trên CPU (`.venv` PyTorch CPU), chưa phải tốc độ suy luận GPU RTX 4050 (sẽ chạy trong Docker CUDA ở S05–S06). Cả hai mô hình đều bị `IoU(1: rug) = 0.0%` zero-shot → khẳng định vai trò bắt buộc của **SemCal (C2)** ở S06–S07.

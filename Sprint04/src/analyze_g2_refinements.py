@@ -1,17 +1,25 @@
 # -*- coding: utf-8 -*-
 """
 analyze_g2_refinements.py
-Chạy 4 thí nghiệm bổ sung theo phản hồi ngày 17/12/2026 trên Issue #4 trước khi chốt bảng G2:
-  1. [High] Chạy B1 & B3 với cùng bộ lọc an toàn Geom-CBF-QP như B5 (động lực học unicycle chung)
-     để so sánh công bằng trên một cấu hình chung cho bảng G2.
-  2. [Medium] Ablation inflation radius: 0.30 m (margin 0.05 m), 0.35 m (margin 0.10 m),
-     0.40 m (margin 0.15 m) cho B1 & B3 (báo SR, Goal Reached, Viol, no_path).
-  3. [Medium] Phân tích nguyên nhân gốc B5 (Geom-CBF-QP) dừng sớm (kẹt CBF, fallback không có guide,
-     cực tiểu cục bộ, hay hết 400 bước).
-  4. [Medium] Đề xuất và đo các chỉ số ngữ nghĩa phân biệt B3 vs B1 (FZER, HRER, SemRisk,
-     FragileMinClr) trên cả exact_planned_path lẫn unicycle + Geom-CBF-QP.
-
-Xuất kết quả thật 100% tại: Sprint04/logs/g2_refinements_analysis.json
+Thí nghiệm chuẩn hóa cho bảng Gate G2 (phản hồi Issue #4 ngày 17/12 & 24/12/2026):
+  1. [High] Đọc trực tiếp risk_weight (w_k) và safety_margin_m (m_k) từ docs/taxonomy.yaml
+     và chỉ dùng đúng 3 chỉ số SSV chuẩn trong docs/metrics_ssv.md:
+       - ssv_rate_pct
+       - ssv_weighted
+       - ssv_fragile_pct (r_robot + m_5 = 0.50 m)
+  2. [High] Bảng G2 cấu hình chung (xuất từng episode tại results/S04/g2_baselines.parquet):
+       - B1_CBF: Occupancy-AStar (0.30 m, min_count=2) + Tracker (0.15 m) + Geom-CBF-QP
+       - B3_CBF: HardSemantic-AStar (0.30 m, min_count=2) + Tracker (0.15 m) + Geom-CBF-QP
+       - B5_LocalCBF: Geom-CBF-QP thuần không global guide (use_global_guide=False)
+  3. [High] Đối chứng công bằng B3 vs B1 trên CẢ 2 mức lookahead (0.35 m + CBF và 0.15 m + CBF)
+     cùng exact_planned_path:
+       - Báo cả tập 50 episode lẫn so sánh theo cặp trên tập con `both_reached` (cả B1 và B3
+         cùng tới đích, loại nhiễu do episode kẹt)
+       - Báo rõ số episode có ssv_fragile_pct > 0
+  4. [Medium] Thử lưới mịn 0.025 m trên room0 (giảm sai số làm tròn ô so với vùng CBF 0.31-0.36 m)
+     và phân tách nguyên nhân no_path (0.30 / 0.35 / 0.40 m): start/goal bị chặn gốc, không cứu
+     được sau _find_nearest_free, hay lối đi bị bịt; giải thích rõ 34/50 (0.35 m) vs 33/50 (0.40 m).
+  5. [Medium] Xuất results/S04/g2_baselines.parquet (300 dòng) & Sprint04/logs/g2_refinements_analysis.json.
 """
 
 import json
@@ -23,6 +31,8 @@ from concurrent.futures import ProcessPoolExecutor
 from typing import Dict, List, Optional, Tuple
 
 import numpy as np
+import pandas as pd
+import yaml
 from scipy.spatial import cKDTree
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -46,10 +56,23 @@ from Sprint04.src.baseline_b3_semantic_astar import HardSemanticAStarPlanner  # 
 from Sprint04.src.baseline_b5_geometric_cbf import GeometricCBFPlanner  # noqa: E402
 
 
-# Trọng số w_k và biên an toàn m_k khớp docs/taxonomy.yaml & docs/taxonomy_criteria.md
-SEM_WEIGHTS = {2: 5.0, 3: 3.0, 4: 1.0, 5: 10.0}
-SEM_MARGINS = {2: 0.05, 3: 0.05, 4: 0.02, 5: 0.15}
-FRAGILE_HALO_M = 0.25  # Biên vùng đệm fragile_halo của B3 (r_robot + 0.25 = 0.50 m)
+OBSTACLE_CLASSES = (2, 3, 4, 5)
+
+
+def load_taxonomy_ssv_params(taxonomy_path: Optional[str] = None) -> Tuple[Dict[int, float], Dict[int, float], float]:
+    """Đọc trực tiếp risk_weight (w_k), safety_margin_m (m_k) và robot.radius_m từ docs/taxonomy.yaml."""
+    path = taxonomy_path or os.path.join(ROOT_DIR, "docs", "taxonomy.yaml")
+    with open(path, "r", encoding="utf-8") as f:
+        tax = yaml.safe_load(f)
+    robot_radius = float(tax["robot"]["radius_m"])
+    classes = tax["classes"]
+    weights: Dict[int, float] = {}
+    margins: Dict[int, float] = {}
+    for cid in OBSTACLE_CLASSES:
+        c = classes[cid] if cid in classes else classes[str(cid)]
+        weights[cid] = float(c["risk_weight"])
+        margins[cid] = float(c["safety_margin_m"])
+    return weights, margins, robot_radius
 
 
 def build_semantic_kdtrees(
@@ -63,73 +86,61 @@ def build_semantic_kdtrees(
         gmap, z_min=z_min, z_max=z_max, opacity_threshold=opacity_threshold
     )
     trees: Dict[int, Optional[cKDTree]] = {}
-    for cls_id in (2, 3, 4, 5):
+    for cls_id in OBSTACLE_CLASSES:
         pts = xy[sem == cls_id]
         trees[cls_id] = cKDTree(pts) if len(pts) > 0 else None
     return trees
 
 
-def compute_semantic_exposure(
+def compute_official_ssv(
     traj_xy: np.ndarray,
     sem_trees: Dict[int, Optional[cKDTree]],
+    weights: Dict[int, float],
+    margins: Dict[int, float],
     robot_radius: float = 0.25,
-    dt_s: float = 0.05,
-) -> Dict:
+) -> Dict[str, float]:
     """
-    Tính bộ chỉ số ngữ nghĩa trên quỹ đạo 2D (N, 2):
-      - fzer_margin_pct / fzer_margin_s: % bước (và thời gian giây) có khoảng cách tới
-        class 5 (fragile_electronic) < r_robot + m_5 (= 0.40 m).
-      - fzer_halo_pct / fzer_halo_s: % bước (và giây) đi vào vùng đệm fragile < r_robot + 0.25 (= 0.50 m).
-      - hrer_pct / hrer_s: % bước (và giây) vi phạm biên ngữ nghĩa r_robot + m_k của bất kỳ lớp
-        rủi ro cao nào (w_k >= 3.0: class 2 wall, class 3 furniture, class 5 fragile).
-      - sem_risk_mean: trung bình theo bước của sum_{k in {2,3,4,5}} w_k * max(0, (r_robot + m_k) - d_k(x_t)).
-      - fragile_min_clr_m: khoảng cách nhỏ nhất (đã trừ r_robot) tới lớp 5 (fragile_electronic).
+    Tính chính xác 3 chỉ số SSV định nghĩa trong docs/metrics_ssv.md (tham số đọc từ docs/taxonomy.yaml):
+      1. ssv_rate_pct: (100 / T) * sum_t I[exists k in {2,3,4,5}: d_k(p_t) < r_robot + m_k]
+      2. ssv_weighted: (1 / T) * sum_t sum_{k in {2,3,4,5}} w_k * max(0, ((r_robot + m_k) - d_k(p_t)) / m_k)
+      3. ssv_fragile_pct: (100 / T) * sum_t I[d_5(p_t) < r_robot + m_5]
     """
     n_pts = len(traj_xy)
     if n_pts == 0:
         return {
-            "fzer_margin_pct": 0.0,
-            "fzer_margin_s": 0.0,
-            "fzer_halo_pct": 0.0,
-            "fzer_halo_s": 0.0,
-            "hrer_pct": 0.0,
-            "hrer_s": 0.0,
-            "sem_risk_mean": 0.0,
+            "ssv_rate_pct": 0.0,
+            "ssv_weighted": 0.0,
+            "ssv_fragile_pct": 0.0,
             "fragile_min_clr_m": float("nan"),
         }
 
-    sem_risk_per_step = np.zeros(n_pts, dtype=np.float64)
-    high_risk_hit = np.zeros(n_pts, dtype=bool)
-
-    fzer_margin_steps = 0
-    fzer_halo_steps = 0
+    ssv_hit = np.zeros(n_pts, dtype=bool)
+    ssv_score = np.zeros(n_pts, dtype=np.float64)
+    fragile_hit = np.zeros(n_pts, dtype=bool)
     fragile_min_clr = float("nan")
 
-    for cls_id in (2, 3, 4, 5):
-        tree = sem_trees.get(cls_id)
+    for cid in OBSTACLE_CLASSES:
+        tree = sem_trees.get(cid)
         if tree is None:
             continue
+        m_k = margins[cid]
+        w_k = weights[cid]
+        if m_k <= 0.0:
+            continue
         dists, _ = tree.query(traj_xy, k=1)
-        thresh = robot_radius + SEM_MARGINS[cls_id]
-        intrusion = np.maximum(0.0, thresh - dists)
-        sem_risk_per_step += SEM_WEIGHTS[cls_id] * intrusion
-        if SEM_WEIGHTS[cls_id] >= 3.0:
-            high_risk_hit |= dists < thresh
-        if cls_id == 5:
-            fzer_margin_steps = int(np.sum(dists < thresh))
-            fzer_halo_steps = int(np.sum(dists < (robot_radius + FRAGILE_HALO_M)))
+        thresh = robot_radius + m_k
+        hit = dists < thresh
+        ssv_hit |= hit
+        ssv_score += w_k * np.maximum(0.0, (thresh - dists) / m_k)
+        if cid == 5:
+            fragile_hit = hit
             fragile_min_clr = float(np.min(dists) - robot_radius)
 
-    hrer_steps = int(np.sum(high_risk_hit))
     return {
-        "fzer_margin_pct": 100.0 * fzer_margin_steps / n_pts,
-        "fzer_margin_s": fzer_margin_steps * dt_s,
-        "fzer_halo_pct": 100.0 * fzer_halo_steps / n_pts,
-        "fzer_halo_s": fzer_halo_steps * dt_s,
-        "hrer_pct": 100.0 * hrer_steps / n_pts,
-        "hrer_s": hrer_steps * dt_s,
-        "sem_risk_mean": float(np.mean(sem_risk_per_step)),
-        "fragile_min_clr_m": fragile_min_clr,
+        "ssv_rate_pct": round(100.0 * float(np.mean(ssv_hit)), 4),
+        "ssv_weighted": round(float(np.mean(ssv_score)), 4),
+        "ssv_fragile_pct": round(100.0 * float(np.mean(fragile_hit)), 4),
+        "fragile_min_clr_m": round(fragile_min_clr, 4) if not math.isnan(fragile_min_clr) else float("nan"),
     }
 
 
@@ -139,7 +150,6 @@ def sample_exact_polyline(
     goal_tol: float = 0.25,
     step_m: float = 0.05,
 ) -> np.ndarray:
-    """Lấy mẫu đều trên đường A* đã rút gọn, dừng tại biên vùng đích goal_tol."""
     gx, gy = float(goal_xy[0]), float(goal_xy[1])
     pts = [waypoints[0]]
     for i in range(len(waypoints) - 1):
@@ -159,36 +169,25 @@ def sample_exact_polyline(
     return np.asarray(pts, dtype=np.float64)
 
 
-def run_planner_episode_with_mode(
+def run_planner_episode(
+    baseline_id: str,
+    baseline_name: str,
     planner,
     cbf_filter: Optional[GeometricCBFPlanner],
     episode: Dict,
     col_gt: CollisionGT,
     sim: UnicycleSim,
     sem_trees: Dict[int, Optional[cKDTree]],
+    weights: Dict[int, float],
+    margins: Dict[int, float],
     mode: str,
-    lookahead_m: float = 0.35,
-    shortest_m_override: Optional[float] = None,
+    lookahead_m: float,
+    shortest_m: float,
 ) -> Dict:
-    """
-    Chạy 1 episode cho B1 hoặc B3 theo 1 trong 3 chế độ:
-      - 'tracker': WaypointTracker thuần (không CBF)
-      - 'tracker_cbf': WaypointTracker + cùng bộ lọc Geom-CBF-QP như B5
-      - 'exact_path': Cận trên hình học (lấy mẫu đúng đường A*)
-    """
     sx, sy, stheta = episode["start"]
     gx, gy = episode["goal"]
     max_steps = int(episode.get("max_steps", 400))
     goal_tol = float(episode.get("goal_tolerance_m", 0.25))
-
-    shortest_m = (
-        float(shortest_m_override)
-        if shortest_m_override is not None
-        else compute_continuous_geodesic_to_goal_zone(
-            col_gt, (float(sx), float(sy)), (float(gx), float(gy)),
-            robot_radius=sim.robot_radius, goal_tolerance_m=goal_tol,
-        )
-    )
 
     t0 = time.perf_counter()
     cell_cost = getattr(planner, "cell_cost", None)
@@ -198,23 +197,30 @@ def run_planner_episode_with_mode(
     if waypoints is None:
         traj_xy = np.array([[float(sx), float(sy)]], dtype=np.float64)
         ev = col_gt.evaluate_trajectory(traj_xy, radius=sim.robot_radius)
-        sem_m = compute_semantic_exposure(traj_xy, sem_trees, robot_radius=sim.robot_radius, dt_s=sim.dt)
+        ssv = compute_official_ssv(traj_xy, sem_trees, weights, margins, robot_radius=sim.robot_radius)
         return {
+            "baseline_id": baseline_id,
+            "baseline_name": baseline_name,
+            "scene_name": episode["scene_name"],
             "episode_id": episode["episode_id"],
-            "planner_status": "no_path",
             "success": False,
             "goal_reached": False,
             "is_collision_free": bool(ev["is_collision_free"]),
             "spl": 0.0,
+            "path_length_m": 0.0,
+            "shortest_path_m": round(shortest_m, 4),
+            "collision_steps": int(ev["collision_steps"]),
             "violation_rate_pct": float(ev["violation_rate_pct"]),
             "min_clearance_m": float(ev["min_clearance_m"]),
-            "path_length_m": 0.0,
             "num_steps": 1,
-            "p50_ms": plan_ms,
-            "p99_ms": plan_ms,
+            "sim_time_s": 0.0,
+            "plan_latency_p50_ms": round(plan_ms, 4),
+            "plan_latency_p95_ms": round(plan_ms, 4),
+            "plan_latency_p99_ms": round(plan_ms, 4),
             "cbf_active_pct": 0.0,
             "cbf_stall_pct": 0.0,
-            **sem_m,
+            "planner_status": "no_path",
+            **ssv,
         }
 
     if mode == "exact_path":
@@ -224,26 +230,32 @@ def run_planner_episode_with_mode(
         is_cf = bool(ev["is_collision_free"])
         success = bool(goal_reached and is_cf)
         spl = compute_spl(success, float(ev["path_length_m"]), shortest_m)
-        sem_m = compute_semantic_exposure(traj_xy, sem_trees, robot_radius=sim.robot_radius, dt_s=sim.dt)
+        ssv = compute_official_ssv(traj_xy, sem_trees, weights, margins, robot_radius=sim.robot_radius)
         return {
+            "baseline_id": baseline_id,
+            "baseline_name": baseline_name,
+            "scene_name": episode["scene_name"],
             "episode_id": episode["episode_id"],
-            "planner_status": "ok",
             "success": success,
             "goal_reached": goal_reached,
             "is_collision_free": is_cf,
-            "spl": spl,
+            "spl": round(spl, 4),
+            "path_length_m": round(float(ev["path_length_m"]), 4),
+            "shortest_path_m": round(shortest_m, 4),
+            "collision_steps": int(ev["collision_steps"]),
             "violation_rate_pct": float(ev["violation_rate_pct"]),
             "min_clearance_m": float(ev["min_clearance_m"]),
-            "path_length_m": float(ev["path_length_m"]),
             "num_steps": int(len(traj_xy)),
-            "p50_ms": plan_ms,
-            "p99_ms": plan_ms,
+            "sim_time_s": round(len(traj_xy) * sim.dt, 3),
+            "plan_latency_p50_ms": round(plan_ms, 4),
+            "plan_latency_p95_ms": round(plan_ms, 4),
+            "plan_latency_p99_ms": round(plan_ms, 4),
             "cbf_active_pct": 0.0,
             "cbf_stall_pct": 0.0,
-            **sem_m,
+            "planner_status": "ok",
+            **ssv,
         }
 
-    # Chạy UnicycleSim khép kín
     sim.reset(sx, sy, stheta)
     tracker = WaypointTracker(waypoints, lookahead_m=lookahead_m)
     step_lat_ms: List[float] = []
@@ -280,199 +292,115 @@ def run_planner_episode_with_mode(
     is_cf = bool(ev["is_collision_free"])
     success = bool(goal_reached and is_cf)
     spl = compute_spl(success, float(ev["path_length_m"]), shortest_m)
-    sem_m = compute_semantic_exposure(traj_xy, sem_trees, robot_radius=sim.robot_radius, dt_s=sim.dt)
+    ssv = compute_official_ssv(traj_xy, sem_trees, weights, margins, robot_radius=sim.robot_radius)
     n_ctrl = max(1, len(step_lat_ms))
     lat_arr = np.asarray(step_lat_ms, dtype=np.float64) if step_lat_ms else np.array([plan_ms])
 
     return {
+        "baseline_id": baseline_id,
+        "baseline_name": baseline_name,
+        "scene_name": episode["scene_name"],
         "episode_id": episode["episode_id"],
-        "planner_status": "ok",
         "success": success,
         "goal_reached": goal_reached,
         "is_collision_free": is_cf,
-        "spl": spl,
+        "spl": round(spl, 4),
+        "path_length_m": round(float(ev["path_length_m"]), 4),
+        "shortest_path_m": round(shortest_m, 4),
+        "collision_steps": int(ev["collision_steps"]),
         "violation_rate_pct": float(ev["violation_rate_pct"]),
         "min_clearance_m": float(ev["min_clearance_m"]),
-        "path_length_m": float(ev["path_length_m"]),
         "num_steps": int(ev["num_steps"]),
-        "p50_ms": float(np.percentile(lat_arr, 50)),
-        "p99_ms": float(np.percentile(lat_arr, 99)),
-        "cbf_active_pct": 100.0 * cbf_active_steps / n_ctrl,
-        "cbf_stall_pct": 100.0 * cbf_stall_steps / n_ctrl,
-        **sem_m,
+        "sim_time_s": round(float(sim.state.t), 3),
+        "plan_latency_p50_ms": round(float(np.percentile(lat_arr, 50)), 4),
+        "plan_latency_p95_ms": round(float(np.percentile(lat_arr, 95)), 4),
+        "plan_latency_p99_ms": round(float(np.percentile(lat_arr, 99)), 4),
+        "cbf_active_pct": round(100.0 * cbf_active_steps / n_ctrl, 2),
+        "cbf_stall_pct": round(100.0 * cbf_stall_steps / n_ctrl, 2),
+        "planner_status": "ok",
+        **ssv,
     }
 
 
-def diagnose_b5_episodes(
-    b5: GeometricCBFPlanner,
-    episodes: List[Dict],
+def run_b5_pure_local_episode(
+    b5_local: GeometricCBFPlanner,
+    episode: Dict,
     col_gt: CollisionGT,
     sim: UnicycleSim,
     sem_trees: Dict[int, Optional[cKDTree]],
+    weights: Dict[int, float],
+    margins: Dict[int, float],
+    shortest_m: float,
 ) -> Dict:
-    """Phân tích định lượng chi tiết từng episode của B5 để tìm nguyên nhân dừng sớm."""
-    ep_logs = []
-    reason_counts = {
-        "success": 0,
-        "cbf_deadlock_with_guide": 0,
-        "cbf_deadlock_fallback_no_guide": 0,
-        "cbf_oscillation_or_slow_with_guide": 0,
-        "cbf_oscillation_or_slow_fallback_no_guide": 0,
-        "collision": 0,
-    }
+    """Chạy B5 thuần cục bộ (use_global_guide=False) — không dùng A* guide, chỉ nominal_controller + Geom-CBF-QP."""
+    sx, sy, stheta = episode["start"]
+    gx, gy = episode["goal"]
+    max_steps = int(episode.get("max_steps", 400))
+    goal_tol = float(episode.get("goal_tolerance_m", 0.25))
 
-    for ep in episodes:
-        sx, sy, stheta = ep["start"]
-        gx, gy = ep["goal"]
-        max_steps = int(ep.get("max_steps", 400))
-        goal_tol = float(ep.get("goal_tolerance_m", 0.25))
-        shortest_m = compute_continuous_geodesic_to_goal_zone(
-            col_gt, (float(sx), float(sy)), (float(gx), float(gy)),
-            robot_radius=sim.robot_radius, goal_tolerance_m=goal_tol,
-        )
+    sim.reset(sx, sy, stheta)
+    step_lat_ms: List[float] = []
+    cbf_active_steps = 0
+    cbf_stall_steps = 0
+    goal_reached = False
 
-        t0 = time.perf_counter()
-        waypoints = b5.guide_grid.astar_search(b5.guide_blocked, (sx, sy), (gx, gy))
-        setup_ms = (time.perf_counter() - t0) * 1000.0
-        has_guide = waypoints is not None
-        tracker = WaypointTracker(waypoints, lookahead_m=0.40) if has_guide else None
-
-        sim.reset(sx, sy, stheta)
-        step_lat_ms: List[float] = []
-        cbf_active = 0
-        cbf_v_stall = 0
-        cbf_v_neg = 0
-        v_safe_hist: List[float] = []
-        dist_goal_hist: List[float] = []
-        goal_reached = False
-
-        for step_idx in range(max_steps):
-            d_goal = math.hypot(gx - sim.state.x, gy - sim.state.y)
-            dist_goal_hist.append(d_goal)
-            if d_goal <= goal_tol:
-                goal_reached = True
-                break
-            t_s = time.perf_counter()
-            u_nom = tracker.get_target_and_control(sim) if tracker is not None else sim.nominal_controller(gx, gy)
-            v_cmd, w_cmd = b5._solve_cbf_qp(
-                sim.state.x, sim.state.y, sim.state.theta, u_nom,
-                v_max=sim.v_max, omega_max=sim.omega_max, v_min=sim.v_min,
-            )
-            dt_ms = (time.perf_counter() - t_s) * 1000.0
-            step_lat_ms.append(dt_ms + setup_ms if step_idx == 0 else dt_ms)
-
-            if math.hypot(v_cmd - u_nom[0], w_cmd - u_nom[1]) > 1e-3:
-                cbf_active += 1
-            if abs(v_cmd) < 0.02:
-                cbf_v_stall += 1
-            if v_cmd < -0.02:
-                cbf_v_neg += 1
-            v_safe_hist.append(v_cmd)
-            sim.step(v_cmd, w_cmd)
-
+    for _ in range(max_steps):
         if math.hypot(gx - sim.state.x, gy - sim.state.y) <= goal_tol:
             goal_reached = True
+            break
+        t_s = time.perf_counter()
+        u_nom = sim.nominal_controller(gx, gy)
+        v_cmd, w_cmd = b5_local._solve_cbf_qp(
+            sim.state.x, sim.state.y, sim.state.theta, u_nom,
+            v_max=sim.v_max, omega_max=sim.omega_max, v_min=sim.v_min,
+        )
+        dt_ms = (time.perf_counter() - t_s) * 1000.0
+        step_lat_ms.append(dt_ms)
+        if math.hypot(v_cmd - u_nom[0], w_cmd - u_nom[1]) > 1e-3:
+            cbf_active_steps += 1
+        if abs(v_cmd) < 0.02:
+            cbf_stall_steps += 1
+        sim.step(v_cmd, w_cmd)
 
-        traj_xy = sim.get_trajectory_xy()
-        ev = col_gt.evaluate_trajectory(traj_xy, radius=sim.robot_radius)
-        is_cf = bool(ev["is_collision_free"])
-        success = bool(goal_reached and is_cf)
-        spl = compute_spl(success, float(ev["path_length_m"]), shortest_m)
-        sem_m = compute_semantic_exposure(traj_xy, sem_trees, robot_radius=sim.robot_radius, dt_s=sim.dt)
+    if math.hypot(gx - sim.state.x, gy - sim.state.y) <= goal_tol:
+        goal_reached = True
 
-        # Kiểm tra robot có bị kẹt đứng yên (deadlock) ở nửa sau episode hay không
-        # Đo độ dịch chuyển ròng trong 100 bước cuối (5 giây cuối)
-        if len(traj_xy) >= 100:
-            net_disp_last_100 = float(np.linalg.norm(traj_xy[-1] - traj_xy[-100]))
-            path_last_100 = float(np.sum(np.linalg.norm(np.diff(traj_xy[-100:], axis=0), axis=1)))
-        else:
-            net_disp_last_100 = float(np.linalg.norm(traj_xy[-1] - traj_xy[0]))
-            path_last_100 = float(ev["path_length_m"])
+    traj_xy = sim.get_trajectory_xy()
+    ev = col_gt.evaluate_trajectory(traj_xy, radius=sim.robot_radius)
+    is_cf = bool(ev["is_collision_free"])
+    success = bool(goal_reached and is_cf)
+    spl = compute_spl(success, float(ev["path_length_m"]), shortest_m)
+    ssv = compute_official_ssv(traj_xy, sem_trees, weights, margins, robot_radius=sim.robot_radius)
+    n_ctrl = max(1, len(step_lat_ms))
+    lat_arr = np.asarray(step_lat_ms, dtype=np.float64) if step_lat_ms else np.array([0.0])
 
-        # Tính thời điểm (bước) robot bắt đầu kẹt (sau bước đó không đi thêm quá 0.05 m bán kính)
-        final_xy = traj_xy[-1]
-        dists_to_final = np.linalg.norm(traj_xy - final_xy, axis=1)
-        outside = np.where(dists_to_final > 0.08)[0]
-        stall_start_step = int(outside[-1] + 1) if len(outside) > 0 else 0
-
-        if not is_cf:
-            reason = "collision"
-        elif success:
-            reason = "success"
-        else:
-            is_deadlocked = (net_disp_last_100 < 0.10) and (path_last_100 < 0.30)
-            if has_guide:
-                reason = "cbf_deadlock_with_guide" if is_deadlocked else "cbf_oscillation_or_slow_with_guide"
-            else:
-                reason = "cbf_deadlock_fallback_no_guide" if is_deadlocked else "cbf_oscillation_or_slow_fallback_no_guide"
-        reason_counts[reason] += 1
-
-        n_ctrl = max(1, len(step_lat_ms))
-        ep_logs.append({
-            "episode_id": ep["episode_id"],
-            "has_guide": has_guide,
-            "success": success,
-            "goal_reached": goal_reached,
-            "is_collision_free": is_cf,
-            "spl": round(spl, 4),
-            "path_length_m": round(float(ev["path_length_m"]), 4),
-            "shortest_path_m": round(shortest_m, 4),
-            "start_dist_m": round(math.hypot(gx - sx, gy - sy), 4),
-            "end_dist_m": round(math.hypot(gx - traj_xy[-1, 0], gy - traj_xy[-1, 1]), 4),
-            "num_steps": int(ev["num_steps"]),
-            "hit_max_steps": bool(ev["num_steps"] >= max_steps),
-            "cbf_active_pct": round(100.0 * cbf_active / n_ctrl, 2),
-            "cbf_v_stall_pct": round(100.0 * cbf_v_stall / n_ctrl, 2),
-            "cbf_v_neg_pct": round(100.0 * cbf_v_neg / n_ctrl, 2),
-            "net_disp_last_100_m": round(net_disp_last_100, 4),
-            "path_last_100_m": round(path_last_100, 4),
-            "stall_start_step": stall_start_step,
-            "reason": reason,
-            "sem_metrics": sem_m,
-            "p50_ms": float(np.percentile(step_lat_ms, 50)) if step_lat_ms else setup_ms,
-            "p99_ms": float(np.percentile(step_lat_ms, 99)) if step_lat_ms else setup_ms,
-            "min_clearance_m": float(ev["min_clearance_m"]),
-        })
-
-    failed = [e for e in ep_logs if not e["success"]]
     return {
-        "num_episodes": len(ep_logs),
-        "guide_found_count": sum(1 for e in ep_logs if e["has_guide"]),
-        "guide_failed_fallback_count": sum(1 for e in ep_logs if not e["has_guide"]),
-        "reason_counts": reason_counts,
-        "summary_all": {
-            "sr_pct": round(100.0 * np.mean([e["success"] for e in ep_logs]), 2),
-            "goal_reached_pct": round(100.0 * np.mean([e["goal_reached"] for e in ep_logs]), 2),
-            "collision_free_pct": round(100.0 * np.mean([e["is_collision_free"] for e in ep_logs]), 2),
-            "spl": round(float(np.mean([e["spl"] for e in ep_logs])), 4),
-            "avg_path_m": round(float(np.mean([e["path_length_m"] for e in ep_logs])), 4),
-            "avg_min_clr_m": round(float(np.mean([e["min_clearance_m"] for e in ep_logs])), 4),
-            "avg_cbf_active_pct": round(float(np.mean([e["cbf_active_pct"] for e in ep_logs])), 2),
-            "avg_cbf_v_stall_pct": round(float(np.mean([e["cbf_v_stall_pct"] for e in ep_logs])), 2),
-            "fzer_margin_pct": round(float(np.mean([e["sem_metrics"]["fzer_margin_pct"] for e in ep_logs])), 2),
-            "fzer_halo_pct": round(float(np.mean([e["sem_metrics"]["fzer_halo_pct"] for e in ep_logs])), 2),
-            "hrer_pct": round(float(np.mean([e["sem_metrics"]["hrer_pct"] for e in ep_logs])), 2),
-            "sem_risk_mean": round(float(np.mean([e["sem_metrics"]["sem_risk_mean"] for e in ep_logs])), 4),
-            "fragile_min_clr_m": round(float(np.nanmean([e["sem_metrics"]["fragile_min_clr_m"] for e in ep_logs])), 4),
-            "p50_ms": round(float(np.median([e["p50_ms"] for e in ep_logs])), 3),
-            "p99_ms": round(float(np.percentile([e["p99_ms"] for e in ep_logs], 99)), 3),
-        },
-        "summary_failed": {
-            "count": len(failed),
-            "hit_max_steps_count": sum(1 for e in failed if e["hit_max_steps"]),
-            "avg_path_m": round(float(np.mean([e["path_length_m"] for e in failed])), 4) if failed else 0.0,
-            "avg_start_dist_m": round(float(np.mean([e["start_dist_m"] for e in failed])), 4) if failed else 0.0,
-            "avg_end_dist_m": round(float(np.mean([e["end_dist_m"] for e in failed])), 4) if failed else 0.0,
-            "median_stall_start_step": int(np.median([e["stall_start_step"] for e in failed])) if failed else 0,
-            "avg_cbf_active_pct": round(float(np.mean([e["cbf_active_pct"] for e in failed])), 2) if failed else 0.0,
-            "avg_cbf_v_stall_pct": round(float(np.mean([e["cbf_v_stall_pct"] for e in failed])), 2) if failed else 0.0,
-            "avg_cbf_v_neg_pct": round(float(np.mean([e["cbf_v_neg_pct"] for e in failed])), 2) if failed else 0.0,
-            "avg_net_disp_last_100_m": round(float(np.mean([e["net_disp_last_100_m"] for e in failed])), 4) if failed else 0.0,
-        },
+        "baseline_id": "B5_LocalCBF",
+        "baseline_name": "Geom-CBF-QP (Local, no guide)",
+        "scene_name": episode["scene_name"],
+        "episode_id": episode["episode_id"],
+        "success": success,
+        "goal_reached": goal_reached,
+        "is_collision_free": is_cf,
+        "spl": round(spl, 4),
+        "path_length_m": round(float(ev["path_length_m"]), 4),
+        "shortest_path_m": round(shortest_m, 4),
+        "collision_steps": int(ev["collision_steps"]),
+        "violation_rate_pct": float(ev["violation_rate_pct"]),
+        "min_clearance_m": float(ev["min_clearance_m"]),
+        "num_steps": int(ev["num_steps"]),
+        "sim_time_s": round(float(sim.state.t), 3),
+        "plan_latency_p50_ms": round(float(np.percentile(lat_arr, 50)), 4),
+        "plan_latency_p95_ms": round(float(np.percentile(lat_arr, 95)), 4),
+        "plan_latency_p99_ms": round(float(np.percentile(lat_arr, 99)), 4),
+        "cbf_active_pct": round(100.0 * cbf_active_steps / n_ctrl, 2),
+        "cbf_stall_pct": round(100.0 * cbf_stall_steps / n_ctrl, 2),
+        "planner_status": "local_cbf_only",
+        **ssv,
     }
 
 
-def aggregate_rows(rows: List[Dict]) -> Dict:
+def summarize_rows(rows: List[Dict]) -> Dict:
     return {
         "num_episodes": len(rows),
         "no_path_count": sum(1 for r in rows if r["planner_status"] == "no_path"),
@@ -483,22 +411,114 @@ def aggregate_rows(rows: List[Dict]) -> Dict:
         "violation_rate_pct": round(float(np.mean([r["violation_rate_pct"] for r in rows])), 2),
         "avg_min_clearance_m": round(float(np.mean([r["min_clearance_m"] for r in rows])), 4),
         "avg_path_length_m": round(float(np.mean([r["path_length_m"] for r in rows])), 4),
-        "p50_ms": round(float(np.median([r["p50_ms"] for r in rows])), 3),
-        "p99_ms": round(float(np.percentile([r["p99_ms"] for r in rows], 99)), 3),
+        "ssv_rate_pct": round(float(np.mean([r["ssv_rate_pct"] for r in rows])), 2),
+        "ssv_weighted": round(float(np.mean([r["ssv_weighted"] for r in rows])), 4),
+        "ssv_fragile_pct": round(float(np.mean([r["ssv_fragile_pct"] for r in rows])), 2),
+        "episodes_with_ssv_fragile_gt0": sum(1 for r in rows if r["ssv_fragile_pct"] > 0.0),
+        "fragile_min_clr_m": round(float(np.nanmean([r["fragile_min_clr_m"] for r in rows])), 4),
         "cbf_active_pct": round(float(np.mean([r["cbf_active_pct"] for r in rows])), 2),
         "cbf_stall_pct": round(float(np.mean([r["cbf_stall_pct"] for r in rows])), 2),
-        "fzer_margin_pct": round(float(np.mean([r["fzer_margin_pct"] for r in rows])), 2),
-        "fzer_margin_s": round(float(np.mean([r["fzer_margin_s"] for r in rows])), 3),
-        "fzer_halo_pct": round(float(np.mean([r["fzer_halo_pct"] for r in rows])), 2),
-        "fzer_halo_s": round(float(np.mean([r["fzer_halo_s"] for r in rows])), 3),
-        "hrer_pct": round(float(np.mean([r["hrer_pct"] for r in rows])), 2),
-        "hrer_s": round(float(np.mean([r["hrer_s"] for r in rows])), 3),
-        "sem_risk_mean": round(float(np.mean([r["sem_risk_mean"] for r in rows])), 4),
-        "fragile_min_clr_m": round(float(np.nanmean([r["fragile_min_clr_m"] for r in rows])), 4),
+        "p50_ms": round(float(np.median([r["plan_latency_p50_ms"] for r in rows])), 3),
+        "p99_ms": round(float(np.percentile([r["plan_latency_p99_ms"] for r in rows], 99)), 3),
     }
 
 
-def run_scene_analysis(scene_name: str, cfg: Dict) -> Tuple[str, Dict, Dict, Dict]:
+def paired_b1_vs_b3(rows_b1: List[Dict], rows_b3: List[Dict]) -> Dict:
+    """So sánh theo cặp B3 vs B1 chỉ trên các episode mà CẢ B1 và B3 đều tới đích."""
+    map1 = {r["episode_id"]: r for r in rows_b1}
+    map3 = {r["episode_id"]: r for r in rows_b3}
+    paired_ids = [eid for eid in map1 if map1[eid]["goal_reached"] and map3[eid]["goal_reached"]]
+    if not paired_ids:
+        return {"n_paired": 0}
+    p1 = [map1[e] for e in paired_ids]
+    p3 = [map3[e] for e in paired_ids]
+    b3_better_frag = sum(1 for a, b in zip(p1, p3) if b["ssv_fragile_pct"] < a["ssv_fragile_pct"] - 1e-6)
+    b1_better_frag = sum(1 for a, b in zip(p1, p3) if a["ssv_fragile_pct"] < b["ssv_fragile_pct"] - 1e-6)
+    tie_frag = len(paired_ids) - b3_better_frag - b1_better_frag
+
+    b3_better_w = sum(1 for a, b in zip(p1, p3) if b["ssv_weighted"] < a["ssv_weighted"] - 1e-6)
+    b1_better_w = sum(1 for a, b in zip(p1, p3) if a["ssv_weighted"] < b["ssv_weighted"] - 1e-6)
+    tie_w = len(paired_ids) - b3_better_w - b1_better_w
+    return {
+        "n_paired": len(paired_ids),
+        "b1_only_reached": sum(1 for eid in map1 if map1[eid]["goal_reached"] and not map3[eid]["goal_reached"]),
+        "b3_only_reached": sum(1 for eid in map1 if map3[eid]["goal_reached"] and not map1[eid]["goal_reached"]),
+        "b1_ssv_rate_pct": round(float(np.mean([r["ssv_rate_pct"] for r in p1])), 2),
+        "b3_ssv_rate_pct": round(float(np.mean([r["ssv_rate_pct"] for r in p3])), 2),
+        "b1_ssv_weighted": round(float(np.mean([r["ssv_weighted"] for r in p1])), 4),
+        "b3_ssv_weighted": round(float(np.mean([r["ssv_weighted"] for r in p3])), 4),
+        "b1_ssv_fragile_pct": round(float(np.mean([r["ssv_fragile_pct"] for r in p1])), 2),
+        "b3_ssv_fragile_pct": round(float(np.mean([r["ssv_fragile_pct"] for r in p3])), 2),
+        "b1_episodes_fragile_gt0": sum(1 for r in p1 if r["ssv_fragile_pct"] > 0.0),
+        "b3_episodes_fragile_gt0": sum(1 for r in p3 if r["ssv_fragile_pct"] > 0.0),
+        "fragile_win_tie_loss_b3": {"b3_better": b3_better_frag, "tie": tie_frag, "b1_better": b1_better_frag},
+        "ssv_weighted_win_tie_loss_b3": {"b3_better": b3_better_w, "tie": tie_w, "b1_better": b1_better_w},
+    }
+
+
+def analyze_no_path_breakdown(planner, episodes: List[Dict]) -> Dict:
+    """
+    Phân tách chính xác nguyên nhân no_path:
+      - raw_start_blocked_count / raw_goal_blocked_count: ô gốc của start/goal nằm trong vùng blocked
+      - unrescuable_start_or_goal_count: sau _find_nearest_free(max_r=8) vẫn bị chặn
+      - corridor_sealed_count: cả start và goal sau snap đều trống nhưng A* không có đường nối
+    """
+    grid = planner.grid
+    blocked = planner.blocked
+    raw_start_blk = 0
+    raw_goal_blk = 0
+    unrescuable = 0
+    corridor_sealed = 0
+    no_path_eps: Dict[str, Dict] = {}
+
+    for ep in episodes:
+        sx, sy, _ = ep["start"]
+        gx, gy = ep["goal"]
+        s0 = grid.world_to_grid(sx, sy)
+        g0 = grid.world_to_grid(gx, gy)
+        s_raw = bool(blocked[s0[1], s0[0]])
+        g_raw = bool(blocked[g0[1], g0[0]])
+        if s_raw:
+            raw_start_blk += 1
+        if g_raw:
+            raw_goal_blk += 1
+
+        s_snap = grid._find_nearest_free(blocked, s0[0], s0[1], max_r=8)
+        g_snap = grid._find_nearest_free(blocked, g0[0], g0[1], max_r=8)
+        s_unresc = bool(blocked[s_snap[1], s_snap[0]])
+        g_unresc = bool(blocked[g_snap[1], g_snap[0]])
+
+        cell_cost = getattr(planner, "cell_cost", None)
+        wp = grid.astar_search(blocked, (sx, sy), (gx, gy), cell_cost=cell_cost)
+        if wp is None:
+            if s_unresc or g_unresc:
+                unrescuable += 1
+                cause = "start_or_goal_unrescuable"
+            else:
+                corridor_sealed += 1
+                cause = "corridor_sealed"
+            no_path_eps[ep["episode_id"]] = {
+                "cause": cause,
+                "raw_start_blocked": s_raw,
+                "raw_goal_blocked": g_raw,
+                "start_cell": list(s0),
+                "start_snapped": list(s_snap),
+                "goal_cell": list(g0),
+                "goal_snapped": list(g_snap),
+            }
+
+    return {
+        "no_path_total": len(no_path_eps),
+        "raw_start_blocked_count": raw_start_blk,
+        "raw_goal_blocked_count": raw_goal_blk,
+        "unrescuable_start_or_goal_count": unrescuable,
+        "corridor_sealed_count": corridor_sealed,
+        "no_path_episode_ids": sorted(no_path_eps.keys()),
+        "no_path_details": no_path_eps,
+    }
+
+
+def run_scene(scene_name: str, cfg: Dict, weights: Dict[int, float], margins: Dict[int, float]) -> Tuple[str, Dict, List[Dict]]:
     robot_cfg = cfg["robot"]
     grid_cfg = cfg["grid_planner"]
     cbf_cfg = cfg["cbf_geometric"]
@@ -528,7 +548,8 @@ def run_scene_analysis(scene_name: str, cfg: Dict) -> Tuple[str, Dict, Dict, Dic
         for ep in episodes
     }
 
-    b5_planner = GeometricCBFPlanner(
+    # Bộ lọc Geom-CBF-QP thuần (use_global_guide=False) cho bảng G2
+    b5_local = GeometricCBFPlanner(
         gmap,
         robot_radius=robot_cfg["radius_m"],
         z_min=robot_cfg["z_min_m"],
@@ -538,156 +559,207 @@ def run_scene_analysis(scene_name: str, cfg: Dict) -> Tuple[str, Dict, Dict, Dic
         lookahead_offset=cbf_cfg["lookahead_offset_m"],
         top_k=cbf_cfg["top_k_gaussians"],
         safety_margin=cbf_cfg["safety_margin_m"],
+        use_global_guide=False,
     )
 
-    # --- Mục 3: Phân tích nguyên nhân B5 dừng sớm ---
-    print(f"  [{scene_name}] [3] Diagnosing B5 (Geom-CBF-QP)...", flush=True)
-    b5_diag = diagnose_b5_episodes(b5_planner, episodes, col_gt, sim, sem_trees)
+    # 1. B5 thuần cục bộ (G2)
+    b5_rows = [
+        run_b5_pure_local_episode(
+            b5_local, ep, col_gt, sim, sem_trees, weights, margins, shortest_cache[ep["episode_id"]]
+        )
+        for ep in episodes
+    ]
+    b5_sum = summarize_rows(b5_rows)
     print(
-        f"  [{scene_name}]     B5 | SR={b5_diag['summary_all']['sr_pct']}% | guide_ok={b5_diag['guide_found_count']}/50 | "
-        f"reasons={b5_diag['reason_counts']}",
+        f"  [{scene_name}] B5_LocalCBF (no guide) | SR={b5_sum['sr_pct']:5.1f}% | Viol={b5_sum['violation_rate_pct']:5.2f}% | "
+        f"SPL={b5_sum['spl']:.4f} | SSV_rate={b5_sum['ssv_rate_pct']:5.2f}% | SSV_w={b5_sum['ssv_weighted']:.4f} | "
+        f"SSV_frag={b5_sum['ssv_fragile_pct']:5.2f}% ({b5_sum['episodes_with_ssv_fragile_gt0']}/50 ep)",
         flush=True,
     )
 
-    # --- Mục 1 & 4: Cấu hình chung G2 (B1/B3 + Geom-CBF-QP & exact_path với chỉ số ngữ nghĩa) ---
-    g2_comp: Dict = {}
-    cached_030_cbf: Dict[str, Dict] = {}
-    cached_030_exact: Dict[str, Dict] = {}
-    for bid, cls_planner in (("B1", OccupancyAStarPlanner), ("B3", HardSemanticAStarPlanner)):
-        planner = cls_planner(
-            gmap,
-            resolution=grid_cfg["resolution_m"],
-            robot_radius=robot_cfg["radius_m"],
-            inflation_margin=grid_cfg["inflation_margin_m"],
-            z_min=robot_cfg["z_min_m"],
-            z_max=robot_cfg["z_max_m"],
-            opacity_threshold=grid_cfg["opacity_threshold"],
-        )
-        g2_comp[bid] = {}
-        for mode_name, mode_key, la in (
-            ("tracker_0.35_plus_cbf", "tracker_cbf", 0.35),
-            ("tracker_0.15_plus_cbf", "tracker_cbf", 0.15),
-            ("exact_planned_path", "exact_path", 0.35),
-        ):
-            rows = [
-                run_planner_episode_with_mode(
-                    planner, b5_planner, ep, col_gt, sim, sem_trees,
-                    mode=mode_key, lookahead_m=la,
-                    shortest_m_override=shortest_cache[ep["episode_id"]],
-                )
-                for ep in episodes
-            ]
-            agg = aggregate_rows(rows)
-            g2_comp[bid][mode_name] = agg
-            if mode_name == "tracker_0.35_plus_cbf":
-                cached_030_cbf[bid] = agg
-            elif mode_name == "exact_planned_path":
-                cached_030_exact[bid] = agg
-            print(
-                f"  [{scene_name}] [1&4] {bid} {mode_name:<22} | SR={agg['sr_pct']:5.1f}% | Viol={agg['violation_rate_pct']:5.2f}% | "
-                f"SPL={agg['spl']:.4f} | FZER_m={agg['fzer_margin_pct']:5.2f}% | FZER_h={agg['fzer_halo_pct']:5.2f}% | "
-                f"SemRisk={agg['sem_risk_mean']:.4f} | FragMinClr={agg['fragile_min_clr_m']:+.3f}m",
-                flush=True,
-            )
+    # 2. B1 & B3 trên cấu hình chung G2 (0.15 + CBF), đối chứng 0.35 + CBF, và exact_planned_path
+    b1 = OccupancyAStarPlanner(
+        gmap, resolution=grid_cfg["resolution_m"], robot_radius=robot_cfg["radius_m"],
+        inflation_margin=grid_cfg["inflation_margin_m"], z_min=robot_cfg["z_min_m"],
+        z_max=robot_cfg["z_max_m"], opacity_threshold=grid_cfg["opacity_threshold"],
+    )
+    b3 = HardSemanticAStarPlanner(
+        gmap, resolution=grid_cfg["resolution_m"], robot_radius=robot_cfg["radius_m"],
+        inflation_margin=grid_cfg["inflation_margin_m"], z_min=robot_cfg["z_min_m"],
+        z_max=robot_cfg["z_max_m"], opacity_threshold=grid_cfg["opacity_threshold"],
+    )
 
-    # --- Mục 2: Inflation ablation (0.30, 0.35, 0.40 m) ---
-    infl_ablation: Dict = {}
+    modes_out: Dict = {}
+    g2_parquet_rows: List[Dict] = []
+
+    for mode_key, sim_mode, la in (
+        ("tracker_0.15_plus_cbf", "tracker_cbf", 0.15),
+        ("tracker_0.35_plus_cbf", "tracker_cbf", 0.35),
+        ("exact_planned_path", "exact_path", 0.35),
+    ):
+        r_b1 = [
+            run_planner_episode(
+                "B1_CBF" if mode_key == "tracker_0.15_plus_cbf" else "B1",
+                "Occupancy-AStar+CBF" if mode_key == "tracker_0.15_plus_cbf" else "Occupancy-AStar",
+                b1, b5_local, ep, col_gt, sim, sem_trees, weights, margins, sim_mode, la, shortest_cache[ep["episode_id"]]
+            )
+            for ep in episodes
+        ]
+        r_b3 = [
+            run_planner_episode(
+                "B3_CBF" if mode_key == "tracker_0.15_plus_cbf" else "B3",
+                "HardSemantic-AStar+CBF" if mode_key == "tracker_0.15_plus_cbf" else "HardSemantic-AStar",
+                b3, b5_local, ep, col_gt, sim, sem_trees, weights, margins, sim_mode, la, shortest_cache[ep["episode_id"]]
+            )
+            for ep in episodes
+        ]
+        if mode_key == "tracker_0.15_plus_cbf":
+            g2_parquet_rows.extend(r_b1)
+            g2_parquet_rows.extend(r_b3)
+            g2_parquet_rows.extend(b5_rows)
+
+        s1 = summarize_rows(r_b1)
+        s3 = summarize_rows(r_b3)
+        paired = paired_b1_vs_b3(r_b1, r_b3)
+        modes_out[mode_key] = {"B1": s1, "B3": s3, "paired_both_reached": paired}
+        print(
+            f"  [{scene_name}] {mode_key:<21} | B1 SR={s1['sr_pct']:5.1f}% SSV_frag={s1['ssv_fragile_pct']:5.2f}% ({s1['episodes_with_ssv_fragile_gt0']}/50) SSV_w={s1['ssv_weighted']:.4f} | "
+            f"B3 SR={s3['sr_pct']:5.1f}% SSV_frag={s3['ssv_fragile_pct']:5.2f}% ({s3['episodes_with_ssv_fragile_gt0']}/50) SSV_w={s3['ssv_weighted']:.4f} | "
+            f"Paired(n={paired['n_paired']}): frag {paired.get('b1_ssv_fragile_pct','-')}%->{paired.get('b3_ssv_fragile_pct','-')}%",
+            flush=True,
+        )
+
+    # 3. Phân tách no_path cho inflation 0.30 / 0.35 / 0.40 m (lưới 0.05 m)
+    no_path_breakdown: Dict = {}
     for infl_r in (0.30, 0.35, 0.40):
         margin = round(infl_r - robot_cfg["radius_m"], 4)
-        key_r = f"{infl_r:.2f}m"
-        infl_ablation[key_r] = {}
-        for bid, cls_planner in (("B1", OccupancyAStarPlanner), ("B3", HardSemanticAStarPlanner)):
-            planner = cls_planner(
-                gmap,
-                resolution=grid_cfg["resolution_m"],
-                robot_radius=robot_cfg["radius_m"],
-                inflation_margin=margin,
-                z_min=robot_cfg["z_min_m"],
-                z_max=robot_cfg["z_max_m"],
-                opacity_threshold=grid_cfg["opacity_threshold"],
+        p_b1 = OccupancyAStarPlanner(
+            gmap, resolution=0.05, robot_radius=robot_cfg["radius_m"],
+            inflation_margin=margin, z_min=robot_cfg["z_min_m"],
+            z_max=robot_cfg["z_max_m"], opacity_threshold=grid_cfg["opacity_threshold"],
+        )
+        no_path_breakdown[f"{infl_r:.2f}m"] = analyze_no_path_breakdown(p_b1, episodes)
+
+    # So sánh chính xác sự khác biệt tập no_path giữa 0.35m và 0.40m
+    set_35 = set(no_path_breakdown["0.35m"]["no_path_episode_ids"])
+    set_40 = set(no_path_breakdown["0.40m"]["no_path_episode_ids"])
+    diff_35_vs_40 = {
+        "only_in_0.35m_not_0.40m": sorted(set_35 - set_40),
+        "only_in_0.40m_not_0.35m": sorted(set_40 - set_35),
+        "details_only_in_0.35m": {e: no_path_breakdown["0.35m"]["no_path_details"][e] for e in sorted(set_35 - set_40)},
+        "details_only_in_0.40m": {e: no_path_breakdown["0.40m"]["no_path_details"][e] for e in sorted(set_40 - set_35)},
+    }
+    print(
+        f"  [{scene_name}] no_path breakdown | 0.30m={no_path_breakdown['0.30m']['no_path_total']} | "
+        f"0.35m={no_path_breakdown['0.35m']['no_path_total']} (unresc={no_path_breakdown['0.35m']['unrescuable_start_or_goal_count']}, sealed={no_path_breakdown['0.35m']['corridor_sealed_count']}) | "
+        f"0.40m={no_path_breakdown['0.40m']['no_path_total']} (unresc={no_path_breakdown['0.40m']['unrescuable_start_or_goal_count']}, sealed={no_path_breakdown['0.40m']['corridor_sealed_count']}) | "
+        f"diff(35-40)={diff_35_vs_40['only_in_0.35m_not_0.40m']}",
+        flush=True,
+    )
+
+    # 4. Riêng room0: thử lưới mịn 0.025 m (giảm sai số làm tròn ô) với inflation 0.30 m & 0.325 m
+    fine_grid_out: Dict = {}
+    if scene_name == "room0":
+        for infl_r in (0.30, 0.325, 0.35):
+            margin = round(infl_r - robot_cfg["radius_m"], 4)
+            key = f"{infl_r:.3f}m"
+            fb1 = OccupancyAStarPlanner(
+                gmap, resolution=0.025, robot_radius=robot_cfg["radius_m"],
+                inflation_margin=margin, z_min=robot_cfg["z_min_m"],
+                z_max=robot_cfg["z_max_m"], opacity_threshold=grid_cfg["opacity_threshold"],
             )
-            rows_trk = [
-                run_planner_episode_with_mode(
-                    planner, None, ep, col_gt, sim, sem_trees,
-                    mode="tracker", lookahead_m=0.35,
-                    shortest_m_override=shortest_cache[ep["episode_id"]],
-                )
+            fb3 = HardSemanticAStarPlanner(
+                gmap, resolution=0.025, robot_radius=robot_cfg["radius_m"],
+                inflation_margin=margin, z_min=robot_cfg["z_min_m"],
+                z_max=robot_cfg["z_max_m"], opacity_threshold=grid_cfg["opacity_threshold"],
+            )
+            fr1_cbf = [
+                run_planner_episode("B1_0025", "B1_0.025m+CBF", fb1, b5_local, ep, col_gt, sim, sem_trees, weights, margins, "tracker_cbf", 0.15, shortest_cache[ep["episode_id"]])
                 for ep in episodes
             ]
-            agg_trk = aggregate_rows(rows_trk)
-            if abs(infl_r - 0.30) < 1e-6:
-                agg_cbf = cached_030_cbf[bid]
-                agg_exact = cached_030_exact[bid]
-            else:
-                rows_cbf = [
-                    run_planner_episode_with_mode(
-                        planner, b5_planner, ep, col_gt, sim, sem_trees,
-                        mode="tracker_cbf", lookahead_m=0.35,
-                        shortest_m_override=shortest_cache[ep["episode_id"]],
-                    )
-                    for ep in episodes
-                ]
-                rows_exact = [
-                    run_planner_episode_with_mode(
-                        planner, None, ep, col_gt, sim, sem_trees,
-                        mode="exact_path", lookahead_m=0.35,
-                        shortest_m_override=shortest_cache[ep["episode_id"]],
-                    )
-                    for ep in episodes
-                ]
-                agg_cbf = aggregate_rows(rows_cbf)
-                agg_exact = aggregate_rows(rows_exact)
-            infl_ablation[key_r][bid] = {
+            fr3_cbf = [
+                run_planner_episode("B3_0025", "B3_0.025m+CBF", fb3, b5_local, ep, col_gt, sim, sem_trees, weights, margins, "tracker_cbf", 0.15, shortest_cache[ep["episode_id"]])
+                for ep in episodes
+            ]
+            fr1_ex = [
+                run_planner_episode("B1_0025", "B1_0.025m_exact", fb1, None, ep, col_gt, sim, sem_trees, weights, margins, "exact_path", 0.35, shortest_cache[ep["episode_id"]])
+                for ep in episodes
+            ]
+            s_fb1 = summarize_rows(fr1_cbf)
+            s_fb3 = summarize_rows(fr3_cbf)
+            s_ex = summarize_rows(fr1_ex)
+            fine_grid_out[key] = {
+                "resolution_m": 0.025,
                 "inflation_radius_m": infl_r,
-                "inflation_margin_m": margin,
-                "tracker_0.35": agg_trk,
-                "tracker_0.35_plus_cbf": agg_cbf,
-                "exact_planned_path": agg_exact,
+                "r_cells": int(math.ceil(infl_r / 0.025)),
+                "B1_tracker_0.15_plus_cbf": s_fb1,
+                "B3_tracker_0.15_plus_cbf": s_fb3,
+                "B1_exact_planned_path": s_ex,
             }
             print(
-                f"  [{scene_name}] [2] {bid} infl={key_r} | Trk: SR={agg_trk['sr_pct']:5.1f}% Viol={agg_trk['violation_rate_pct']:5.2f}% NoPath={agg_trk['no_path_count']} | "
-                f"+CBF: SR={agg_cbf['sr_pct']:5.1f}% Viol={agg_cbf['violation_rate_pct']:5.2f}% NoPath={agg_cbf['no_path_count']} | "
-                f"Exact: SR={agg_exact['sr_pct']:5.1f}% Viol={agg_exact['violation_rate_pct']:5.2f}%",
+                f"  [room0] fine_grid 0.025m infl={key} | B1+CBF SR={s_fb1['sr_pct']:5.1f}% Viol={s_fb1['violation_rate_pct']:5.2f}% NoPath={s_fb1['no_path_count']} | "
+                f"B3+CBF SR={s_fb3['sr_pct']:5.1f}% Viol={s_fb3['violation_rate_pct']:5.2f}% NoPath={s_fb3['no_path_count']} | Exact SR={s_ex['sr_pct']:5.1f}%",
                 flush=True,
             )
 
-    return scene_name, g2_comp, infl_ablation, b5_diag
+    # Xóa no_path_details dài trong summary chính để JSON gọn, giữ details của diff
+    np_compact = {
+        k: {kk: vv for kk, vv in v.items() if kk != "no_path_details"}
+        for k, v in no_path_breakdown.items()
+    }
+    scene_payload = {
+        "b5_local_cbf": b5_sum,
+        "b1_b3_modes": modes_out,
+        "no_path_breakdown_0.05m": np_compact,
+        "no_path_diff_0.35m_vs_0.40m": diff_35_vs_40,
+        "fine_grid_0.025m": fine_grid_out,
+    }
+    return scene_name, scene_payload, g2_parquet_rows
 
 
 def main():
     cfg = load_s04_config()
-    robot_cfg = cfg["robot"]
-    grid_cfg = cfg["grid_planner"]
-    cbf_cfg = cfg["cbf_geometric"]
+    weights, margins, tax_r = load_taxonomy_ssv_params()
+    assert abs(tax_r - float(cfg["robot"]["radius_m"])) < 1e-6, "Robot radius mismatch with taxonomy.yaml"
 
-    results = {
-        "config_used": {
-            "scenes": cfg["benchmark_scenes"],
-            "episodes_per_scene": cfg["episodes_per_scene"],
-            "robot_radius_m": robot_cfg["radius_m"],
-            "min_count": grid_cfg["min_count"],
-            "cbf_geometric": cbf_cfg,
-            "semantic_weights": SEM_WEIGHTS,
-            "semantic_margins_m": SEM_MARGINS,
-            "fragile_halo_m": FRAGILE_HALO_M,
+    all_parquet_rows: List[Dict] = []
+    out = {
+        "taxonomy_source": "docs/taxonomy.yaml",
+        "metrics_spec": "docs/metrics_ssv.md",
+        "ssv_params_from_taxonomy": {
+            "robot_radius_m": tax_r,
+            "risk_weights": {str(k): v for k, v in weights.items()},
+            "safety_margins_m": {str(k): v for k, v in margins.items()},
         },
-        "g2_common_cbf_comparison": {},
-        "inflation_ablation": {},
-        "b5_early_stop_diagnosis": {},
+        "g2_common_config": {
+            "dynamics": "unicycle_20hz",
+            "B1_CBF": "Occupancy-AStar (0.30 m, min_count=2) + WaypointTracker (0.15 m) + Geom-CBF-QP",
+            "B3_CBF": "HardSemantic-AStar (0.30 m, min_count=2) + WaypointTracker (0.15 m) + Geom-CBF-QP",
+            "B5_LocalCBF": "Geom-CBF-QP (use_global_guide=False, pure local CBF)",
+            "cbf_params": cfg["cbf_geometric"],
+        },
+        "scenes": {},
     }
 
     with ProcessPoolExecutor(max_workers=2) as ex:
-        futs = [ex.submit(run_scene_analysis, s, cfg) for s in cfg["benchmark_scenes"]]
+        futs = [ex.submit(run_scene, s, cfg, weights, margins) for s in cfg["benchmark_scenes"]]
         for fut in futs:
-            scene_name, g2_comp, infl_ablation, b5_diag = fut.result()
-            results["g2_common_cbf_comparison"][scene_name] = g2_comp
-            results["inflation_ablation"][scene_name] = infl_ablation
-            results["b5_early_stop_diagnosis"][scene_name] = b5_diag
+            sname, payload, prows = fut.result()
+            out["scenes"][sname] = payload
+            all_parquet_rows.extend(prows)
 
-    out_path = os.path.join(S04_DIR, "logs", "g2_refinements_analysis.json")
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(results, f, indent=2, ensure_ascii=False)
-    print(f"\n[V] Da luu toan bo phan tich G2 refinements tai: {out_path}")
+    # Xuất results/S04/g2_baselines.parquet (300 dòng: B1_CBF, B3_CBF, B5_LocalCBF x 2 scenes x 50 eps)
+    parquet_path = os.path.join(ROOT_DIR, "results", "S04", "g2_baselines.parquet")
+    os.makedirs(os.path.dirname(parquet_path), exist_ok=True)
+    df_g2 = pd.DataFrame(all_parquet_rows)
+    df_g2.to_parquet(parquet_path, index=False)
+
+    json_path = os.path.join(S04_DIR, "logs", "g2_refinements_analysis.json")
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=2, ensure_ascii=False)
+
+    print(f"\n[V] Da xuat {len(df_g2)} dong G2 per-episode tai: {parquet_path}")
+    print(f"[V] Da xuat tong hop SSV/G2/0.025m/no_path tai: {json_path}")
 
 
 if __name__ == "__main__":

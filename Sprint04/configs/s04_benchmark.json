@@ -36,18 +36,23 @@
     "safety_margin_m": 0.01
   },
   "g2_common_controller": {
-    "description": "Cấu hình điều khiển chung cho bảng đối chứng Gate G2 (cùng động lực học unicycle 20 Hz + cùng bộ lọc an toàn Geom-CBF-QP như B5)",
+    "description": "Cấu hình chung cho bảng Gate G2 (cùng động lực học unicycle 20 Hz + cùng bộ lọc Geom-CBF-QP; B5 chạy CBF thuần cục bộ không guide, B1+CBF & B3+CBF có A* toàn cục)",
     "dynamics": "unicycle_20hz",
+    "b5_use_global_guide": false,
     "tracker": "WaypointTracker",
     "tracker_lookahead_m": 0.15,
-    "tracker_lookahead_legacy_m": 0.35,
+    "tracker_lookahead_ablation_m": [0.15, 0.35],
     "safety_filter": "Geom-CBF-QP",
+    "planner_resolution_m": 0.05,
     "planner_inflation_radius_m": 0.30,
     "planner_min_count": 2,
     "cbf_gamma": 1.5,
     "cbf_lookahead_offset_m": 0.05,
     "cbf_top_k_gaussians": 16,
     "cbf_safety_margin_m": 0.01,
+    "ssv_taxonomy_source": "docs/taxonomy.yaml",
+    "ssv_metrics_spec": "docs/metrics_ssv.md",
+    "g2_parquet_path": "results/S04/g2_baselines.parquet",
     "reference_log": "Sprint04/logs/g2_refinements_analysis.json"
   },
   "outputs": {

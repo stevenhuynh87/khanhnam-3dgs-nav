@@ -49,8 +49,8 @@
       "status": "measured_real",
       "device": "cpu",
       "params_m": 27.46,
-      "latency_ms": 590.19,
-      "fps": 1.69,
+      "latency_ms": 753.19,
+      "fps": 1.33,
       "logits_shape": [
         1,
         150,
@@ -72,8 +72,8 @@
       "status": "measured_real",
       "device": "cpu",
       "params_m": 3.75,
-      "latency_ms": 131.73,
-      "fps": 7.59,
+      "latency_ms": 172.03,
+      "fps": 5.81,
       "logits_shape": [
         1,
         150,

@@ -78,6 +78,35 @@ def check_parquet(path: str) -> bool:
     return ok
 
 
+def check_g2_parquet(path: str) -> bool:
+    if not os.path.isfile(path) or os.path.getsize(path) == 0:
+        print(f" [-] FAIL | DoD 1b: results/S04/g2_baselines.parquet       | Chua ton tai file: {path}")
+        return False
+    import pandas as pd
+    df = pd.read_parquet(path)
+    req_g2 = REQUIRED_PARQUET_COLS | {"ssv_rate_pct", "ssv_weighted", "ssv_fragile_pct", "shortest_path_m"}
+    missing = req_g2 - set(df.columns)
+    if missing:
+        print(f" [-] FAIL | DoD 1b: Thieu cot trong g2_baselines.parquet | Thieu: {sorted(missing)}")
+        return False
+    counts = df.groupby(["baseline_id", "scene_name"])["episode_id"].nunique()
+    baselines = sorted(df["baseline_id"].unique().tolist())
+    scenes = sorted(df["scene_name"].unique().tolist())
+    succ = df[df["success"] == True]
+    short_bug = int((succ["path_length_m"] < succ["shortest_path_m"] - 1e-4).sum()) if len(succ) > 0 else 0
+    ok = (
+        len(scenes) >= 2
+        and (counts >= 50).all()
+        and {"B1_CBF", "B3_CBF", "B5_LocalCBF"}.issubset(set(baselines))
+        and short_bug == 0
+    )
+    print(
+        f" {'[V] PASS' if ok else '[-] FAIL'} | DoD 1b: Bang G2 g2_baselines.parquet (SSV+CBF) | "
+        f"Baselines={baselines}, Rows={len(df)}, Path<Geod={short_bug}"
+    )
+    return ok
+
+
 def check_markdown_links(md_files: List[Tuple[str, str]]) -> bool:
     link_re = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
     broken: List[str] = []
@@ -158,6 +187,7 @@ def main() -> int:
 
     print("\n--- [B] KIEM TRA OUTPUT KIEM CHUNG (DEFINITION OF DONE) ---")
     dod1 = check_parquet(os.path.join(RESULTS_S04_DIR, "baselines.parquet"))
+    dod1b = check_g2_parquet(os.path.join(RESULTS_S04_DIR, "g2_baselines.parquet"))
     dod2 = check_baseline_log(os.path.join(S04_DIR, "baseline_log.md"))
     dod3 = check_markdown_links([
         (os.path.join(DOCS_DIR, "reports", "S04.md"), "docs/reports/S04.md"),
@@ -193,7 +223,7 @@ def main() -> int:
         print((test_res.stderr or test_res.stdout)[-500:])
 
     print("\n" + "=" * 86)
-    all_pass = t1 and t2 and t3 and t4 and t5 and t6 and dod1 and dod2 and dod3 and dod4 and dod4b and dod4c and dod4d and dod5
+    all_pass = t1 and t2 and t3 and t4 and t5 and t6 and dod1 and dod1b and dod2 and dod3 and dod4 and dod4b and dod4c and dod4d and dod5
     if all_pass:
         print("[V] TAT CA 5 TASKS VA CAC HANG MUC KIEM CHUNG SPRINT S04 PASS 100%!")
         print("    (Git tag 's04' se do Co van tao sau buoi review 45 phut.)")

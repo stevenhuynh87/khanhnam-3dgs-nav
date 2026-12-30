@@ -24,7 +24,9 @@ __pycache__/
 *.tar.gz*
 *.zip
 
-# VS Code / IDE & Office temp
+# VS Code / IDE, Office temp & local visualization caches
 .vscode/
+.archify/
+graphify-out/
 ~$*
 
