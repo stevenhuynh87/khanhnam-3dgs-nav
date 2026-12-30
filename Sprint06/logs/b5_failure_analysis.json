@@ -1,0 +1,116 @@
+{
+  "room0": {
+    "num_episodes": 50,
+    "success": 11,
+    "failed_total": 39,
+    "failed_local_minima_deadlock": 39,
+    "failed_slow_timeout": 0,
+    "failed_collision": 0,
+    "deadlock_share_of_failures_pct": 100.0,
+    "avg_remaining_dist_m": 2.732,
+    "avg_stalled_step_pct": 87.4,
+    "sample_deadlocks": [
+      {
+        "episode_id": "room0_ep_000",
+        "stuck_xy": [
+          2.337,
+          0.275
+        ],
+        "goal_xy": [
+          -0.497,
+          2.777
+        ],
+        "remaining_dist_m": 3.78,
+        "tail_40step_disp_m": 0.0,
+        "stalled_step_pct": 95.8
+      },
+      {
+        "episode_id": "room0_ep_001",
+        "stuck_xy": [
+          1.261,
+          0.272
+        ],
+        "goal_xy": [
+          2.803,
+          1.527
+        ],
+        "remaining_dist_m": 1.988,
+        "tail_40step_disp_m": 0.0,
+        "stalled_step_pct": 90.2
+      },
+      {
+        "episode_id": "room0_ep_003",
+        "stuck_xy": [
+          4.672,
+          1.381
+        ],
+        "goal_xy": [
+          0.703,
+          1.327
+        ],
+        "remaining_dist_m": 3.969,
+        "tail_40step_disp_m": 0.0,
+        "stalled_step_pct": 91.5
+      }
+    ],
+    "root_cause": "Bo dieu khien danh dinh cua B5 chi huong thang truc tiep toi dich (khong co global planner). Khi gap ban/tuong chan giua duong, thanh phan u_nom day thang vao vat can triet tieu voi rang buoc CBF -> roi vao diem can bang cuc bo (deadlock) du khong va cham.",
+    "fix_for_pssf_e": "PSSF-E ket hop duong dan toan cuc nhe (A* 8 huong tren luoi 0.05m + WaypointTracker) lam bo dieu khien danh dinh u_nom cho CBF-QP, giai quyet triet de deadlock cuc bo."
+  },
+  "office0": {
+    "num_episodes": 50,
+    "success": 8,
+    "failed_total": 42,
+    "failed_local_minima_deadlock": 42,
+    "failed_slow_timeout": 0,
+    "failed_collision": 0,
+    "deadlock_share_of_failures_pct": 100.0,
+    "avg_remaining_dist_m": 2.044,
+    "avg_stalled_step_pct": 86.6,
+    "sample_deadlocks": [
+      {
+        "episode_id": "office0_ep_000",
+        "stuck_xy": [
+          0.25,
+          0.876
+        ],
+        "goal_xy": [
+          1.226,
+          -0.471
+        ],
+        "remaining_dist_m": 1.664,
+        "tail_40step_disp_m": 0.0,
+        "stalled_step_pct": 92.8
+      },
+      {
+        "episode_id": "office0_ep_001",
+        "stuck_xy": [
+          1.251,
+          -1.806
+        ],
+        "goal_xy": [
+          1.176,
+          0.829
+        ],
+        "remaining_dist_m": 2.635,
+        "tail_40step_disp_m": 0.0,
+        "stalled_step_pct": 91.0
+      },
+      {
+        "episode_id": "office0_ep_002",
+        "stuck_xy": [
+          0.447,
+          0.905
+        ],
+        "goal_xy": [
+          0.626,
+          -1.722
+        ],
+        "remaining_dist_m": 2.632,
+        "tail_40step_disp_m": 0.0,
+        "stalled_step_pct": 96.0
+      }
+    ],
+    "root_cause": "Bo dieu khien danh dinh cua B5 chi huong thang truc tiep toi dich (khong co global planner). Khi gap ban/tuong chan giua duong, thanh phan u_nom day thang vao vat can triet tieu voi rang buoc CBF -> roi vao diem can bang cuc bo (deadlock) du khong va cham.",
+    "fix_for_pssf_e": "PSSF-E ket hop duong dan toan cuc nhe (A* 8 huong tren luoi 0.05m + WaypointTracker) lam bo dieu khien danh dinh u_nom cho CBF-QP, giai quyet triet de deadlock cuc bo."
+  }
+}

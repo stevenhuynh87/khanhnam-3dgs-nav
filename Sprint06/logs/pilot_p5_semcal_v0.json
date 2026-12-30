@@ -1,0 +1,45 @@
+{
+  "architecture": "SemCal v0 (MLP 12->64->64->6 + Residual Log-Prob + Cross-Entropy)",
+  "train_scenes": [
+    "room0",
+    "room1",
+    "room2"
+  ],
+  "val_scene": "office0",
+  "gt_source": "replica_v1_mesh",
+  "noise_2d_pct": 25,
+  "train_samples": 199299,
+  "val_samples": 34685,
+  "val_class_counts": {
+    "0": 500,
+    "1": 3623,
+    "2": 14988,
+    "3": 8643,
+    "4": 1757,
+    "5": 5174
+  },
+  "train_time_s": 9.19,
+  "checkpoint_path": "Sprint06/checkpoints/semcal_v0.pt",
+  "val_comparison": {
+    "hard_vote": {
+      "overall_acc_pct": 92.13,
+      "macro_f1_pct": 87.61,
+      "brier_score": 0.2084,
+      "ece": 0.2187
+    },
+    "soft_dirichlet_uncalibrated": {
+      "overall_acc_pct": 98.51,
+      "macro_f1_pct": 97.27,
+      "brier_score": 0.2304,
+      "ece": 0.3999
+    },
+    "semcal_v0_mlp_ce": {
+      "overall_acc_pct": 98.82,
+      "macro_f1_pct": 97.63,
+      "brier_score": 0.0197,
+      "ece": 0.004
+    }
+  },
+  "ece_reduction_vs_hard_vote_pct": 98.17,
+  "ece_reduction_vs_soft_dirichlet_pct": 99.0
+}
